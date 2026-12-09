@@ -297,3 +297,8 @@ background:conic-gradient(from 210deg,rgb(255 255 255/.95),rgb(255 50 70/.8) 12%
 -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);filter:blur(.4px)}
 html[data-aparelho=celular] .arena-ima{margin-top:-30px}html[data-aparelho=celular] .arena-vidro{padding:20px 38px;font-size:19px}
 .arena-vidro{background:light-dark(rgb(255 255 255/.28),rgb(12 12 14/.4));text-shadow:0 1px 4px light-dark(rgb(255 255 255/.9),rgb(0 0 0/.85)),-1.5px 0 rgb(255 40 60/.75),1.5px 0 rgb(30 130 255/.75)}
+/* só o play, redondo */
+.arena-vidro{width:132px;height:132px;padding:0;justify-content:center}
+.arena-vidro .ti{font-size:54px;margin-left:8px;filter:drop-shadow(-2px 0 rgb(255 40 60/.8)) drop-shadow(2px 0 rgb(30 130 255/.8)) drop-shadow(0 2px 6px light-dark(rgb(255 255 255/.8),rgb(0 0 0/.8)))}
+html[data-aparelho=celular] .arena-vidro{width:104px;height:104px;padding:0}html[data-aparelho=celular] .arena-vidro .ti{font-size:42px}
+.arena-ima{margin:-84px -10px 6px!important}html[data-aparelho=celular] .arena-ima{margin-top:-40px!important}

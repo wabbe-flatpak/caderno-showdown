@@ -578,6 +578,11 @@ background:conic-gradient(from 210deg,rgb(255 255 255/.95),rgb(255 50 70/.8) 12%
 -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);filter:blur(.4px)}
 html[data-aparelho=celular] .arena-ima{margin-top:-30px}html[data-aparelho=celular] .arena-vidro{padding:20px 38px;font-size:19px}
 .arena-vidro{background:light-dark(rgb(255 255 255/.28),rgb(12 12 14/.4));text-shadow:0 1px 4px light-dark(rgb(255 255 255/.9),rgb(0 0 0/.85)),-1.5px 0 rgb(255 40 60/.75),1.5px 0 rgb(30 130 255/.75)}
+/* só o play, redondo */
+.arena-vidro{width:132px;height:132px;padding:0;justify-content:center}
+.arena-vidro .ti{font-size:54px;margin-left:8px;filter:drop-shadow(-2px 0 rgb(255 40 60/.8)) drop-shadow(2px 0 rgb(30 130 255/.8)) drop-shadow(0 2px 6px light-dark(rgb(255 255 255/.8),rgb(0 0 0/.8)))}
+html[data-aparelho=celular] .arena-vidro{width:104px;height:104px;padding:0}html[data-aparelho=celular] .arena-vidro .ti{font-size:42px}
+.arena-ima{margin:-84px -10px 6px!important}html[data-aparelho=celular] .arena-ima{margin-top:-40px!important}
 
 </style>
 </head>
@@ -688,7 +693,7 @@ inicio(){
  <h3 style="margin:22px 0 10px"><i class="ti ti-user"></i> walbbeerr</h3><div class="lista inicio">${P.map((p,i)=>[p,i]).filter(([p])=>p.conta==="walbbeerr").slice(0,12).map(([p,i])=>cardPt(p,i)).join("")}</div>
  <div class="sec-h"><h2>Teambuilder</h2><a class="btn-liq sm mag" data-liq="999" href="jogar.html#times"><i class="ti ti-tools"></i>Abrir</a></div>
  <div class="tb-lista">${meusTimes().map((x,k)=>`<a class="tb glass" href="jogar.html#times-${k}"><b>${esc(x.nome)}</b><span class="note">${esc(x.fmt)}</span>${mons(x.mons)}</a>`).join("")}<a class="tb glass novo" href="jogar.html#times-novo"><i class="ti ti-plus" style="font-size:26px"></i>Novo time</a></div>
- <section class="fim-grande"><div class="objs" aria-hidden="true">${t.mons.map(n=>spr(n)).join("")}</div><h2>Bora<br>jogar?</h2><span class="arena-ima mag mag-ima"><a class="arena-vidro" href="jogar.html"><i class="ti ti-player-play-filled"></i>Abrir a Arena</a></span></section>`;
+ <section class="fim-grande"><div class="objs" aria-hidden="true">${t.mons.map(n=>spr(n)).join("")}</div><h2>Bora<br>jogar?</h2><span class="arena-ima mag mag-ima"><a class="arena-vidro" href="jogar.html" aria-label="Abrir a Arena" title="Abrir a Arena"><i class="ti ti-player-play-filled"></i></a></span></section>`;
 },
 partidas(){
  const f=[["todas","Todas"],["walbbeerr","walbbeerr"],["Claude","Claude"],["V","Vitórias"],["D","Derrotas"]];
