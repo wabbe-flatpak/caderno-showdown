@@ -104,3 +104,6 @@ backdrop-filter:var(--liq-url,none) saturate(1.25)!important;-webkit-backdrop-fi
 #ponto.on{opacity:1}
 html.lupa-on,html.lupa-on *{cursor:none!important}
 :root:not(.refr) #lupa{display:none}
+/* lupa discreta: menor, sem tinta, sem sombra; em botões e links some e fica só o ponto */
+#lupa{width:54px;height:54px;margin:-27px 0 0 -27px;border:1px solid rgb(255 255 255/.45)!important;box-shadow:inset 0 1px 1px rgb(255 255 255/.5)!important;backdrop-filter:var(--liq-url,none)!important;-webkit-backdrop-filter:var(--liq-url,none)!important}
+#lupa::before,#lupa::after{display:none!important}

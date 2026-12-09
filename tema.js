@@ -64,7 +64,8 @@
       mx = e.clientX; my = e.clientY;
       const t = e.target, texto = t.closest && t.closest('input,textarea,select,[contenteditable]');
       on = !lite() && !texto && !!(t.closest && t.closest(OBJ));
-      lupa.classList.toggle('on', on); ponto.classList.toggle('on', on); document.documentElement.classList.toggle('lupa-on', on);
+      const clica = on && !!t.closest('a,button,[role=button],summary,label,.mag,.mvb,.tipo,select');
+      lupa.classList.toggle('on', on && !clica); ponto.classList.toggle('on', on); document.documentElement.classList.toggle('lupa-on', on);
       if (!raf) raf = requestAnimationFrame(anda);
     }, {passive: true});
     document.addEventListener('pointerleave', () => { on = false; lupa.classList.remove('on'); ponto.classList.remove('on'); document.documentElement.classList.remove('lupa-on'); });
