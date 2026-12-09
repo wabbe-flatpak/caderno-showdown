@@ -126,40 +126,33 @@
   addEventListener('DOMContentLoaded', marca); marca();
 })();
 
-/* botão "Abrir a Arena": pega fogo quando o mouse entra, com impacto na tela */
+/* botão "Abrir a Arena": vidro líquido forte, com muita distorção e borda que separa vermelho e azul */
 (() => {
-  const liga = () => {
-    const w = document.querySelector('.arena-ima'); if (!w || w.dataset.ok) return; w.dataset.ok = 1;
-    const f = w.querySelector('.fogo');
-    /* chamas estilo anime: língua laranja com miolo amarelo-claro, sem contorno, com brilho */
-    const F = [
-      ['M30 100C10 98 4 80 12 64C18 52 14 40 20 26C22 40 30 44 32 34C34 22 30 12 38 0C40 18 56 30 54 58C52 82 46 98 30 100Z', 'M30 96C20 94 18 82 22 72C26 64 26 56 30 50C32 60 40 64 40 76C40 88 36 95 30 96Z'],
-      ['M32 100C14 100 6 86 12 72C18 60 30 58 28 44C26 32 16 26 22 8C30 22 46 30 50 50C54 70 50 98 32 100Z', 'M32 95C22 95 18 86 22 78C26 72 34 70 34 60C40 66 44 74 42 84C40 92 37 95 32 95Z'],
-      ['M28 100C12 98 8 84 14 72C20 62 26 64 24 50C30 56 36 56 38 44C46 56 52 70 48 84C44 96 38 100 28 100ZM40 36C38 24 42 16 48 8C48 20 50 28 44 38Z', 'M30 95C22 94 20 86 24 80C28 74 32 76 34 68C40 74 42 84 38 90C36 94 34 95 30 95Z'],
-      ['M30 100C14 100 8 88 12 76C16 64 24 60 22 46C30 50 34 40 30 28C42 36 52 52 50 72C48 90 42 100 30 100ZM20 30C14 22 16 14 20 6C22 16 26 22 22 32Z', 'M30 95C22 95 18 88 21 80C24 74 30 72 30 64C38 70 42 80 39 88C37 93 34 95 30 95Z']];
-    let defs = '<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="fgE" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffb300"/><stop offset=".45" stop-color="#ff7a00"/><stop offset="1" stop-color="#ff2e00"/></linearGradient><radialGradient id="fgI" cx=".5" cy=".75" r=".7"><stop offset="0" stop-color="#fffdf0"/><stop offset=".55" stop-color="#fff1a8"/><stop offset="1" stop-color="#ffd23f"/></radialGradient>';
-    F.forEach((p, i) => defs += `<symbol id="fg${i}" viewBox="0 0 60 100"><path fill="url(#fgE)" d="${p[0]}"/><path fill="url(#fgI)" d="${p[1]}"/></symbol>`);
-    let h = defs + '</defs></svg>';
-    const ch = (cls, x, w, d, dl, fl) => `<svg class="${cls}" viewBox="0 0 60 100" style="--x:${x}%;--w:${w}px;--d:${d}s;animation-delay:-${dl}s;${fl ? 'scale:-1 1' : ''}"><use href="#fg${Math.floor(Math.random() * F.length)}"/></svg>`;
-    for (let i = 0; i < 9; i++) h += ch('ch base', 4 + i * 11.5, 46 + Math.random() * 22, (.16 + Math.random() * .1).toFixed(2), (Math.random() * .3).toFixed(2), Math.random() < .5);
-    for (let i = 0; i < 16; i++) h += ch('ch sobe', 6 + Math.random() * 86, 30 + Math.random() * 34, (.45 + Math.random() * .3).toFixed(2), (Math.random() * .7).toFixed(2), Math.random() < .5);
-    f.innerHTML = h;
-    let ult = 0;
-    w.addEventListener('pointerenter', () => {
-      w.classList.add('chamas');
-      const agora = performance.now(); if (agora - ult < 700) return; ult = agora;
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const b = w.getBoundingClientRect(), o = document.createElement('div');
-      o.className = 'impacto'; o.style.cssText = `--cx:${b.left + b.width / 2}px;--cy:${b.top + b.height / 2}px`;
-      let x = '<b class="bola"></b><b class="onda"></b><b class="onda o2"></b>';
-      for (let i = 0; i < 18; i++) { const a = Math.random() * 360, d = 120 + Math.random() * 220; x += `<b class="faisca" style="--a:${a}deg;--d:${d}px;--t:${(.5 + Math.random() * .4).toFixed(2)}s;--s:${(6 + Math.random() * 7).toFixed(1)}px"></b>`; }
-      for (let i = 0; i < 9; i++) { const a = i * 40 + Math.random() * 20, d = 50 + Math.random() * 70; x += `<b class="fumaca" style="--a:${a}deg;--d:${d}px;--s:${(50 + Math.random() * 50) | 0}px"></b>`; }
-      o.innerHTML = x; document.body.appendChild(o); setTimeout(() => o.remove(), 1100);
-      const s = w.closest('.fim-grande'); s.classList.remove('treme'); void s.offsetWidth; s.classList.add('treme');
-    });
-    w.addEventListener('pointerleave', () => w.classList.remove('chamas'));
+  const S = 70; /* força da distorção em px */
+  const monta = () => {
+    const btn = document.querySelector('.arena-vidro'); if (!btn) return;
+    const W = Math.round(btn.offsetWidth), Hh = Math.round(btn.offsetHeight); if (!W || !Hh || btn.dataset.tam === W + 'x' + Hh) return;
+    btn.dataset.tam = W + 'x' + Hh;
+    const c = document.createElement('canvas'); c.width = W; c.height = Hh; const g = c.getContext('2d'), im = g.createImageData(W, Hh), d = im.data;
+    const r = Hh / 2, B = r * .95, mx = W / 2, my = Hh / 2;
+    for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
+      const cx = Math.min(Math.max(x + .5, r), W - r), vx = x + .5 - cx, vy = y + .5 - my, dist = Math.hypot(vx, vy) || 1e-6, e = r - dist;
+      let dx = -(x + .5 - mx) / W * .35, dy = -(y + .5 - my) / Hh * .35; /* lupa geral */
+      if (e < B) { const a = Math.pow(1 - Math.max(e, 0) / B, 2.2); dx -= vx / dist * a * .9; dy -= vy / dist * a * .9; } /* borda dobra forte */
+      const i = (y * W + x) * 4; d[i] = 128 + Math.max(-1, Math.min(1, dx)) * 127; d[i + 1] = 128 + Math.max(-1, Math.min(1, dy)) * 127; d[i + 2] = 128; d[i + 3] = 255;
+    }
+    g.putImageData(im, 0, 0);
+    const canal = (n, s, m) => `<feDisplacementMap in="SourceGraphic" in2="m" scale="${s}" xChannelSelector="R" yChannelSelector="G" result="d${n}"/><feColorMatrix in="d${n}" type="matrix" values="${m} 0 0 0 1 0" result="${n}"/>`;
+    const svg = `<svg id="arenaVidroSvg" width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="arenaVidro" x="0" y="0" width="${W}" height="${Hh}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feImage href="${c.toDataURL()}" x="0" y="0" width="${W}" height="${Hh}" preserveAspectRatio="none" result="m"/>
+      ${canal('r', S * 1.25, '1 0 0 0 0 0 0 0 0 0 0 0 0 0 0')}${canal('g', S, '0 0 0 0 0 0 1 0 0 0 0 0 0 0 0')}${canal('b', S * .75, '0 0 0 0 0 0 0 0 0 0 0 0 1 0 0')}
+      <feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b" mode="screen"/></filter></svg>`;
+    document.getElementById('arenaVidroSvg')?.remove(); document.body.insertAdjacentHTML('beforeend', svg);
+    btn.style.backdropFilter = btn.style.webkitBackdropFilter = 'none'; void btn.offsetWidth; btn.style.backdropFilter = btn.style.webkitBackdropFilter = '';
   };
-  new MutationObserver(liga).observe(document.documentElement, {childList: true, subtree: true}); liga();
+  new MutationObserver(monta).observe(document.documentElement, {childList: true, subtree: true});
+  addEventListener('resize', () => { const b = document.querySelector('.arena-vidro'); if (b) delete b.dataset.tam; monta(); });
+  addEventListener('load', monta); monta();
 })();
 
 /* retícula do banner: conforme rola, os pontos crescem e sobem pelo amarelo */
