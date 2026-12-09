@@ -320,3 +320,4 @@ animation:vidro-gira 11s linear infinite reverse}
 /* cores mais suaves na borda */
 .arena-vidro::after{opacity:.6!important;filter:blur(1px) saturate(.7)!important}
 :root.refr .arena-vidro{backdrop-filter:url(#arenaVidro) saturate(.75) brightness(1.04);-webkit-backdrop-filter:url(#arenaVidro) saturate(.75)}
+.duelo>div:first-child{background:light-dark(rgb(0 0 0/.07),rgb(255 255 255/.09))}
