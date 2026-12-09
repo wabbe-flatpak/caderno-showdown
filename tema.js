@@ -93,7 +93,7 @@
       cx.putImageData(im, 0, 0);
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lupaZoom" x="0" y="0" width="${T}" height="${T}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
         <feImage href="${c.toDataURL()}" x="0" y="0" width="${T}" height="${T}" preserveAspectRatio="none" result="m"/>
-        <feDisplacementMap in="SourceGraphic" in2="m" scale="${T * (1 - 1 / 1.25)}" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`;
+        <feDisplacementMap in="SourceGraphic" in2="m" scale="${T * (1 - 1 / 1.6)}" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`;
       const poeSvg = () => document.body.insertAdjacentHTML('beforeend', svg);
       document.body ? poeSvg() : addEventListener('DOMContentLoaded', poeSvg);
     })();
@@ -103,7 +103,11 @@
     /* a lupa aparece só enquanto segura Shift */
     let mx = -200, my = -200, texto = false, shift = false, parado = false, dentro = false, tm = 0;
     const H = document.documentElement;
-    const mostra = () => { const on = dentro && !lite() && !texto && (shift || parado); lupa.classList.toggle('on', on); lupa.style.transform = `translate(${Math.round(mx)}px,${Math.round(my)}px)`; ponto.classList.toggle('on', dentro && !texto); H.classList.toggle('lupa-on', dentro && !texto); };
+    /* o ponto cresce suave até virar a lupa (escala animada por JS: o vidro repinta a cada quadro) */
+    let ls = .22, alvo = .22, anim = 0;
+    const pinta = () => { lupa.style.transform = `translate(${Math.round(mx)}px,${Math.round(my)}px) scale(${ls.toFixed(3)})`; };
+    const passo = () => { ls += (alvo - ls) * .14; if (Math.abs(alvo - ls) < .004) ls = alvo; lupa.style.display = alvo > .5 || ls > .25 ? 'block' : 'none'; if (ls > .32) ponto.style.setProperty('opacity', '0', 'important'); else ponto.style.removeProperty('opacity'); pinta(); anim = ls !== alvo ? requestAnimationFrame(passo) : 0; };
+    const mostra = () => { const on = dentro && !lite() && !texto && (shift || parado); lupa.classList.toggle('on', on); alvo = on ? 1 : .22; if (!anim) anim = requestAnimationFrame(passo); pinta(); ponto.classList.toggle('on', dentro && !texto); H.classList.toggle('lupa-on', dentro && !texto); };
     addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse') return;
       mx = e.clientX; my = e.clientY; dentro = true; shift = e.shiftKey;
@@ -168,16 +172,16 @@
 /* ponto do mouse: lente de vidro de verdade (refrata o fundo), não imagem parada */
 (() => {
   const T = 22, c = document.createElement('canvas'); c.width = c.height = T;
-  const g = c.getContext('2d'), im = g.createImageData(T, T), d = im.data, R = T / 2, bz = 5;
+  const g = c.getContext('2d'), im = g.createImageData(T, T), d = im.data, R = T / 2, bz = 9;
   for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
     const px = x + .5 - R, py = y + .5 - R, r = Math.hypot(px, py), i = (y * T + x) * 4;
-    let vx = px / R, vy = py / R;
-    if (r > R - bz && r < R) { const t = (r - (R - bz)) / bz, e = 1 + 1.6 * t * t; vx *= e; vy *= e; }
+    let vx = 0, vy = 0;
+    if (r > R - bz && r < R) { const t = (r - (R - bz)) / bz, e = Math.sin(t * Math.PI) * 1.0; vx = -px / r * e; vy = -py / r * e; } /* só a borda dobra; o meio fica igual */
     if (r >= R) { vx = 0; vy = 0; }
     d[i] = 128 - Math.max(-1, Math.min(1, vx)) * 127; d[i + 1] = 128 - Math.max(-1, Math.min(1, vy)) * 127; d[i + 2] = 128; d[i + 3] = 255;
   }
   g.putImageData(im, 0, 0);
-  const svg = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pontoVidro" x="0" y="0" width="${T}" height="${T}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="${c.toDataURL()}" x="0" y="0" width="${T}" height="${T}" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="${T * .55}" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`;
+  const svg = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pontoVidro" x="0" y="0" width="${T}" height="${T}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="${c.toDataURL()}" x="0" y="0" width="${T}" height="${T}" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="${T * 1.1}" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`;
   const poe = () => document.body.insertAdjacentHTML('beforeend', svg);
   document.body ? poe() : addEventListener('DOMContentLoaded', poe);
 })();
