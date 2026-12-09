@@ -358,3 +358,10 @@ box-shadow:inset 0 1px 1.5px rgb(255 255 255/.6),0 0 0 .5px rgb(0 0 0/.18),0 3px
 .tv .tp{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,30px)}
 .tv .pt{color-scheme:dark;--ink:#f4f1e4;--soft:#a3a3ab;--line:rgb(255 255 255/.1);--chip:rgb(255 255 255/.08);background:#121212!important;color:#f4f1e4}
 @media(max-width:760px){.tv-placar{grid-template-columns:1fr}.tv-vs{justify-self:center}.tv .tp{grid-template-columns:1fr}}
+/* sair do modo vídeo: lente de vidro igual à lupa, visível */
+.tv-sair{width:56px;height:56px;opacity:1;top:14px;font-size:24px;color:#121212;background:rgb(255 255 255/.12);border:1px solid rgb(255 255 255/.95);
+box-shadow:inset 0 1px 2px rgb(255 255 255/.7),inset 0 -2px 4px rgb(0 0 0/.12),0 8px 20px -8px rgb(0 0 0/.45),0 0 0 .5px rgb(0 0 0/.15);
+backdrop-filter:blur(2px) saturate(1.4);-webkit-backdrop-filter:blur(2px) saturate(1.4);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+:root.refr .tv-sair{backdrop-filter:url(#sairVidro) saturate(1.2) brightness(1.06);-webkit-backdrop-filter:url(#sairVidro)}
+.tv-sair:hover{opacity:1;transform:scale(1.08)}
+.tv-sair .ti{filter:drop-shadow(0 1px 1px rgb(255 255 255/.6))}
