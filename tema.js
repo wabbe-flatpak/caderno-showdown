@@ -161,3 +161,13 @@
   };
   new MutationObserver(liga).observe(document.documentElement, {childList: true, subtree: true}); liga();
 })();
+
+/* retícula do banner: conforme rola, os pontos crescem e sobem pelo amarelo */
+(() => {
+  let pend = false;
+  const upd = () => { pend = false; const b = document.querySelector('.banner'); if (!b) return;
+    const r = Math.min(1, Math.max(0, scrollY / Math.max(200, b.offsetHeight * .8)));
+    b.style.setProperty('--rol', r.toFixed(3)); };
+  addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(upd); } }, {passive: true});
+  addEventListener('DOMContentLoaded', upd); addEventListener('hashchange', () => setTimeout(upd, 50));
+})();

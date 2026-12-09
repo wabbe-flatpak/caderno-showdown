@@ -321,3 +321,9 @@ radial-gradient(circle at 50% 50%,#ffd23f 0 30%,#ff7a00 38%,#e8231a 43%,transpar
 .banner .bn-card .nums b{font-size:clamp(26px,2.5vw,40px);line-height:1}
 .banner .bn-card .eq{justify-content:space-around;padding:6px 10px;border-radius:18px;background:rgb(0 0 0/.06);min-height:60px}
 .banner .bn-card .eq img{max-width:15%}
+/* retícula animada pela rolagem (--rol: 0 no topo, 1 depois de rolar o banner) */
+:root.rolou .banner{--rol:0}
+:root.rolou .retic{height:calc(120px + var(--rol) * 300px);
+background:radial-gradient(circle,var(--fundo-tema) calc(40% + var(--rol) * 12%),transparent calc(44% + var(--rol) * 12%)) 0 calc(var(--rol) * -40px)/14px 14px,linear-gradient(transparent 82%,var(--fundo-tema) 98%)}
+html[data-aparelho=celular]:root.rolou .retic{height:calc(80px + var(--rol) * 180px);background-size:10px 10px,auto}
+@media (prefers-reduced-motion:reduce){:root.rolou .banner{--rol:0!important}}
