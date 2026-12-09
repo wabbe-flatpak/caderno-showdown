@@ -278,3 +278,11 @@ text-shadow:0 2px 0 #121212,0 0 10px rgb(255 120 0/.8);box-shadow:0 0 0 3px #121
 @keyframes onda{0%{transform:scale(.3);opacity:1}100%{transform:scale(14);opacity:0;border-width:1px}}
 .fim-grande.treme{animation:treme .38s cubic-bezier(.36,.07,.19,.97)}
 @keyframes treme{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(5px,-3px)}30%,50%,70%{transform:translate(-8px,4px) scale(1.01)}40%,60%{transform:translate(8px,-4px)}}
+/* fogo estilo anime (substitui as gotas de contorno preto) */
+.fogo .ch{position:absolute;bottom:0;left:var(--x);width:var(--w);height:calc(var(--w)*1.67);margin-left:calc(var(--w)/-2);transform-origin:50% 100%;overflow:visible;
+filter:drop-shadow(0 0 5px #ff8a00) drop-shadow(0 0 14px rgb(255 60 0/.55));will-change:transform,opacity}
+.fogo .ch.base{bottom:-14px;animation:lambe-base var(--d) ease-in-out infinite alternate}
+.fogo .ch.sobe{animation:lambe-sobe var(--d) cubic-bezier(.3,.1,.6,1) infinite}
+@keyframes lambe-base{0%{transform:scale(.92,.8) skewX(-5deg)}100%{transform:scale(1.04,1.15) skewX(6deg)}}
+@keyframes lambe-sobe{0%{transform:translateY(6px) scale(.45,.35);opacity:0}15%{transform:translateY(0) scale(1,1);opacity:1}50%{transform:translateY(-34px) scale(.85,1.12) skewX(8deg)}80%{transform:translateY(-70px) scale(.55,.85) skewX(-10deg);opacity:.9}100%{transform:translateY(-100px) scale(.2,.4);opacity:0}}
+:root .arena-ima.chamas .arena-btn.btn-liq.jogar{border-color:transparent!important;box-shadow:0 0 34px 8px rgb(255 110 0/.65),0 0 80px 20px rgb(232 35 26/.35)!important;text-shadow:0 1px 2px rgb(120 20 0/.8),0 0 10px rgb(255 200 0/.8)}

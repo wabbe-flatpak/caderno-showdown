@@ -559,6 +559,14 @@ text-shadow:0 2px 0 #121212,0 0 10px rgb(255 120 0/.8);box-shadow:0 0 0 3px #121
 @keyframes onda{0%{transform:scale(.3);opacity:1}100%{transform:scale(14);opacity:0;border-width:1px}}
 .fim-grande.treme{animation:treme .38s cubic-bezier(.36,.07,.19,.97)}
 @keyframes treme{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(5px,-3px)}30%,50%,70%{transform:translate(-8px,4px) scale(1.01)}40%,60%{transform:translate(8px,-4px)}}
+/* fogo estilo anime (substitui as gotas de contorno preto) */
+.fogo .ch{position:absolute;bottom:0;left:var(--x);width:var(--w);height:calc(var(--w)*1.67);margin-left:calc(var(--w)/-2);transform-origin:50% 100%;overflow:visible;
+filter:drop-shadow(0 0 5px #ff8a00) drop-shadow(0 0 14px rgb(255 60 0/.55));will-change:transform,opacity}
+.fogo .ch.base{bottom:-14px;animation:lambe-base var(--d) ease-in-out infinite alternate}
+.fogo .ch.sobe{animation:lambe-sobe var(--d) cubic-bezier(.3,.1,.6,1) infinite}
+@keyframes lambe-base{0%{transform:scale(.92,.8) skewX(-5deg)}100%{transform:scale(1.04,1.15) skewX(6deg)}}
+@keyframes lambe-sobe{0%{transform:translateY(6px) scale(.45,.35);opacity:0}15%{transform:translateY(0) scale(1,1);opacity:1}50%{transform:translateY(-34px) scale(.85,1.12) skewX(8deg)}80%{transform:translateY(-70px) scale(.55,.85) skewX(-10deg);opacity:.9}100%{transform:translateY(-100px) scale(.2,.4);opacity:0}}
+:root .arena-ima.chamas .arena-btn.btn-liq.jogar{border-color:transparent!important;box-shadow:0 0 34px 8px rgb(255 110 0/.65),0 0 80px 20px rgb(232 35 26/.35)!important;text-shadow:0 1px 2px rgb(120 20 0/.8),0 0 10px rgb(255 200 0/.8)}
 
 </style>
 </head>
@@ -1170,7 +1178,19 @@ $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()}
   const liga = () => {
     const w = document.querySelector('.arena-ima'); if (!w || w.dataset.ok) return; w.dataset.ok = 1;
     const f = w.querySelector('.fogo');
-    for (let i = 0; i < 24; i++) { const c = document.createElement('i'); c.style.cssText = `--x:${4 + Math.random() * 84}%;--w:${34 + Math.random() * 40}px;--d:${(.32 + Math.random() * .22).toFixed(2)}s;animation-delay:-${(Math.random() * .5).toFixed(2)}s`; f.appendChild(c); }
+    /* chamas estilo anime: língua laranja com miolo amarelo-claro, sem contorno, com brilho */
+    const F = [
+      ['M30 100C10 98 4 80 12 64C18 52 14 40 20 26C22 40 30 44 32 34C34 22 30 12 38 0C40 18 56 30 54 58C52 82 46 98 30 100Z', 'M30 96C20 94 18 82 22 72C26 64 26 56 30 50C32 60 40 64 40 76C40 88 36 95 30 96Z'],
+      ['M32 100C14 100 6 86 12 72C18 60 30 58 28 44C26 32 16 26 22 8C30 22 46 30 50 50C54 70 50 98 32 100Z', 'M32 95C22 95 18 86 22 78C26 72 34 70 34 60C40 66 44 74 42 84C40 92 37 95 32 95Z'],
+      ['M28 100C12 98 8 84 14 72C20 62 26 64 24 50C30 56 36 56 38 44C46 56 52 70 48 84C44 96 38 100 28 100ZM40 36C38 24 42 16 48 8C48 20 50 28 44 38Z', 'M30 95C22 94 20 86 24 80C28 74 32 76 34 68C40 74 42 84 38 90C36 94 34 95 30 95Z'],
+      ['M30 100C14 100 8 88 12 76C16 64 24 60 22 46C30 50 34 40 30 28C42 36 52 52 50 72C48 90 42 100 30 100ZM20 30C14 22 16 14 20 6C22 16 26 22 22 32Z', 'M30 95C22 95 18 88 21 80C24 74 30 72 30 64C38 70 42 80 39 88C37 93 34 95 30 95Z']];
+    let defs = '<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="fgE" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffb300"/><stop offset=".45" stop-color="#ff7a00"/><stop offset="1" stop-color="#ff2e00"/><\/linearGradient><radialGradient id="fgI" cx=".5" cy=".75" r=".7"><stop offset="0" stop-color="#fffdf0"/><stop offset=".55" stop-color="#fff1a8"/><stop offset="1" stop-color="#ffd23f"/><\/radialGradient>';
+    F.forEach((p, i) => defs += `<symbol id="fg${i}" viewBox="0 0 60 100"><path fill="url(#fgE)" d="${p[0]}"/><path fill="url(#fgI)" d="${p[1]}"/><\/symbol>`);
+    let h = defs + '<\/defs><\/svg>';
+    const ch = (cls, x, w, d, dl, fl) => `<svg class="${cls}" viewBox="0 0 60 100" style="--x:${x}%;--w:${w}px;--d:${d}s;animation-delay:-${dl}s;${fl ? 'scale:-1 1' : ''}"><use href="#fg${Math.floor(Math.random() * F.length)}"/><\/svg>`;
+    for (let i = 0; i < 9; i++) h += ch('ch base', 4 + i * 11.5, 46 + Math.random() * 22, (.16 + Math.random() * .1).toFixed(2), (Math.random() * .3).toFixed(2), Math.random() < .5);
+    for (let i = 0; i < 16; i++) h += ch('ch sobe', 6 + Math.random() * 86, 30 + Math.random() * 34, (.45 + Math.random() * .3).toFixed(2), (Math.random() * .7).toFixed(2), Math.random() < .5);
+    f.innerHTML = h;
     let ult = 0;
     w.addEventListener('pointerenter', () => {
       w.classList.add('chamas');
