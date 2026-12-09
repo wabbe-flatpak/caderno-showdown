@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caderno Pokémon Showdown</title>
+<meta name="claude:search" content="Caderno de estudo de Pokémon Showdown Doubles Ubers com placar e lista de partidas, botão para compartilhar cada resultado, times com sprites, mecânicas, adversários, replays e notas do vídeo. Visual de vidro fosco com Poké Ball, amarelo de destaque e barra de abas embaixo no celular. Também abre o Pokémon Showdown dentro da página quando aberto no computador.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+/* VOICE: caderno de treinador, animado mas organizado (base: Estudos da Yaya + Mercado Negro).
+   IDEA: uma Pokédex de vidro: painéis foscos sobre uma mesa com luzes de tipo (fogo, elétrico, água).
+   PICTURE: a Poké Ball no topo e os sprites dos times; nas partidas, o cartão de resultado é a imagem.
+   COLOUR and TYPE: fundo neutro, vidro translúcido, acento amarelo-elétrico (gradiente do Mercado), vermelho Poké Ball; Inter Tight + Inter.
+   LAYOUT: barra de vidro no topo (computador) ou embaixo (celular); conteúdo até 1180px; empilha abaixo de 760px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef0f3,#101215);--bg2:light-dark(#e4e7ec,#16191e);
+--ink:light-dark(#16181d,#eceef2);--soft:light-dark(#5b6170,#9aa1b0);--line:light-dark(rgb(22 24 29/.09),rgb(255 255 255/.09));
+--glass:light-dark(rgb(255 255 255/.62),rgb(255 255 255/.05));--glass2:light-dark(rgb(255 255 255/.85),rgb(30 33 40/.88));
+--edge:light-dark(rgb(255 255 255/.9),rgb(255 255 255/.1));--sh:light-dark(rgb(30 36 50/.10),rgb(0 0 0/.4));
+--glassT:light-dark(rgb(255 255 255/.78),rgb(255 255 255/.10));--glassB:light-dark(rgb(255 255 255/.38),rgb(255 255 255/.03));
+--sheen:light-dark(rgb(255 255 255/.7),rgb(255 255 255/.08));--chip:light-dark(rgb(22 24 29/.05),rgb(255 255 255/.07));
+--acc:#e3b505;--acc-g:linear-gradient(180deg,#f3c827,#d9a904);--acc-ink:#111;
+--red:#e3350d;--ok:light-dark(#1d7a52,#6fd3a2);--okbg:light-dark(rgb(29 122 82/.12),rgb(111 211 162/.14));
+--bad:light-dark(#c2413b,#ff8f88);--badbg:light-dark(rgb(194 65 59/.12),rgb(255 143 136/.14));
+--o1:light-dark(rgb(227 53 13/.16),rgb(227 53 13/.20));--o2:light-dark(rgb(243 200 39/.22),rgb(243 200 39/.13));--o3:light-dark(rgb(53 120 230/.16),rgb(53 120 230/.20));
+--mola:cubic-bezier(.3,1.5,.5,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding-bottom:90px;
+ background:radial-gradient(1200px 700px at 85% -10%,var(--bg2),transparent 70%),var(--bg);background-attachment:fixed}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5.4vw,50px);font-weight:700}h2{font-size:clamp(23px,2.8vw,30px);font-weight:700;margin-bottom:12px}h3{font-size:17px;font-weight:650;margin:18px 0 6px}
+p{margin:0 0 10px}a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.ti{font-size:20px;line-height:1}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,14px)}
+.soft{color:var(--soft)}.note{font-size:13px;color:var(--soft)}
+.orbs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.orbs i{position:absolute;border-radius:50%;animation:orb 30s ease-in-out infinite alternate}
+.orbs i:nth-child(1){width:44vmax;height:44vmax;left:-10vmax;top:-12vmax;background:radial-gradient(circle,var(--o1),transparent 65%)}
+.orbs i:nth-child(2){width:38vmax;height:38vmax;right:-8vmax;top:20vh;background:radial-gradient(circle,var(--o2),transparent 65%);animation-duration:36s}
+.orbs i:nth-child(3){width:36vmax;height:36vmax;left:30vw;bottom:-16vmax;background:radial-gradient(circle,var(--o3),transparent 65%);animation-duration:42s}
+.orbs svg{position:absolute;right:-60px;bottom:-60px;width:340px;opacity:.05;color:var(--ink)}
+@keyframes orb{to{transform:translate(6vw,4vh) scale(1.08)}}
+.glass{position:relative;isolation:isolate;background:linear-gradient(160deg,var(--glassT),var(--glass) 40%,var(--glassB));-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--edge);border-radius:22px;box-shadow:inset 0 1px 0 var(--edge),0 12px 34px -14px var(--sh)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:linear-gradient(180deg,var(--sheen),transparent 38%)}
+.pad{padding:20px}
+/* topo */
+.top{position:sticky;top:10px;z-index:30;max-width:1180px;margin:10px auto 0;padding:0 max(4vw,14px)}
+.top nav{display:flex;align-items:center;gap:4px;padding:6px 8px 6px 12px;border-radius:18px;background:var(--glass2)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto;font:700 17px/1.1 "Inter Tight",sans-serif}
+.logo small{display:block;font:500 11px Inter;color:var(--soft)}
+.ball{width:34px;height:34px;flex:none;transition:transform .6s var(--mola)}
+.logo:hover .ball{transform:rotate(-25deg)}
+.nl{display:inline-flex;align-items:center;gap:6px;padding:9px 12px;border-radius:12px;text-decoration:none;font-weight:500;font-size:15px;min-height:40px}
+.nl:hover{background:var(--chip)}.nl.on{background:var(--acc-g);color:var(--acc-ink);box-shadow:inset 0 1px 0 rgb(255 255 255/.45)}
+.more{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 8px);display:flex;flex-direction:column;padding:6px;min-width:210px;background:var(--glass2);z-index:40}
+.menu a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;text-decoration:none;min-height:44px}
+.menu a:hover{background:var(--chip)}
+.hide{display:none!important}
+.tabbar{display:none}
+/* conteúdo */
+main{padding-top:22px}
+.view{animation:rise .45s both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:center;padding:26px;overflow:hidden}
+.hero p{font-size:17px;color:var(--soft);max-width:52ch}
+.hero-art{position:relative;height:220px}
+.hero-art .bigball{position:absolute;right:6%;top:50%;width:200px;transform:translateY(-50%) rotate(-12deg);filter:drop-shadow(0 18px 28px rgb(0 0 0/.18));animation:bob 5s ease-in-out infinite}
+.hero-art img{position:absolute;image-rendering:pixelated;width:96px;filter:drop-shadow(0 8px 10px rgb(0 0 0/.18))}
+@keyframes bob{50%{transform:translateY(-54%) rotate(-6deg)}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.stat{padding:16px 18px}.stat b{display:block;font:700 clamp(26px,3.4vw,36px)/1 "Inter Tight";margin-top:6px;white-space:nowrap}
+.stat span{font-size:13px;color:var(--soft);display:flex;align-items:center;gap:6px}
+.stat .ti{font-size:17px;color:var(--acc)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sec-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:26px 0 12px}.sec-h h2{margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:13px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;text-decoration:none;transition:transform .25s var(--mola)}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.97)}
+.btn.a{background:var(--acc-g);color:var(--acc-ink);box-shadow:inset 0 1px 0 rgb(255 255 255/.45),0 4px 14px rgb(227 181 5/.25)}
+.btn.g{background:var(--chip);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px;border-radius:10px}
+/* partidas */
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filtros button{padding:8px 14px;border-radius:999px;background:var(--chip);min-height:40px;font-weight:500;font-size:14px}
+.filtros button.on{background:var(--acc-g);color:var(--acc-ink)}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.pt{padding:16px 18px;display:flex;flex-direction:column;gap:8px;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.pt:hover{transform:translateY(-3px)}
+.pt-h{display:flex;align-items:center;gap:10px}
+.res{flex:none;font:700 13px Inter;padding:4px 10px;border-radius:999px}
+.res.V{background:var(--okbg);color:var(--ok)}.res.D{background:var(--badbg);color:var(--bad)}
+.pt-h strong{flex:1;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pt-m{font-size:13px;color:var(--soft);display:flex;gap:12px;flex-wrap:wrap}
+.pt-m span{white-space:nowrap;display:inline-flex;gap:4px;align-items:center}.pt-m .ti{font-size:15px}
+.pt p{font-size:14px;margin:0}
+.mons{display:flex;gap:2px;flex-wrap:wrap}
+.mons img{width:44px;height:44px;image-rendering:pixelated;object-fit:contain}
+.pt .row{margin-top:auto;padding-top:4px}
+/* times */
+.tm{padding:18px}.tm .mons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));max-width:440px}.tm .mons img{width:100%;height:auto;aspect-ratio:1;transition:transform .35s var(--mola)}.tm .mons img:hover{transform:translateY(-6px) scale(1.08)}
+.tm h3{margin:0}.tm .note{margin:2px 0 8px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.doc{padding:22px 24px}.doc ul{padding-left:20px;margin:6px 0}.doc li{margin:4px 0}.doc h3{color:var(--red)}
+code{background:var(--chip);padding:1px 5px;border-radius:5px;font-size:14px;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600}
+/* jogar */
+.sd{height:calc(100vh - 150px);min-height:520px;padding:0;overflow:hidden}
+.sd iframe{width:100%;height:100%;border:0;border-radius:inherit;background:#fff}
+.aviso{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;padding:22px}
+.aviso .ico{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:var(--acc-g);color:var(--acc-ink)}.aviso .ico .ti{font-size:28px}
+/* compartilhar */
+dialog{border:0;padding:0;background:transparent;color:var(--ink);max-width:min(480px,calc(100% - 24px));width:100%}
+dialog::backdrop{background:rgb(10 12 16/.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sh{padding:20px;background:var(--glass2)}
+.card-sh{border-radius:18px;padding:18px;color:#fff;background:radial-gradient(circle at 85% 15%,rgb(255 255 255/.18),transparent 40%),linear-gradient(140deg,#e3350d,#b3270a 55%,#1f2330 55.2%,#151820);position:relative;overflow:hidden;margin-bottom:14px}
+.card-sh .k{font:600 12px Inter;opacity:.85}.card-sh h3{color:#fff;margin:4px 0 2px;font-size:22px}
+.card-sh .mons img{width:48px;height:48px}.card-sh .big{font:700 34px/1 "Inter Tight"}
+.card-sh svg{position:absolute;right:-26px;top:-26px;width:120px;opacity:.25}
+textarea{width:100%;min-height:96px;font:15px/1.5 Inter;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:10px;resize:vertical}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);opacity:0;padding:12px 22px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:14px;z-index:60;transition:.35s var(--mola);pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.res.Q{background:var(--chip);color:var(--soft)}
+.vivo{flex:none;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--badbg);color:var(--bad)}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--soft);margin-bottom:10px}
+.fld input,.fld select,.evr input{font:16px Inter;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:11px;padding:9px 11px;min-height:44px;width:100%}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.chk{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:4px 0 8px}.chk label{display:inline-flex;gap:6px;align-items:center;min-height:32px}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.chipb{padding:7px 12px;border-radius:999px;background:var(--chip);font-size:13px;min-height:36px}.chipb:hover{background:var(--acc-g);color:var(--acc-ink)}
+.big-n{font:700 clamp(24px,3.4vw,34px)/1.1 "Inter Tight";margin:6px 0 2px}
+.evr{display:grid;grid-template-columns:minmax(0,1fr) 96px auto auto;gap:8px;align-items:center;margin-bottom:8px}
+@media(max-width:600px){.g3{grid-template-columns:minmax(0,1fr)}.evr{grid-template-columns:minmax(0,1fr) 80px auto auto}}
+footer{margin:36px auto 0}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ .top nav .nl,.top nav .more{display:none}
+ .hero{grid-template-columns:minmax(0,1fr);padding:20px}.hero-art{height:150px;order:-1}.hero-art .bigball{width:130px;right:auto;left:50%;transform:translate(-50%,-50%)}
+ .grid2{grid-template-columns:minmax(0,1fr)}
+ .tabbar{display:flex;position:fixed;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:30;padding:6px;border-radius:20px;background:var(--glass2)}
+ .tabbar a,.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:14px;text-decoration:none;font-size:11px;font-weight:500;min-height:52px;justify-content:center}
+ .tabbar .on{background:var(--acc-g);color:var(--acc-ink)}
+ .tabbar .menu{bottom:calc(100% + 8px);top:auto;right:0}
+ .sd{height:calc(100vh - 190px)}
+ .doc{padding:18px}
+}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600;color:var(--soft)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*,.orbs i{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pb" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#16181d" stroke-width="6"/><path d="M4 50a46 46 0 0 1 92 0Z" fill="#e3350d" stroke="#16181d" stroke-width="6"/><path d="M26 22a30 30 0 0 1 22-10" stroke="#fff" stroke-opacity=".55" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="50" cy="50" r="15" fill="#fff" stroke="#16181d" stroke-width="6"/><circle cx="50" cy="50" r="6" fill="#fff" stroke="#16181d" stroke-width="3"/></symbol>
+<symbol id="pbline" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="6"><circle cx="50" cy="50" r="46"/><path d="M4 50h31M65 50h31"/><circle cx="50" cy="50" r="15"/></g></symbol></svg>
+<div class="orbs" aria-hidden="true"><i></i><i></i><i></i><svg><use href="#pbline"/></svg></div>
+<header class="top"><nav class="glass" aria-label="Navegação">
+ <a class="logo" href="#inicio"><svg class="ball" aria-hidden="true"><use href="#pb"/></svg><span>Caderno Showdown<small>Doubles Ubers · Gen 9</small></span></a>
+ <a class="nl" href="#inicio" data-r="inicio"><i class="ti ti-home"></i>Início</a>
+ <a class="nl" href="#partidas" data-r="partidas"><i class="ti ti-trophy"></i>Partidas</a>
+ <a class="nl" href="#calc" data-r="calc"><i class="ti ti-calculator"></i>Calcs</a>
+ <a class="nl" href="#jogar" data-r="jogar"><i class="ti ti-device-gamepad-2"></i>Jogar</a>
+ <div class="more"><button class="nl" id="mais-b" aria-haspopup="true" aria-expanded="false"><i class="ti ti-dots"></i>Mais</button><div class="menu glass hide" id="mais-m"></div></div>
+</nav></header>
+
+<main class="wrap" id="view" aria-live="polite"></main>
+
+<footer class="wrap"><p class="note">Caderno pessoal de estudo. Sprites do Pokémon Showdown; ícones Tabler (licença MIT). Pokémon é marca da Nintendo, Game Freak e The Pokémon Company. Atualizado em <span id="hoje"></span>.</p></footer>
+
+<nav class="tabbar glass" aria-label="Navegação">
+ <a href="#inicio" data-r="inicio"><i class="ti ti-home"></i>Início</a>
+ <a href="#partidas" data-r="partidas"><i class="ti ti-trophy"></i>Partidas</a>
+ <a href="#calc" data-r="calc"><i class="ti ti-calculator"></i>Calcs</a>
+ <a href="#jogar" data-r="jogar"><i class="ti ti-device-gamepad-2"></i>Jogar</a>
+ <div class="more" style="flex:1;display:flex"><button id="tmais-b" aria-haspopup="true" aria-expanded="false"><i class="ti ti-dots"></i>Mais</button><div class="menu glass hide" id="tmais-m"></div></div>
+</nav>
+
+<dialog id="dlg"><div class="sh glass">
+ <div class="card-sh" id="sh-card"></div>
+ <label class="note" for="sh-txt">Texto pra compartilhar</label>
+ <textarea id="sh-txt"></textarea>
+ <div class="row" style="margin-top:12px">
+  <button class="btn a" id="sh-copy"><i class="ti ti-copy"></i>Copiar</button>
+  <a class="btn g" id="sh-wa" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp"></i>WhatsApp</a>
+  <a class="btn g" id="sh-x" target="_blank" rel="noopener"><i class="ti ti-brand-x"></i>X</a>
+  <button class="btn g" id="sh-close" aria-label="Fechar"><i class="ti ti-x"></i></button>
+ </div>
+</div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const D=/*DADOS*/null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const SD="https://play.pokemonshowdown.com/";
+const local=location.protocol==="file:"||/^(localhost|127\.0\.0\.1)$|github\.io$/.test(location.hostname);
+const spr=(n,alt)=>D.sprites[n]?`<img src="${D.sprites[n]}" alt="${esc(alt||n)}" title="${esc(alt||n)}" loading="lazy">`:(local&&n?`<img src="https://play.pokemonshowdown.com/sprites/gen5/${esc(n)}.png" data-alt="https://play.pokemonshowdown.com/sprites/gen5/${esc(n.replace(/-/g,""))}.png" alt="${esc(n)}" title="${esc(n)}" loading="lazy">`:"");
+document.addEventListener("error",e=>{const i=e.target;if(i.tagName!=="IMG")return;if(i.dataset.alt){i.src=i.dataset.alt;i.dataset.alt=""}else i.remove()},true);
+const mons=a=>`<div class="mons">${(a||[]).map(n=>spr(n)).join("")}</div>`;
+$("#hoje").textContent=D.hoje;
+const menuHtml=`<a href="#times"><i class="ti ti-pokeball"></i>Times</a>`+D.topicos.map(t=>`<a href="#${t.id}"><i class="ti ${t.ico}"></i>${esc(t.nome)}</a>`).join("");
+$("#mais-m").innerHTML=menuHtml;$("#tmais-m").innerHTML=menuHtml;
+for(const [b,m] of [["#mais-b","#mais-m"],["#tmais-b","#tmais-m"]]){
+ $(b).addEventListener("click",e=>{e.stopPropagation();const h=$(m).classList.toggle("hide");$(b).setAttribute("aria-expanded",String(!h))});
+}
+document.addEventListener("click",()=>{$("#mais-m").classList.add("hide");$("#tmais-m").classList.add("hide")});
+
+const conta=p=>p.conta==="Claude"?"you lose to Claude":"walbbeerr";
+const cont=(arr)=>{let v=0,d=0;for(const p of arr)p.res==="V"?v++:d++;return [v,d]};
+const cardPt=(p,i)=>`<article class="pt glass">
+ <div class="pt-h"><span class="res ${p.res==="?"?"Q":p.res}">${p.res==="V"?"Vitória":p.res==="D"?"Derrota":"Resultado ?"}</span><strong>x ${esc(p.op)}</strong>${p.vivo?'<span class="vivo" title="Lido agora do Showdown">ao vivo</span>':""}</div>
+ <div class="pt-m"><span><i class="ti ti-user"></i>${esc(conta(p))}</span><span><i class="ti ti-calendar"></i>${esc(p.data)}</span>${p.rating?`<span><i class="ti ti-chart-line"></i>${esc(p.rating)}</span>`:""}</div>
+ ${p.time_op?mons(p.time_op):""}
+ <p>${esc(p.destaque)}</p>
+ <div class="row"><button class="btn a sm" data-sh="${i}"><i class="ti ti-share"></i>Compartilhar</button>${p.replay?`<a class="btn g sm" href="${esc(p.replay)}" target="_blank" rel="noopener"><i class="ti ti-player-play"></i>Replay</a>`:""}</div>
+</article>`;
+
+let filtro="todas";
+const V={
+inicio(){
+ const [cv,cd]=cont(P.filter(p=>p.conta==="Claude"));
+ const hojeW=P.filter(p=>p.conta==="walbbeerr"&&p.data===D.hoje.slice(0,5));const [wv,wd]=cont(hojeW);
+ const rc=R.youlosetoclaude,rw=R.walbbeerr,tag=liveOk?'<i class="ti ti-broadcast" title="ao vivo"></i>':"";
+ const t=D.times[0];
+ return `<section class="hero glass"><div><h1>Até onde uma IA chega no Doubles Ubers?</h1><p>Placar, times e tudo que a gente aprendeu jogando, num lugar só. Compartilhe qualquer partida com um toque.</p>
+ <div class="row"><a class="btn a" href="#jogar"><i class="ti ti-device-gamepad-2"></i>Jogar agora</a><a class="btn g" href="#partidas"><i class="ti ti-trophy"></i>Ver partidas</a></div></div>
+ <div class="hero-art" aria-hidden="true"><svg class="bigball"><use href="#pb"/></svg>${t.mons.slice(0,3).map((n,k)=>D.sprites[n]?`<img src="${D.sprites[n]}" alt="" style="left:${[4,30,8][k]}%;top:${[2,48,62][k]}%">`:"").join("")}</div></section>
+ <div class="stats">
+  <div class="stat glass"><span><i class="ti ti-robot"></i>Claude · rating</span><b>${rc?Math.round(rc.elo):D.rating.Claude}</b></div>
+  <div class="stat glass"><span><i class="ti ti-swords"></i>Claude · V-D ${tag}</span><b>${rc?rc.w+"-"+rc.l:cv+"-"+cd}</b></div>
+  <div class="stat glass"><span><i class="ti ti-user"></i>walbbeerr · rating</span><b>${rw?Math.round(rw.elo):D.rating.walbbeerr}</b></div>
+  <div class="stat glass">${rw?`<span><i class="ti ti-flame"></i>walbbeerr · V-D ${tag}</span><b>${rw.w}-${rw.l}</b>`:`<span><i class="ti ti-flame"></i>walbbeerr · hoje</span><b>${wv}-${wd}</b>`}</div>
+ </div>
+ <div class="sec-h"><h2>Últimas partidas</h2><a class="btn g sm" href="#partidas">Todas<i class="ti ti-arrow-right"></i></a></div>
+ ${liveOk?'<p class="note" style="margin:-4px 0 10px">V-D e rating lidos agora do ladder do Showdown; a lista mostra os replays salvos.</p>':""}<div class="lista">${P.slice(0,4).map(cardPt).join("")}</div>
+ <div class="sec-h"><h2>${esc(t.nome)}</h2><a class="btn g sm" href="#times">Times<i class="ti ti-arrow-right"></i></a></div>
+ <div class="tm glass">${mons(t.mons)}<p class="note">${esc(t.sub)}</p></div>`;
+},
+partidas(){
+ const f=[["todas","Todas"],["walbbeerr","walbbeerr"],["Claude","Claude"],["V","Vitórias"],["D","Derrotas"]];
+ const lista=P.map((p,i)=>[p,i]).filter(([p])=>filtro==="todas"||p.conta===filtro||p.res===filtro);
+ return `<h1 style="margin-bottom:6px">Partidas</h1><p class="note" style="margin-bottom:12px">${liveOk?"Replays das duas contas lidos agora do Showdown, mais o histórico anotado. Só aparecem partidas com replay salvo.":local?"Carregando os replays do Showdown...":"No site do GitHub esta lista se atualiza sozinha com os replays do Showdown."}${liveErr?" "+esc(liveErr):""}</p><div class="filtros">${f.map(([k,n])=>`<button data-f="${k}" class="${filtro===k?"on":""}">${n}</button>`).join("")}</div>
+ <div class="lista">${lista.map(([p,i])=>cardPt(p,i)).join("")||'<p class="soft">Nenhuma partida nesse filtro.</p>'}</div>`;
+},
+times(){
+ return `<h1 style="margin-bottom:14px">Times</h1><div class="grid2">${D.times.map(t=>`<div class="tm glass"><h3>${esc(t.nome)}</h3><p class="note">${esc(t.sub)}</p>${mons(t.mons)}</div>`).join("")}</div>
+ <div class="doc glass" style="margin-top:12px">${D.timesHtml}</div>`;
+},
+jogar(){
+ if(local) return `<div class="row" style="justify-content:space-between;margin-bottom:12px"><h1>Jogar</h1><a class="btn g sm" href="${SD}" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>Abrir em outra aba</a></div>
+  <div class="sd glass"><iframe src="${SD}" title="Pokémon Showdown" allow="autoplay; clipboard-write"></iframe></div>`;
+ return `<h1 style="margin-bottom:14px">Jogar</h1><div class="aviso glass"><div class="ico"><i class="ti ti-device-gamepad-2"></i></div><div>
+  <h3 style="margin-top:0">Abra o Showdown</h3>
+  <p class="soft">Dentro do app do Claude a página não pode carregar outro site por dentro (é uma trava de segurança do Claude). No computador, abra o arquivo <code>Documents\\Showdown-Claude\\celular\\index.html</code>: lá o Showdown aparece aqui mesmo, nesta aba.</p>
+  <div class="row"><a class="btn a" href="${SD}" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>Abrir o Showdown</a><a class="btn g" href="https://replay.pokemonshowdown.com/" target="_blank" rel="noopener"><i class="ti ti-player-play"></i>Replays</a></div></div></div>`;
+}};
+for(const t of D.topicos)V[t.id]=()=>`<h1 style="margin-bottom:14px">${esc(t.nome)}</h1><div class="doc glass">${t.html}</div>`;
+
+/* ===== ao vivo: ratings e replays das duas contas (APIs públicas do Showdown) ===== */
+const CONTAS=[["walbbeerr","walbbeerr"],["youlosetoclaude","you lose to Claude"]];
+const FMT="gen9doublesubers";
+let P=D.partidas.slice(),R={},liveOk=false,liveErr="";
+const sid=n=>{const t=String(n).toLowerCase().replace(/[^a-z0-9-]/g,"");return t};
+const remoto=n=>`https://play.pokemonshowdown.com/sprites/gen5/${n}.png`;
+async function j(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
+async function carregarAoVivo(){
+ try{
+  const [rs,reps]=await Promise.all([
+   Promise.all(CONTAS.map(([id])=>j(`https://pokemonshowdown.com/users/${id}.json`).then(d=>[id,d.ratings&&d.ratings[FMT]]).catch(()=>[id,null]))),
+   Promise.all(CONTAS.map(([id])=>j(`https://replay.pokemonshowdown.com/search.json?user=${id}&format=${FMT}`).catch(()=>[])))]);
+  for(const [id,r] of rs)if(r)R[id]=r;
+  const vistos=new Set,lista=[];
+  reps.forEach((arr,k)=>arr.forEach(x=>{if(!vistos.has(x.id)){vistos.add(x.id);lista.push([x,CONTAS[k]])}}));
+  lista.sort((a,b)=>b[0].uploadtime-a[0].uploadtime);
+  const det=await Promise.all(lista.slice(0,24).map(([x,c])=>j(`https://replay.pokemonshowdown.com/${x.id}.json`).then(d=>[x,c,d]).catch(()=>[x,c,null])));
+  const vivos=det.map(([x,[id,nome],d])=>{
+   const eu=x.players.find(p=>sid(p).replace(/-/g,"")===id)||nome,op=x.players.find(p=>p!==eu)||"?";
+   const log=d?d.log:"";const win=(log.match(/\|win\|(.+)/)||[])[1]||"";
+   const lado=(log.match(new RegExp("\\|player\\|(p[12])\\|"+op.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\|"))||[])[1];
+   const time=lado?[...log.matchAll(new RegExp("\\|poke\\|"+lado+"\\|([^,|]+)","g"))].map(m=>m[1]):[];
+   const rat=(log.match(new RegExp(eu.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"'s rating: (\\d+) &rarr; <strong>(\\d+)</strong>"))||[]);
+   const dt=new Date(x.uploadtime*1000);
+   return {vivo:1,t:x.uploadtime,data:String(dt.getDate()).padStart(2,"0")+"/"+String(dt.getMonth()+1).padStart(2,"0"),conta:id==="walbbeerr"?"walbbeerr":"Claude",
+    op:op+(x.rating?` (${x.rating})`:""),res:win?(win===eu?"V":"D"):"?",rating:rat[1]?`${rat[1]} → ${rat[2]}`:"",
+    time_op:time.map(sid),destaque:d?`${(log.match(/\|turn\|(\d+)/g)||[]).length} turnos · replay salvo no Showdown`:"Replay salvo no Showdown",
+    replay:"https://replay.pokemonshowdown.com/"+x.id};
+  });
+  const ids=new Set(vivos.map(v=>v.replay));
+  const tk=p=>p.t||(m=>m?new Date(2026,+m[2]-1,+m[1],23,59).getTime()/1000:0)(/(\d\d)\/(\d\d)/.exec(p.data));
+  P=vivos.concat(D.partidas.filter(p=>!ids.has(p.replay))).map((p,i)=>[p,i]).sort((x,y)=>tk(y[0])-tk(x[0])||x[1]-y[1]).map(x=>x[0]);
+  liveOk=true;
+ }catch(e){liveErr="Não deu pra ler o Showdown agora."}
+ if(["inicio","partidas",""].includes((location.hash||"#inicio").slice(1)))go(true);
+}
+
+/* ===== calculadoras ===== */
+const BASES={"Calyrex-Shadow":150,"Zacian-Crowned":148,"Eternatus":130,"Miraidon":135,"Koraidon":135,"Flutter Mane":135,"Chien-Pao":135,"Zamazenta-Crowned":128,"Talonflame":126,"Arceus":120,"Whimsicott":116,"Tornadus":111,"Ogerpon":110,"Lugia":110,"Chi-Yu":100,"Volcarona":100,"Lunala":97,"Urshifu":97,"Rayquaza":95,"Kyurem-White":95,"Kyogre":90,"Groudon":90,"Ho-Oh":90,"Annihilape":90,"Indeedee-F":85,"Rillaboom":85,"Ceruledge":85,"Tatsugiri":82,"Necrozma-Dusk-Mane":77,"Smeargle":75,"Magearna":65,"Pelipper":65,"Incineroar":60,"Farigiraf":60,"Ursaluna-Bloodmoon":52,"Calyrex-Ice":50,"Kingambit":50,"Sableye":50,"Gastrodon":39,"Dondozo":35,"Amoonguss":30,"Torkoal":20};
+const PRESET_ACC=[["Thunder no sol",50],["Hurricane no sol",50],["Focus Blast",70],["Blizzard sem neve",70],["Sleep Powder",75],["Fire Blast",85],["Origin Pulse",85],["Precipice Blades",85],["Meteor Beam",90],["Spore",100]];
+const PRESET_EV=[["Crítico",4.17],["Flinch (Fake Out não; Rock Slide etc.)",30],["Queimar (Scald/Flare Blitz)",10],["Paralisia: perde o turno",25],["Effect Spore (status)",30],["Quick Claw",20],["Confusão: bate em si",33.3]];
+let evs=[["Crítico",4.17]];
+const lado=k=>`<div class="glass pad"><h3 style="margin-top:0">${k==="a"?"Meu Pokémon":"Adversário"}</h3>
+ <label class="fld">Pokémon<select id="sp-${k}">${Object.keys(BASES).map(n=>`<option${n===(k==="a"?"Calyrex-Shadow":"Miraidon")?" selected":""}>${n}</option>`).join("")}<option value="">Outro (digitar base)</option></select></label>
+ <label class="fld">Base de velocidade<input id="sb-${k}" type="number" min="1" max="200" inputmode="numeric"></label>
+ <div class="g2"><label class="fld">EVs<input id="se-${k}" type="number" min="0" max="252" step="4" value="252" inputmode="numeric"></label>
+ <label class="fld">IV<input id="si-${k}" type="number" min="0" max="31" value="31" inputmode="numeric"></label></div>
+ <div class="g2"><label class="fld">Natureza<select id="sn-${k}"><option value="1.1">+Vel (Timid/Jolly)</option><option value="1">Neutra</option><option value="0.9">−Vel (Brave/Quiet)</option></select></label>
+ <label class="fld">Estágio<select id="sg-${k}">${[-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6].map(v=>`<option value="${v}"${v===0?" selected":""}>${v>0?"+":""}${v}</option>`).join("")}</select></label></div>
+ <div class="chk"><label><input type="checkbox" id="sx-${k}-tw">Tailwind ×2</label><label><input type="checkbox" id="sx-${k}-sc">Choice Scarf ×1,5</label><label><input type="checkbox" id="sx-${k}-be">Booster/Quark ×1,5</label><label><input type="checkbox" id="sx-${k}-pa">Paralisado ×0,5</label></div>
+ <p class="big-n" id="sr-${k}"></p></div>`;
+V.calc=()=>{
+ const dano=local?`<div class="sd glass" style="height:calc(100vh - 230px)"><iframe src="https://calc.pokemonshowdown.com/" title="Calculadora de dano"></iframe></div>`
+  :`<div class="aviso glass"><div class="ico"><i class="ti ti-sword"></i></div><div><h3 style="margin-top:0">Calculadora de dano oficial</h3><p class="soft">Aqui no app do Claude ela não abre por dentro; no site do GitHub ela aparece nesta aba.</p><a class="btn a" href="https://calc.pokemonshowdown.com/" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>Abrir a calculadora</a></div></div>`;
+ return `<h1 style="margin-bottom:14px">Calculadoras</h1>
+ <div class="filtros" role="tablist"><button data-ct="dano" class="${ct==="dano"?"on":""}">Dano</button><button data-ct="vel" class="${ct==="vel"?"on":""}">Velocidade</button><button data-ct="acc" class="${ct==="acc"?"on":""}">Acertar golpes</button><button data-ct="ev" class="${ct==="ev"?"on":""}">Chance combinada</button></div>
+ <div class="${ct==="dano"?"":"hide"}">${dano}<p class="note" style="margin-top:8px">Calculadora do Smogon/Showdown. Para Doubles Ubers, escolha o formato "Doubles" e nível 100.</p></div>
+ <div class="${ct==="vel"?"":"hide"}"><div class="grid2">${lado("a")}${lado("b")}</div><div class="glass pad" style="margin-top:12px"><p class="big-n" id="sv-res" style="margin:0"></p><p class="note" id="sv-tr" style="margin:4px 0 0"></p></div><p class="note" style="margin-top:8px">Nível 100, como no Doubles Ubers do Showdown. Empate: 50% pra cada.</p></div>
+ <div class="${ct==="acc"?"":"hide"}"><div class="glass pad">
+  <div class="chips">${PRESET_ACC.map(([n,v])=>`<button class="chipb" data-acc="${v}">${n} · ${v}%</button>`).join("")}</div>
+  <div class="g3"><label class="fld">Precisão (%)<input id="a-p" type="number" min="0" max="100" value="85" inputmode="decimal"></label><label class="fld">Tentativas<input id="a-n" type="number" min="1" max="20" value="1" inputmode="numeric"></label><label class="fld">Acertos que preciso<input id="a-k" type="number" min="1" max="20" value="1" inputmode="numeric"></label></div>
+  <label class="chk"><label><input type="checkbox" id="a-sp">Golpe em área: precisa acertar os 2 alvos</label></label>
+  <p class="big-n" id="a-res"></p><p class="note" id="a-det"></p></div></div>
+ <div class="${ct==="ev"?"":"hide"}"><div class="glass pad">
+  <div class="chips">${PRESET_EV.map(([n,v])=>`<button class="chipb" data-ev="${esc(n)}|${v}">${esc(n)} · ${String(v).replace(".",",")}%</button>`).join("")}</div>
+  <div id="ev-l"></div><button class="btn g sm" id="ev-add"><i class="ti ti-plus"></i>Adicionar evento</button>
+  <div class="g3" style="margin-top:14px"><div><span class="note">Todos acontecem</span><p class="big-n" id="ev-all"></p></div><div><span class="note">Pelo menos um</span><p class="big-n" id="ev-one"></p></div><div><span class="note">Nenhum</span><p class="big-n" id="ev-none"></p></div></div>
+ </div></div>`;
+};
+let ct="dano";
+const pc=x=>(x*100).toLocaleString("pt-BR",{maximumFractionDigits:x<.01?2:1})+"%";
+const comb=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r};
+function calcVel(){
+ const st=k=>{const sp=$("#sp-"+k).value,bi=$("#sb-"+k);if(sp&&document.activeElement!==bi)bi.value=BASES[sp];
+  const B=+bi.value||0,EV=Math.min(252,+$("#se-"+k).value||0),IV=Math.min(31,+$("#si-"+k).value||0),N=+$("#sn-"+k).value,g=+$("#sg-"+k).value;
+  let s=Math.floor((Math.floor((2*B+IV+Math.floor(EV/4))*100/100)+5)*N);
+  s=Math.floor(s*(g>=0?(2+g)/2:2/(2-g)));
+  if($(`#sx-${k}-be`).checked)s=Math.floor(s*1.5);if($(`#sx-${k}-sc`).checked)s=Math.floor(s*1.5);if($(`#sx-${k}-tw`).checked)s*=2;if($(`#sx-${k}-pa`).checked)s=Math.floor(s/2);
+  $("#sr-"+k).textContent=s+" de velocidade";return s};
+ const a=st("a"),b=st("b"),na=$("#sp-a").value||"Meu Pokémon",nb=$("#sp-b").value||"Adversário";
+ $("#sv-res").textContent=a===b?"Empate de velocidade (50%)":`${a>b?na:nb} age primeiro`;
+ $("#sv-tr").textContent=a===b?"":`Sob Trick Room: ${a>b?nb:na} age primeiro.`;
+}
+function calcAcc(){
+ const p=Math.min(100,Math.max(0,+$("#a-p").value||0))/100,n=Math.max(1,+$("#a-n").value||1),k=Math.min(n,Math.max(1,+$("#a-k").value||1));
+ const q=$("#a-sp").checked?p*p:p;let r=0;for(let i=k;i<=n;i++)r+=comb(n,i)*q**i*(1-q)**(n-i);
+ $("#a-res").textContent=pc(r);$("#a-det").textContent=`Chance de acertar pelo menos ${k} de ${n}${$("#a-sp").checked?" (contando os 2 alvos)":""}. Errar todas: ${pc((1-q)**n)}.`;
+}
+function calcEv(){
+ $("#ev-l").innerHTML=evs.map(([n,v],i)=>`<div class="evr"><input aria-label="Evento" value="${esc(n)}" data-en="${i}"><input aria-label="Chance em %" type="number" min="0" max="100" step="0.01" value="${v}" data-ev2="${i}" inputmode="decimal"><span>%</span><button class="btn g sm" data-del="${i}" aria-label="Remover"><i class="ti ti-trash"></i></button></div>`).join("")||'<p class="soft">Adicione eventos acima.</p>';
+ atualizaEv();
+}
+function atualizaEv(){const ps=evs.map(([,v])=>Math.min(100,Math.max(0,+v||0))/100);
+ const all=ps.reduce((a,b)=>a*b,ps.length?1:0),none=ps.reduce((a,b)=>a*(1-b),1);
+ $("#ev-all").textContent=pc(all);$("#ev-one").textContent=pc(ps.length?1-none:0);$("#ev-none").textContent=pc(none);}
+function ligaCalc(){
+ if(!$("#sp-a"))return;calcVel();calcAcc();calcEv();
+}
+$("#view").addEventListener("input",e=>{
+ if(e.target.closest("#sp-a,#sp-b,[id^=sb-],[id^=se-],[id^=si-],[id^=sn-],[id^=sg-],[id^=sx-]"))calcVel();
+ if(e.target.closest("#a-p,#a-n,#a-k,#a-sp"))calcAcc();
+ const ei=e.target.dataset.ev2,en=e.target.dataset.en;if(ei!==undefined){evs[ei][1]=e.target.value;atualizaEv()}if(en!==undefined)evs[en][0]=e.target.value;
+});
+$("#view").addEventListener("change",e=>{if(e.target.matches("select,input[type=checkbox]")){calcVel();calcAcc()}});
+$("#view").addEventListener("click",e=>{
+ const t=e.target.closest("[data-ct]");if(t){ct=t.dataset.ct;go(true);return}
+ const a=e.target.closest("[data-acc]");if(a){$("#a-p").value=a.dataset.acc;calcAcc();return}
+ const v=e.target.closest("[data-ev]");if(v){const [n,x]=v.dataset.ev.split("|");evs.push([n,+x]);calcEv();return}
+ const d=e.target.closest("[data-del]");if(d){evs.splice(+d.dataset.del,1);calcEv();return}
+ if(e.target.closest("#ev-add")){evs.push(["Evento",50]);calcEv()}
+});
+
+function go(keep){
+ const r=(location.hash||"#inicio").slice(1);const k=V[r]?r:"inicio";
+ const v=$("#view");v.innerHTML=`<div class="${keep?"":"view"}">${V[k]()}</div>`;
+ document.querySelectorAll("[data-r]").forEach(a=>a.classList.toggle("on",a.dataset.r===k));
+ document.title=(k==="inicio"?"":(document.querySelector(`[data-r=${k}]`)?.textContent.trim()||D.topicos.find(t=>t.id===k)?.nome||"")+" · ")+"Caderno Pokémon Showdown";
+ if(!keep)scrollTo({top:0});
+ ligaCalc();
+}
+addEventListener("hashchange",()=>go());go();
+if(local)carregarAoVivo();
+
+$("#view").addEventListener("click",e=>{
+ const f=e.target.closest("[data-f]");if(f){filtro=f.dataset.f;go();return}
+ const s=e.target.closest("[data-sh]");if(s)share(P[+s.dataset.sh]);
+});
+function share(p){
+ const txt=`${p.res==="V"?"🏆 Vitória":p.res==="D"?"💀 Derrota":"⚔️ Partida"} no Pokémon Showdown, Doubles Ubers!\n${conta(p)} x ${p.op}${p.rating?` · rating ${p.rating}`:""}\n${p.destaque}${p.replay?`\nReplay: ${p.replay}`:""}`;
+ $("#sh-card").innerHTML=`<svg aria-hidden="true"><use href="#pbline"/></svg><div class="k">Doubles Ubers · ${esc(p.data)}</div><div class="big">${p.res==="V"?"Vitória":p.res==="D"?"Derrota":"Partida"}</div><h3>${esc(conta(p))} x ${esc(p.op)}</h3>${p.rating?`<div class="k">Rating ${esc(p.rating)}</div>`:""}${p.time_op?mons(p.time_op):""}`;
+ $("#sh-txt").value=txt;
+ $("#sh-wa").href="https://wa.me/?text="+encodeURIComponent(txt);
+ $("#sh-x").href="https://twitter.com/intent/tweet?text="+encodeURIComponent(txt);
+ try{$("#dlg").showModal()}catch(err){$("#dlg").setAttribute("open","")}
+}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),1800)}
+$("#sh-copy").addEventListener("click",async()=>{const t=$("#sh-txt");try{await navigator.clipboard.writeText(t.value);toast("Copiado!")}catch(err){t.select();toast("Selecionado: use Ctrl+C")}});
+$("#sh-close").addEventListener("click",()=>$("#dlg").close());
+$("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()});
+}
+</script>
+</body>
+</html>
