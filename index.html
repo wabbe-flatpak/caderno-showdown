@@ -403,6 +403,24 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=submit]
 canvas.mira{cursor:var(--cur-mira)!important}
 .zoom,[data-zoom]{cursor:var(--cur-zoom)!important}
 html.lupa-on :is(*,#_),html.lupa-on{cursor:none!important}
+/* lupa 2.5x maior, com zoom, sempre visível; ponto central branco e transparente */
+#lupa{width:135px!important;height:135px!important;margin:-67.5px 0 0 -67.5px!important;background:none!important;border:1.5px solid rgb(255 255 255/.6)!important;
+box-shadow:inset 0 2px 2px rgb(255 255 255/.55),inset 0 -3px 8px rgb(0 0 0/.12),0 10px 28px rgb(0 0 0/.22)!important;
+backdrop-filter:url(#lupaZoom)!important;-webkit-backdrop-filter:url(#lupaZoom)!important}
+#ponto{width:8px;height:8px;margin:-4px 0 0 -4px;background:#fff;box-shadow:none;opacity:0}#ponto.on{opacity:.45}
+/* layout: conteúdo centralizado com largura máxima no PC */
+.wrap{max-width:1480px!important;margin-inline:auto!important}
+.top{max-width:1480px;margin-inline:auto!important}
+footer.wrap{text-align:center}footer .note{max-width:72ch;margin-inline:auto;font-size:12.5px;line-height:1.55}
+.sec-h{align-items:center}
+.bn-txt h1{font-size:clamp(40px,5.6vw,96px)!important}
+.banner{align-items:center}
+/* início: partidas preenchem 2 linhas inteiras conforme a largura */
+.lista.inicio{grid-template-columns:repeat(var(--col,1),minmax(0,1fr))}
+@media(min-width:761px){.lista.inicio{--col:2}}@media(min-width:1100px){.lista.inicio{--col:3}}@media(min-width:1400px){.lista.inicio{--col:4}}
+@media(max-width:1099px){.lista.inicio>:nth-child(n+5){display:none}}
+@media(min-width:1100px) and (max-width:1399px){.lista.inicio>:nth-child(n+7){display:none}}
+@media(min-width:1400px){.lista.inicio>:nth-child(n+9){display:none}}
 
 </style>
 </head>
@@ -509,8 +527,8 @@ inicio(){
  </div></section>
  ${grafico()}
  <div class="sec-h"><h2>Últimas partidas</h2><a class="btn g sm" href="#partidas">Todas<i class="ti ti-arrow-right"></i></a></div>
- ${liveOk?'<p class="note" style="margin:-4px 0 10px">V-D e rating lidos agora do ladder do Showdown; a lista mostra os replays salvos.</p>':""}<h3 style="margin:6px 0 10px"><i class="ti ti-robot"></i> you lose to Claude</h3><div class="lista">${P.map((p,i)=>[p,i]).filter(([p])=>p.conta==="Claude").slice(0,4).map(([p,i])=>cardPt(p,i)).join("")}</div>
- <h3 style="margin:22px 0 10px"><i class="ti ti-user"></i> walbbeerr</h3><div class="lista">${P.map((p,i)=>[p,i]).filter(([p])=>p.conta==="walbbeerr").slice(0,4).map(([p,i])=>cardPt(p,i)).join("")}</div>
+ ${liveOk?'<p class="note" style="margin:-4px 0 10px">V-D e rating lidos agora do ladder do Showdown; a lista mostra os replays salvos.</p>':""}<h3 style="margin:6px 0 10px"><i class="ti ti-robot"></i> you lose to Claude</h3><div class="lista inicio">${P.map((p,i)=>[p,i]).filter(([p])=>p.conta==="Claude").slice(0,12).map(([p,i])=>cardPt(p,i)).join("")}</div>
+ <h3 style="margin:22px 0 10px"><i class="ti ti-user"></i> walbbeerr</h3><div class="lista inicio">${P.map((p,i)=>[p,i]).filter(([p])=>p.conta==="walbbeerr").slice(0,12).map(([p,i])=>cardPt(p,i)).join("")}</div>
  <div class="sec-h"><h2>Teambuilder</h2><a class="btn-liq sm mag" data-liq="999" href="jogar.html#times"><i class="ti ti-tools"></i>Abrir</a></div>
  <div class="tb-lista">${meusTimes().map((x,k)=>`<a class="tb glass" href="jogar.html#times-${k}"><b>${esc(x.nome)}</b><span class="note">${esc(x.fmt)}</span>${mons(x.mons)}</a>`).join("")}<a class="tb glass novo" href="jogar.html#times-novo"><i class="ti ti-plus" style="font-size:26px"></i>Novo time</a></div>
  <section class="fim-grande"><div class="objs" aria-hidden="true">${t.mons.map(n=>spr(n)).join("")}</div><h2>Bora<br>jogar?</h2><a class="btn-liq jogar mag mag-forte" data-liq="999" href="jogar.html"><i class="ti ti-player-play-filled"></i>Abrir a Arena</a></section>`;
@@ -935,20 +953,41 @@ $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()}
 
   /* lupa de vidro: aparece só em cima de objetos; aí o cursor some e fica um ponto */
   if (fino) {
-    const lupa = document.createElement('div'); lupa.id = 'lupa'; lupa.className = 'vidro'; lupa.dataset.liq = '999';
+    const lupa = document.createElement('div'); lupa.id = 'lupa';
+    /* filtro de zoom: mapa de deslocamento linear (aumenta 1.6x no meio) com a borda curvando como vidro */
+    (() => {
+      const T = 135, k = 1, N = T, c = document.createElement('canvas'); c.width = c.height = N;
+      const cx = c.getContext('2d'), im = cx.createImageData(N, N), d = im.data, R = N / 2, bz = 16;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const px = x + .5 - R, py = y + .5 - R, r = Math.hypot(px, py), i = (y * N + x) * 4;
+        let vx = px / R, vy = py / R;
+        if (r > R - bz && r < R) { const t = (r - (R - bz)) / bz, e = 1 + .9 * t * t; vx *= e; vy *= e; }
+        if (r >= R) { vx = 0; vy = 0; }
+        d[i] = 128 - Math.max(-1, Math.min(1, vx)) * 127; d[i + 1] = 128 - Math.max(-1, Math.min(1, vy)) * 127; d[i + 2] = 128; d[i + 3] = 255;
+      }
+      cx.putImageData(im, 0, 0);
+      const s = T * (1 - 1 / 1.6);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lupaZoom" x="0" y="0" width="${T}" height="${T}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+        <feImage href="${c.toDataURL()}" x="0" y="0" width="${T}" height="${T}" preserveAspectRatio="none" result="m"/>
+        <feDisplacementMap in="SourceGraphic" in2="m" scale="${s}" xChannelSelector="R" yChannelSelector="G" result="dr"/><feColorMatrix in="dr" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="r"/>
+        <feDisplacementMap in="SourceGraphic" in2="m" scale="${s * 1.03}" xChannelSelector="R" yChannelSelector="G" result="dg"/><feColorMatrix in="dg" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="g"/>
+        <feDisplacementMap in="SourceGraphic" in2="m" scale="${s * 1.06}" xChannelSelector="R" yChannelSelector="G" result="db"/><feColorMatrix in="db" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="b"/>
+        <feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b" mode="screen"/><\/filter><\/svg>`;
+      const poeSvg = () => document.body.insertAdjacentHTML('beforeend', svg);
+      document.body ? poeSvg() : addEventListener('DOMContentLoaded', poeSvg);
+    })();
     const ponto = document.createElement('div'); ponto.id = 'ponto';
     const poe = () => { document.body.append(lupa, ponto); };
     document.body ? poe() : addEventListener('DOMContentLoaded', poe);
     const OBJ = 'a,button,img,svg,canvas,h1,h2,h3,h4,p,li,label,summary,.pt,.tb,.bn-card,.mon,.pvm,.nums,.res,.tipo,.chip';
     let mx = -200, my = -200, lx = -200, ly = -200, on = false, raf = 0;
-    const anda = () => { lx += (mx - lx) * (calmo ? 1 : .28); ly += (my - ly) * (calmo ? 1 : .28); lupa.style.transform = `translate(${lx}px,${ly}px) scale(${on ? 1 : .4})`; ponto.style.transform = `translate(${mx}px,${my}px)`; raf = (Math.abs(mx - lx) + Math.abs(my - ly) > .3) ? requestAnimationFrame(anda) : 0; };
+    const anda = () => { lx += (mx - lx) * (calmo ? 1 : .28); ly += (my - ly) * (calmo ? 1 : .28); lupa.style.transform = `translate(${Math.round(lx)}px,${Math.round(ly)}px) scale(${on ? 1 : .4})`; ponto.style.transform = `translate(${mx}px,${my}px)`; raf = (Math.abs(mx - lx) + Math.abs(my - ly) > .3) ? requestAnimationFrame(anda) : 0; };
     addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse') return;
       mx = e.clientX; my = e.clientY;
       const t = e.target, texto = t.closest && t.closest('input,textarea,select,[contenteditable]');
-      on = !lite() && !texto && !!(t.closest && t.closest(OBJ));
-      const clica = on && !!t.closest('a,button,[role=button],summary,label,.mag,.mvb,.tipo,select');
-      lupa.classList.toggle('on', on && !clica); ponto.classList.toggle('on', on); document.documentElement.classList.toggle('lupa-on', on);
+      on = !lite();
+      lupa.classList.toggle('on', on); ponto.classList.toggle('on', on && !texto); document.documentElement.classList.toggle('lupa-on', on && !texto);
       if (!raf) raf = requestAnimationFrame(anda);
     }, {passive: true});
     document.addEventListener('pointerleave', () => { on = false; lupa.classList.remove('on'); ponto.classList.remove('on'); document.documentElement.classList.remove('lupa-on'); });

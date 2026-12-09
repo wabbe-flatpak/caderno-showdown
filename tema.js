@@ -52,20 +52,41 @@
 
   /* lupa de vidro: aparece só em cima de objetos; aí o cursor some e fica um ponto */
   if (fino) {
-    const lupa = document.createElement('div'); lupa.id = 'lupa'; lupa.className = 'vidro'; lupa.dataset.liq = '999';
+    const lupa = document.createElement('div'); lupa.id = 'lupa';
+    /* filtro de zoom: mapa de deslocamento linear (aumenta 1.6x no meio) com a borda curvando como vidro */
+    (() => {
+      const T = 135, k = 1, N = T, c = document.createElement('canvas'); c.width = c.height = N;
+      const cx = c.getContext('2d'), im = cx.createImageData(N, N), d = im.data, R = N / 2, bz = 16;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const px = x + .5 - R, py = y + .5 - R, r = Math.hypot(px, py), i = (y * N + x) * 4;
+        let vx = px / R, vy = py / R;
+        if (r > R - bz && r < R) { const t = (r - (R - bz)) / bz, e = 1 + .9 * t * t; vx *= e; vy *= e; }
+        if (r >= R) { vx = 0; vy = 0; }
+        d[i] = 128 - Math.max(-1, Math.min(1, vx)) * 127; d[i + 1] = 128 - Math.max(-1, Math.min(1, vy)) * 127; d[i + 2] = 128; d[i + 3] = 255;
+      }
+      cx.putImageData(im, 0, 0);
+      const s = T * (1 - 1 / 1.6);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lupaZoom" x="0" y="0" width="${T}" height="${T}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+        <feImage href="${c.toDataURL()}" x="0" y="0" width="${T}" height="${T}" preserveAspectRatio="none" result="m"/>
+        <feDisplacementMap in="SourceGraphic" in2="m" scale="${s}" xChannelSelector="R" yChannelSelector="G" result="dr"/><feColorMatrix in="dr" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="r"/>
+        <feDisplacementMap in="SourceGraphic" in2="m" scale="${s * 1.03}" xChannelSelector="R" yChannelSelector="G" result="dg"/><feColorMatrix in="dg" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="g"/>
+        <feDisplacementMap in="SourceGraphic" in2="m" scale="${s * 1.06}" xChannelSelector="R" yChannelSelector="G" result="db"/><feColorMatrix in="db" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="b"/>
+        <feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b" mode="screen"/></filter></svg>`;
+      const poeSvg = () => document.body.insertAdjacentHTML('beforeend', svg);
+      document.body ? poeSvg() : addEventListener('DOMContentLoaded', poeSvg);
+    })();
     const ponto = document.createElement('div'); ponto.id = 'ponto';
     const poe = () => { document.body.append(lupa, ponto); };
     document.body ? poe() : addEventListener('DOMContentLoaded', poe);
     const OBJ = 'a,button,img,svg,canvas,h1,h2,h3,h4,p,li,label,summary,.pt,.tb,.bn-card,.mon,.pvm,.nums,.res,.tipo,.chip';
     let mx = -200, my = -200, lx = -200, ly = -200, on = false, raf = 0;
-    const anda = () => { lx += (mx - lx) * (calmo ? 1 : .28); ly += (my - ly) * (calmo ? 1 : .28); lupa.style.transform = `translate(${lx}px,${ly}px) scale(${on ? 1 : .4})`; ponto.style.transform = `translate(${mx}px,${my}px)`; raf = (Math.abs(mx - lx) + Math.abs(my - ly) > .3) ? requestAnimationFrame(anda) : 0; };
+    const anda = () => { lx += (mx - lx) * (calmo ? 1 : .28); ly += (my - ly) * (calmo ? 1 : .28); lupa.style.transform = `translate(${Math.round(lx)}px,${Math.round(ly)}px) scale(${on ? 1 : .4})`; ponto.style.transform = `translate(${mx}px,${my}px)`; raf = (Math.abs(mx - lx) + Math.abs(my - ly) > .3) ? requestAnimationFrame(anda) : 0; };
     addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse') return;
       mx = e.clientX; my = e.clientY;
       const t = e.target, texto = t.closest && t.closest('input,textarea,select,[contenteditable]');
-      on = !lite() && !texto && !!(t.closest && t.closest(OBJ));
-      const clica = on && !!t.closest('a,button,[role=button],summary,label,.mag,.mvb,.tipo,select');
-      lupa.classList.toggle('on', on && !clica); ponto.classList.toggle('on', on); document.documentElement.classList.toggle('lupa-on', on);
+      on = !lite();
+      lupa.classList.toggle('on', on); ponto.classList.toggle('on', on && !texto); document.documentElement.classList.toggle('lupa-on', on && !texto);
       if (!raf) raf = requestAnimationFrame(anda);
     }, {passive: true});
     document.addEventListener('pointerleave', () => { on = false; lupa.classList.remove('on'); ponto.classList.remove('on'); document.documentElement.classList.remove('lupa-on'); });

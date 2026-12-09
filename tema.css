@@ -122,3 +122,21 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=submit]
 canvas.mira{cursor:var(--cur-mira)!important}
 .zoom,[data-zoom]{cursor:var(--cur-zoom)!important}
 html.lupa-on :is(*,#_),html.lupa-on{cursor:none!important}
+/* lupa 2.5x maior, com zoom, sempre visível; ponto central branco e transparente */
+#lupa{width:135px!important;height:135px!important;margin:-67.5px 0 0 -67.5px!important;background:none!important;border:1.5px solid rgb(255 255 255/.6)!important;
+box-shadow:inset 0 2px 2px rgb(255 255 255/.55),inset 0 -3px 8px rgb(0 0 0/.12),0 10px 28px rgb(0 0 0/.22)!important;
+backdrop-filter:url(#lupaZoom)!important;-webkit-backdrop-filter:url(#lupaZoom)!important}
+#ponto{width:8px;height:8px;margin:-4px 0 0 -4px;background:#fff;box-shadow:none;opacity:0}#ponto.on{opacity:.45}
+/* layout: conteúdo centralizado com largura máxima no PC */
+.wrap{max-width:1480px!important;margin-inline:auto!important}
+.top{max-width:1480px;margin-inline:auto!important}
+footer.wrap{text-align:center}footer .note{max-width:72ch;margin-inline:auto;font-size:12.5px;line-height:1.55}
+.sec-h{align-items:center}
+.bn-txt h1{font-size:clamp(40px,5.6vw,96px)!important}
+.banner{align-items:center}
+/* início: partidas preenchem 2 linhas inteiras conforme a largura */
+.lista.inicio{grid-template-columns:repeat(var(--col,1),minmax(0,1fr))}
+@media(min-width:761px){.lista.inicio{--col:2}}@media(min-width:1100px){.lista.inicio{--col:3}}@media(min-width:1400px){.lista.inicio{--col:4}}
+@media(max-width:1099px){.lista.inicio>:nth-child(n+5){display:none}}
+@media(min-width:1100px) and (max-width:1399px){.lista.inicio>:nth-child(n+7){display:none}}
+@media(min-width:1400px){.lista.inicio>:nth-child(n+9){display:none}}
