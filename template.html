@@ -303,7 +303,7 @@ const duelo=p=>{const eu=p.time_eu||(p.data==="09/12"&&p.conta==="walbbeerr"?D.t
  return `<div class="duelo">${tem?`<div><span class="lb">${p.conta==="Claude"?"Claude":"walbbeerr"}</span>${mons(eu)}</div>`:""}${p.time_op?`<div><span class="lb">${tem?"vs ":""}${esc((p.op||"").replace(/ \(\d+\)$/,""))}</span>${mons(p.time_op)}</div>`:""}</div>`};
 const cardPt=(p,i)=>`<article class="pt glass r${p.res}"><i class="faixa" aria-hidden="true"></i>
  <div class="pt-h"><span class="res ${p.res==="?"?"Q":p.res}">${p.res==="V"?"Vitória":p.res==="D"?"Derrota":"Resultado ?"}</span><strong>x ${esc(p.op)}</strong>${(d=>d==null?"":`<span class="dl ${d>=0?"up":"dn"}" title="Rating">${d>=0?"+":""}${d}</span>`)(dlt(p))}${p.vivo?'<span class="vivo" title="Lido agora do Showdown">ao vivo</span>':""}</div>
- <div class="pt-m"><span><i class="ti ti-user"></i>${esc(conta(p))}</span><span><i class="ti ti-calendar"></i>${esc(p.data)}</span>${p.rating?`<span><i class="ti ti-chart-line"></i>${esc(p.rating)}</span>`:""}</div>
+ <div class="pt-m"><span><i class="ti ti-user"></i>${esc(conta(p))}</span><span><i class="ti ti-calendar"></i>${esc(p.data)}</span>${p.t?`<span><i class="ti ti-clock"></i>${new Date(p.t*1000).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</span>`:""}${p.rating?`<span><i class="ti ti-chart-line"></i>${esc(p.rating)}</span>`:""}</div>
  ${duelo(p)}
  <p>${esc(p.destaque)}</p>
  <div class="row"><button class="btn-liq sm mag" data-liq="999" data-sh="${i}"><i class="ti ti-share"></i>Compartilhar</button>${p.replay?`<a class="btn g sm" href="${esc(p.replay)}" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>Showdown</a><button class="btn g sm" data-rp="${i}"><i class="ti ti-player-play"></i>Ver aqui</button>`:""}</div>
