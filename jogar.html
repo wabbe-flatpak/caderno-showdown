@@ -308,7 +308,9 @@ function receber(d){let sala='';if(d[0]==='>'){const i=d.indexOf('\n');sala=d.sl
   case 'nametaken':aviso('Não deu pra usar esse nome: '+(p[3]||''));break}}}
 
 /* ---------- login ---------- */
-$('#lWorker').value=localStorage.getItem('orbe-worker')||'';
+const WORKER_PADRAO='';/* coloque aqui o endereço do Worker para todos os aparelhos */
+{const w=new URLSearchParams(location.search).get('worker');if(w)localStorage.setItem('orbe-worker',w)}
+$('#lWorker').value=localStorage.getItem('orbe-worker')||WORKER_PADRAO;
 $('#bEntrar').onclick=async()=>{const nome=$('#lNome').value.trim(),senha=$('#lSenha').value,w=$('#lWorker').value.trim().replace(/\/$/,'');
  if(!nome)return toast('Escreva o nome');if(!w)return toast('Falta o endereço do Worker');if(!challstr)return toast('Ainda conectando…');
  localStorage.setItem('orbe-worker',w);localStorage.setItem('orbe-nome',nome);$('#bEntrar').disabled=true;
@@ -438,9 +440,12 @@ function desenharBatalha(){const b=B[salaAtiva];if(!b)return;
  if(b.prev&&!pos.length){$('#ladoOp').innerHTML=Object.entries(b.prev).filter(([k])=>k!==b.eu).map(([k,v])=>`<div class="timeline">${v.map(mini).join('')}</div>`).join('')}
  const L=$('#log'),embaixo=L.scrollHeight-L.scrollTop-L.clientHeight<40;L.innerHTML=b.log.map(([t,c])=>`<div class="${c}">${esc(t)}</div>`).join('');if(embaixo)L.scrollTop=L.scrollHeight;
  desenharControles(b)}
+function analisar(sala){const b=B[sala];if(!b)return;const pos=Object.keys(b.ativos).sort();
+ const m=k=>{const a=b.ativos[k];if(!a)return null;const d=DEX[id(a.esp)]||{};return {nome:d.name||a.esp,spe:(d.baseStats||{}).spe||0}};
+ localStorage.setItem('orbe-analisar',JSON.stringify({a:m(pos.find(x=>x.startsWith(b.eu))),b:m(pos.find(x=>!x.startsWith(b.eu)))}));location.href='index.html#calc'}
 const PRECISA_ALVO=new Set(['normal','any','adjacentFoe','adjacentAlly','adjacentAllyOrSelf']);
 function desenharControles(b){const C=$('#ctr'),r=b.req;
- if(b.fim){C.innerHTML=`<div class="row"><b>Fim da partida.</b><button class="btn" onclick="enviar('${b.sala}','/savereplay')"><span class="ti ti-upload"></span>Salvar replay</button><button class="btn-liq mag" data-liq="999" onclick="sair('${b.sala}')"><span class="ti ti-arrow-back-up"></span>Voltar ao lobby</button></div>`;return}
+ if(b.fim){C.innerHTML=`<div class="row"><b>Fim da partida.</b><button class="btn" onclick="enviar('${b.sala}','/savereplay')"><span class="ti ti-upload"></span>Salvar replay</button><button class="btn" onclick="analisar('${b.sala}')"><span class="ti ti-calculator"></span>Analisar</button><button class="btn-liq mag" data-liq="999" onclick="sair('${b.sala}')"><span class="ti ti-arrow-back-up"></span>Voltar ao lobby</button></div>`;return}
  if(!r||r.wait){C.innerHTML='<p class="soft" style="margin:0">Aguardando o oponente…</p>';return}
  const side=r.side.pokemon;
  if(r.teamPreview){const ord=b.escolha;C.innerHTML=`<b>Escolha a ordem (os primeiros entram em campo)</b><div class="sw">${side.map((m,i)=>`<button class="swb ${ord.includes(i+1)?'on':''}" data-tp="${i+1}">${mini(m.details.split(',')[0])}${ord.includes(i+1)?ord.indexOf(i+1)+1+'. ':''}${esc(m.details.split(',')[0])}</button>`).join('')}</div><div class="row"><button class="btn-liq mag" data-liq="999" data-tpok>Confirmar</button><button class="btn" data-tpz>Limpar</button></div>`;
