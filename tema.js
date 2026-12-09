@@ -28,6 +28,10 @@
     })(t0);
   }
 
+  /* rolou: fundo amarelo vira branco/preto */
+  const rola = () => { const bn = document.querySelector('.banner'), lim = bn ? bn.offsetTop + bn.offsetHeight * .6 : 160; document.documentElement.classList.toggle('rolou', scrollY > lim); };
+  addEventListener('scroll', rola, {passive: true}); addEventListener('DOMContentLoaded', rola);
+
   /* seções sobem ao entrar na tela */
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {rootMargin: '0px 0px -8% 0px'}) : null;
   const marca = () => { if (!io || calmo) return; document.querySelectorAll('.sec-h,.lista>*,.tb-lista>*,.graf,.amea,.fim-grande,.grid2>*,.doc').forEach(el => { if (el.dataset.sobe) return; el.dataset.sobe = '1'; el.classList.add('sobe'); io.observe(el); }); };

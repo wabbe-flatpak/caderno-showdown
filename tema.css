@@ -66,3 +66,19 @@ a{color:var(--ink)}
 #abertura{position:fixed;inset:0;z-index:9999;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.sobe{opacity:1;transform:none}.risco path{animation:none;stroke-dashoffset:0}#abertura{display:none}}
 :root.lite .sobe{opacity:1;transform:none}
+/* ao rolar: o fundo vira branco (modo claro) ou preto (modo escuro); amarelo fica como destaque */
+html,body{transition:background-color .6s ease,color .6s ease}
+:root{--dot:rgb(0 0 0/.07);--btnbg:rgb(255 255 255/.3)}
+body{background:radial-gradient(circle,var(--dot) 2.2px,transparent 2.6px) 0 0/26px 26px,var(--bg)}
+:root.rolou{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e0e10);--ink:light-dark(#121212,#f4f1e4);--soft:light-dark(#5c5c63,#a3a3ab);--line:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.1));
+--g-body:light-dark(rgb(255 255 255/.7),rgb(38 36 42/.6));--g-shadow:light-dark(rgb(0 0 0/.14),rgb(0 0 0/.5));
+--dot:light-dark(rgb(0 0 0/.05),rgb(255 255 255/.05));--btnbg:light-dark(rgb(255 255 255/.6),rgb(255 255 255/.06));
+--chip:light-dark(rgb(0 0 0/.05),rgb(255 255 255/.08));--surf:light-dark(rgb(255 255 255/.8),rgb(24 24 28/.8))}
+:root.rolou[data-theme=light]{color-scheme:light}:root.rolou[data-theme=dark]{color-scheme:dark}
+:root.rolou .vidro,:root.rolou [data-liq],:root.rolou .glass{border-color:light-dark(rgb(0 0 0/.08),rgb(255 255 255/.14));box-shadow:inset 0 1px 0 light-dark(#fff,rgb(255 255 255/.18)),0 18px 40px -22px var(--g-shadow)}
+.btn,.btn-liq,.btn.g{background:var(--btnbg)}
+:root.rolou .nl.on,:root.rolou .tabbar a.on,:root.rolou .btn.a,:root.rolou .btn-liq.jogar,:root.rolou .filtros button.on{background:#ffd60a!important;color:#121212!important;border-color:#ffd60a!important}
+:root.rolou .btn:hover,:root.rolou .btn-liq:hover,:root.rolou .btn.g:hover{background:#ffd60a!important;color:#121212!important;border-color:#ffd60a!important}
+:root.rolou .vivo{background:#ffd60a;color:#121212}
+:root.rolou .fim-grande h2 span{color:#ffd60a}
