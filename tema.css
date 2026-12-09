@@ -302,3 +302,18 @@ html[data-aparelho=celular] .arena-ima{margin-top:-30px}html[data-aparelho=celul
 .arena-vidro .ti{font-size:54px;margin-left:8px;filter:drop-shadow(-2px 0 rgb(255 40 60/.8)) drop-shadow(2px 0 rgb(30 130 255/.8)) drop-shadow(0 2px 6px light-dark(rgb(255 255 255/.8),rgb(0 0 0/.8)))}
 html[data-aparelho=celular] .arena-vidro{width:104px;height:104px;padding:0}html[data-aparelho=celular] .arena-vidro .ti{font-size:42px}
 .arena-ima{margin:-84px -10px 6px!important}html[data-aparelho=celular] .arena-ima{margin-top:-40px!important}
+/* play estilo bola de vidro do vídeo, mas transparente: borda branca grossa, reflexos girando, arco-íris leve na borda */
+.arena-vidro{background:transparent!important;overflow:hidden;isolation:isolate;text-shadow:none!important;
+box-shadow:inset 0 0 0 2px rgb(255 255 255/.95),inset 0 0 0 8px rgb(255 255 255/.28),inset 0 8px 12px -2px rgb(255 255 255/.55),inset 0 -10px 16px -4px rgb(0 0 0/.22),
+0 14px 26px -8px rgb(0 0 0/.5),0 3px 6px rgb(0 0 0/.22)!important}
+.arena-vidro::before{content:"";position:absolute;inset:-25%;z-index:-1;pointer-events:none;border-radius:50%;
+background:conic-gradient(from 0deg,transparent 0 6%,rgb(255 255 255/.5) 10%,transparent 16% 34%,rgb(255 255 255/.28) 40%,transparent 47% 62%,rgb(255 255 255/.42) 69%,transparent 76% 100%);
+filter:blur(5px);mix-blend-mode:screen;animation:vidro-gira 7s linear infinite}
+.arena-vidro::after{padding:3px!important;filter:blur(.6px)!important;opacity:.95;
+background:conic-gradient(from 0deg,#fff 0 18%,rgb(255 70 90/.9) 22%,rgb(255 220 90/.9) 25%,rgb(80 220 160/.9) 28%,rgb(60 140 255/.95) 31%,#fff 36% 62%,rgb(255 70 90/.8) 66%,rgb(60 140 255/.9) 71%,#fff 76% 100%)!important;
+animation:vidro-gira 11s linear infinite reverse}
+@keyframes vidro-gira{to{rotate:360deg}}
+.arena-vidro .ti{color:#fff!important;filter:drop-shadow(0 2px 5px rgb(0 0 0/.45))!important}
+@media (prefers-reduced-motion:reduce){.arena-vidro::before,.arena-vidro::after{animation:none}}
+:root[data-theme=light] .arena-vidro .ti{color:#1c1c1f!important;filter:drop-shadow(0 2px 4px rgb(255 255 255/.8))!important}
+:root[data-theme=light] .arena-vidro{outline:1px solid rgb(0 0 0/.14)}
