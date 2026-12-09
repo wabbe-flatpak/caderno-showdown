@@ -40,6 +40,20 @@
     })(t0);
   }
 
+  /* barra de cima: indicador amarelo que desliza até a aba sob o mouse e volta para a ativa */
+  const barra = () => {
+    const nav = document.querySelector('.top nav'); if (!nav || nav.querySelector('.ind')) return;
+    const ind = document.createElement('span'); ind.className = 'ind'; nav.prepend(ind);
+    const vai = el => { if (!el || matchMedia('(max-width:760px)').matches) { ind.style.opacity = 0; return; } const a = el.getBoundingClientRect(), b = nav.getBoundingClientRect(); ind.style.opacity = 1; ind.style.width = a.width + 'px'; ind.style.height = a.height + 'px'; ind.style.transform = `translate(${a.left - b.left}px,${a.top - b.top}px)`; nav.querySelectorAll('.nl').forEach(n => n.classList.toggle('sob', n === el)); };
+    const ativa = () => nav.querySelector('.nl.on');
+    nav.addEventListener('pointerover', e => { const n = e.target.closest('.nl'); if (n) { nav.classList.add('passando'); vai(n); } });
+    nav.addEventListener('pointerleave', () => { nav.classList.remove('passando'); vai(ativa()); });
+    new MutationObserver(() => { if (!nav.classList.contains('passando')) vai(ativa()); }).observe(nav, {subtree: true, attributes: true, attributeFilter: ['class']});
+    addEventListener('resize', () => vai(ativa())); vai(ativa());
+    addEventListener('scroll', () => nav.parentElement.classList.toggle('mini', scrollY > 40), {passive: true});
+  };
+  document.readyState === 'loading' ? addEventListener('DOMContentLoaded', barra) : barra();
+
   /* rolou: fundo amarelo vira branco/preto */
   const rola = () => { const bn = document.querySelector('.banner'), lim = bn ? bn.offsetTop + bn.offsetHeight * .6 : 160, H1 = document.documentElement, ja = H1.classList.contains('rolou'); const quer = ja ? scrollY > lim - 60 : scrollY > lim + 60; if (quer !== ja) H1.classList.toggle('rolou', quer); };
   addEventListener('scroll', rola, {passive: true}); addEventListener('DOMContentLoaded', rola);

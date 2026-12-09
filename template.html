@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Orbe · Showdown Lab</title>
+<title>Orbe Showdown</title>
 <meta name="claude:search" content="Caderno de estudo de Pokémon Showdown Doubles Ubers com placar e lista de partidas, botão para compartilhar cada resultado, times com sprites, mecânicas, adversários, replays e notas do vídeo. Visual de vidro líquido em tons neutros com um toque de rosa, vidro só nas barras e menus, sobre um fundo animado e desfocado, com um orbe de cristal como marca e barra flutuante embaixo no celular. Também abre o Pokémon Showdown dentro da página quando aberto no computador.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,700..900&family=Unbounded:wght@600;700;800&family=Sora:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -240,7 +240,7 @@ footer{margin:40px auto 0}
 <symbol id="pbline" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="6"><circle cx="50" cy="50" r="46"/><path d="M4 50h31M65 50h31"/><circle cx="50" cy="50" r="15"/></g></symbol></svg>
 <canvas id="fundo" aria-hidden="true"></canvas><div class="veu" aria-hidden="true"></div>
 <header class="top"><nav class="vidro" data-liq="999" aria-label="Navegação">
- <a class="logo" href="#inicio"><svg class="orb-logo" aria-hidden="true"><use href="#orb"/></svg><span>Orbe<small>Showdown Lab · Doubles Ubers</small></span></a>
+ <a class="logo" href="#inicio"><svg class="orb-logo" aria-hidden="true"><use href="#orb"/></svg><span>Orbe Showdown<small>Showdown Lab · Doubles Ubers</small></span></a>
  <a class="nl" href="#inicio" data-r="inicio"><i class="ti ti-home"></i>Início</a>
  <a class="nl" href="#partidas" data-r="partidas"><i class="ti ti-trophy"></i>Partidas</a>
  <a class="nl" href="#calc" data-r="calc"><i class="ti ti-calculator"></i>Calcs</a>
@@ -252,7 +252,7 @@ footer{margin:40px auto 0}
 
 <main class="wrap" id="view" aria-live="polite"></main>
 
-<footer class="wrap"><p class="note">Orbe · Showdown Lab, caderno pessoal de estudo. Fundo animado original, feito para este site. Sprites do Pokémon Showdown; ícones Tabler (licença MIT). Pokémon é marca da Nintendo, Game Freak e The Pokémon Company. Atualizado em <span id="hoje"></span>.</p></footer>
+<footer class="wrap"><p class="note">Orbe Showdown, caderno pessoal de estudo. Fundo animado original, feito para este site. Sprites do Pokémon Showdown; ícones Tabler (licença MIT). Pokémon é marca da Nintendo, Game Freak e The Pokémon Company. Atualizado em <span id="hoje"></span>.</p></footer>
 
 <nav class="tabbar vidro" data-liq="999" aria-label="Navegação">
  <a href="#inicio" data-r="inicio"><i class="ti ti-home"></i>Início</a>
@@ -495,7 +495,7 @@ function go(keep){
  document.documentElement.classList.toggle("modo-video",k==="tela");
  const v=$("#view");v.innerHTML=`<div class="${keep?"":"view"}">${V[k]()}</div>`;
  document.querySelectorAll("[data-r]").forEach(a=>a.classList.toggle("on",a.dataset.r===k));
- document.title=(k==="inicio"?"":(document.querySelector(`[data-r=${k}]`)?.textContent.trim()||D.topicos.find(t=>t.id===k)?.nome||(k==="tela"?"Modo vídeo":""))+" · ")+"Orbe · Showdown Lab";
+ document.title=(k==="inicio"?"":(document.querySelector(`[data-r=${k}]`)?.textContent.trim()||D.topicos.find(t=>t.id===k)?.nome||(k==="tela"?"Modo vídeo":""))+" · ")+"Orbe Showdown";
  if(!keep)scrollTo({top:0});
  ligaCalc();
 }
