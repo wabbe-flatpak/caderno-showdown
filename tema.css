@@ -259,3 +259,22 @@ html[data-aparelho=celular]:root.rolou .retic{height:80px;background-size:10px 1
 :root.rolou :is(.btn-liq,.btn):not(.jogar):not(.a) .ti{color:light-dark(#121212,#fff)!important}
 :root.rolou :is(.btn-liq,.btn):not(.jogar):not(.a):hover .ti{color:#121212!important}
 :root.rolou .banner .btn-liq:not(.jogar) .ti{color:#121212!important}
+/* botão "Abrir a Arena" em chamas */
+.arena-ima{position:relative;display:inline-block;padding:10px;margin:-10px;border-radius:999px}
+.arena-ima .fogo{position:absolute;left:14px;right:14px;bottom:50%;height:170px;pointer-events:none;z-index:0;opacity:0;transition:opacity .12s}
+.arena-ima .arena-btn{position:relative;z-index:1}
+.arena-ima.chamas .fogo{opacity:1}
+.fogo i{position:absolute;bottom:0;left:var(--x);width:var(--w);height:var(--w);margin-left:calc(var(--w)/-2);border-radius:50% 0 50% 50%;
+background:radial-gradient(circle at 62% 38%,#fff7c2 0 16%,#ffd60a 30%,#ff8a00 56%,#e8231a 80%);border:3px solid #121212;
+transform:rotate(-45deg);animation:chama var(--d) linear infinite;will-change:transform,opacity}
+@keyframes chama{0%{transform:translateY(10px) rotate(-45deg) scale(.6);opacity:1}55%{opacity:1}100%{transform:translateY(-140px) rotate(-45deg) scale(.15);opacity:0}}
+:root .arena-ima.chamas .arena-btn.btn-liq.jogar{background:linear-gradient(0deg,#d81e12,#ff6a00 45%,#ffb300 80%,#ffe45c)!important;background-size:100% 160%!important;color:#fff!important;border-color:#121212!important;
+text-shadow:0 2px 0 #121212,0 0 10px rgb(255 120 0/.8);box-shadow:0 0 0 3px #121212,0 0 34px 8px rgb(255 110 0/.65),0 0 80px 20px rgb(232 35 26/.35)!important;animation:brasa .22s steps(2) infinite}
+:root .arena-ima.chamas .arena-btn.btn-liq .ti{color:#fff!important}
+@keyframes brasa{0%{background-position:0 0;filter:brightness(1)}100%{background-position:0 100%;filter:brightness(1.15)}}
+.impacto{position:fixed;inset:0;pointer-events:none;z-index:2147483000;background:radial-gradient(circle at var(--cx) var(--cy),rgb(255 240 180/.55),rgb(255 120 0/.18) 30%,transparent 60%);animation:flash .5s ease-out forwards}
+.impacto::after{content:"";position:absolute;left:var(--cx);top:var(--cy);width:40px;height:40px;margin:-20px;border-radius:50%;border:6px solid #ffd60a;box-shadow:0 0 0 3px #121212,inset 0 0 0 3px #121212;animation:onda .5s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
+@keyframes onda{0%{transform:scale(.3);opacity:1}100%{transform:scale(14);opacity:0;border-width:1px}}
+.fim-grande.treme{animation:treme .38s cubic-bezier(.36,.07,.19,.97)}
+@keyframes treme{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(5px,-3px)}30%,50%,70%{transform:translate(-8px,4px) scale(1.01)}40%,60%{transform:translate(8px,-4px)}}

@@ -125,3 +125,24 @@
   let pend = 0; new MutationObserver(() => { if (pend) return; pend = requestAnimationFrame(() => { pend = 0; marca(); }); }).observe(document.body, {childList: true, subtree: true});
   addEventListener('DOMContentLoaded', marca); marca();
 })();
+
+/* botão "Abrir a Arena": pega fogo quando o mouse entra, com impacto na tela */
+(() => {
+  const liga = () => {
+    const w = document.querySelector('.arena-ima'); if (!w || w.dataset.ok) return; w.dataset.ok = 1;
+    const f = w.querySelector('.fogo');
+    for (let i = 0; i < 24; i++) { const c = document.createElement('i'); c.style.cssText = `--x:${4 + Math.random() * 84}%;--w:${34 + Math.random() * 40}px;--d:${(.32 + Math.random() * .22).toFixed(2)}s;animation-delay:-${(Math.random() * .5).toFixed(2)}s`; f.appendChild(c); }
+    let ult = 0;
+    w.addEventListener('pointerenter', () => {
+      w.classList.add('chamas');
+      const agora = performance.now(); if (agora - ult < 700) return; ult = agora;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const b = w.getBoundingClientRect(), o = document.createElement('div');
+      o.className = 'impacto'; o.style.cssText = `--cx:${b.left + b.width / 2}px;--cy:${b.top + b.height / 2}px`;
+      document.body.appendChild(o); setTimeout(() => o.remove(), 700);
+      const s = w.closest('.fim-grande'); s.classList.remove('treme'); void s.offsetWidth; s.classList.add('treme');
+    });
+    w.addEventListener('pointerleave', () => w.classList.remove('chamas'));
+  };
+  new MutationObserver(liga).observe(document.documentElement, {childList: true, subtree: true}); liga();
+})();

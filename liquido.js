@@ -112,9 +112,9 @@
   addEventListener('pointermove', e => {
     if (!ligado || e.pointerType === 'touch') return;
     for (const el of document.querySelectorAll('.mag')) {
-      const b = el.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2, raio = Math.max(b.width, b.height) * .5 + 24;
+      const b = el.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2, ima = el.classList.contains('mag-ima'), raio = Math.max(b.width, b.height) * .5 + (ima ? 170 : 24);
       const dx = e.clientX - cx, dy = e.clientY - cy, d = Math.hypot(dx, dy);
-      const m = mola(el), forca = el.classList.contains('mag-forte') ? .16 : .08;
+      const m = mola(el), forca = ima ? .3 : el.classList.contains('mag-forte') ? .16 : .08;
       if (d < raio) { m.tx = dx * forca; m.ty = dy * forca; if (!m.ativo) { m.ativo = true; m.ts = 1.025 } }
       else if (m.ativo) { m.ativo = false; m.tx = 0; m.ty = 0; m.ts = 1 }
       el.style.setProperty('--px', ((e.clientX - b.left) / b.width * 100).toFixed(1) + '%');
