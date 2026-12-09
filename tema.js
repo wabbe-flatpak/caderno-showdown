@@ -1,5 +1,17 @@
 /* Tema "Manteiga": abertura em retícula que vira amarelo + seções que sobem ao rolar */
 (() => {
+  /* aparelho e tamanho: html[data-aparelho=celular|tablet|pc] e html[data-tela=p|m|g|xg] */
+  const H0 = document.documentElement, UA = navigator.userAgent;
+  const ehTablet = /iPad|Tablet/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1) || (/Android/i.test(UA) && !/Mobi/i.test(UA));
+  const ehCel = !ehTablet && (navigator.userAgentData ? navigator.userAgentData.mobile : /Mobi|iPhone|Android/i.test(UA));
+  const mede = () => {
+    const w = innerWidth, toque = matchMedia('(pointer: coarse)').matches;
+    H0.dataset.aparelho = ehCel || (toque && w < 600) ? 'celular' : ehTablet || (toque && w < 1280) ? 'tablet' : 'pc';
+    H0.dataset.tela = w < 600 ? 'p' : w < 1024 ? 'm' : w < 1440 ? 'g' : 'xg';
+    H0.style.setProperty('--vh', innerHeight / 100 + 'px');
+  };
+  mede(); addEventListener('resize', mede, {passive: true}); addEventListener('orientationchange', mede);
+
   const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const lite = () => document.documentElement.classList.contains('lite');
 
@@ -9,7 +21,7 @@
     const cv = document.createElement('canvas'); cv.id = 'abertura'; document.documentElement.append(cv);
     const cx = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1);
     const W = cv.width = innerWidth * dpr, H = cv.height = innerHeight * dpr; cv.style.width = '100%'; cv.style.height = '100%';
-    const passo = 34 * dpr, cores = ['#ff5fa2', '#6fd3ff', '#b9f53c', '#ffb347', '#a98bff'], mx = W / 2, my = H / 2, dmax = Math.hypot(mx, my);
+    const passo = (innerWidth < 600 ? 44 : 34) * dpr, cores = ['#ff5fa2', '#6fd3ff', '#b9f53c', '#ffb347', '#a98bff'], mx = W / 2, my = H / 2, dmax = Math.hypot(mx, my);
     const pts = [];
     for (let y = -passo; y < H + passo; y += passo * .7071) for (let x = -passo; x < W + passo; x += passo) {
       const ox = (Math.round(y / (passo * .7071)) % 2) * passo / 2; pts.push([x + ox, y, Math.hypot(x + ox - mx, y - my) / dmax, cores[(pts.length * 7) % cores.length]]);

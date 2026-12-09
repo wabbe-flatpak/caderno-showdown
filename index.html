@@ -430,6 +430,36 @@ border:0!important;box-shadow:inset 0 1.5px 1px rgb(255 255 255/.6),inset 0 -2px
 .banner{box-shadow:none!important;align-items:center!important;padding-top:clamp(14px,2vw,28px)!important;padding-bottom:clamp(36px,4vw,56px)!important}
 .bn-txt h1{font-size:clamp(36px,3.6vw,70px)!important;line-height:.95!important}
 .bn-txt p{margin:12px 0 18px!important}
+/* ===== por aparelho (html[data-aparelho=celular|tablet|pc], html[data-tela=p|m|g|xg]) ===== */
+.tabbar.vidro{position:fixed!important}
+.fim-grande .objs{flex-wrap:wrap;justify-content:center;max-width:100%}
+.fim-grande .objs img{width:clamp(44px,12vw,84px);height:clamp(44px,12vw,84px)}
+html,body{overflow-x:clip}
+/* toque: sem efeitos de hover que "grudam" depois do toque */
+@media (hover:none){
+ .pt:hover,.tb:hover{transform:none}
+ .btn:not(.a):hover,.btn-liq:not(.jogar):hover,.btn.g:hover{background:var(--btnbg)!important;color:var(--ink)!important}
+ .top nav.vidro .nl:not(.on):hover{background:none!important}
+}
+/* celular */
+html[data-aparelho=celular] .btn,html[data-aparelho=celular] .btn-liq{min-height:44px}
+html[data-aparelho=celular] .banner .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html[data-aparelho=celular] .banner .row>*{justify-content:center}
+html[data-aparelho=celular] .bn-card{padding:16px 18px!important}
+html[data-aparelho=celular] .bn-card .nums b{font-size:clamp(26px,8.5vw,38px)!important}
+html[data-aparelho=celular] .retic{height:44px;bottom:-22px;background-size:16px 16px}
+html[data-aparelho=celular] .fim-grande{margin-top:36px}
+html[data-aparelho=celular] main{padding-bottom:96px}
+html[data-aparelho=celular] .pt{padding:14px}
+/* tablet */
+html[data-aparelho=tablet] .btn,html[data-aparelho=tablet] .btn-liq{min-height:44px}
+html[data-aparelho=tablet][data-tela=m] .bn-txt h1{font-size:clamp(40px,6.4vw,64px)!important}
+html[data-aparelho=tablet] main{padding-bottom:96px}
+/* bolinha do mouse: mini lupa, branca a 87% com contorno de vidro líquido */
+#ponto{width:14px!important;height:14px!important;margin:-7px 0 0 -7px!important;background:radial-gradient(circle at 35% 30%,#fff 0 35%,rgb(255 255 255/.75) 75%,rgb(255 255 255/.55))!important;
+box-shadow:inset 0 1px 1px #fff,inset 0 -1.5px 2px rgb(0 0 0/.18),0 1px 4px rgb(0 0 0/.28)!important;backdrop-filter:blur(1.5px) saturate(1.6);-webkit-backdrop-filter:blur(1.5px) saturate(1.6)}
+#ponto::after{content:"";position:absolute;inset:0;border-radius:50%;padding:1.5px;background:conic-gradient(from 200deg,#ff7eb6,#8ec5ff,#b9f53c,#ffd60a,#ff7eb6);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:.75}
+#ponto.on{opacity:.87!important}
 
 </style>
 </head>
@@ -910,6 +940,18 @@ $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()}
 </script>
 <script>/* Tema "Manteiga": abertura em retícula que vira amarelo + seções que sobem ao rolar */
 (() => {
+  /* aparelho e tamanho: html[data-aparelho=celular|tablet|pc] e html[data-tela=p|m|g|xg] */
+  const H0 = document.documentElement, UA = navigator.userAgent;
+  const ehTablet = /iPad|Tablet/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1) || (/Android/i.test(UA) && !/Mobi/i.test(UA));
+  const ehCel = !ehTablet && (navigator.userAgentData ? navigator.userAgentData.mobile : /Mobi|iPhone|Android/i.test(UA));
+  const mede = () => {
+    const w = innerWidth, toque = matchMedia('(pointer: coarse)').matches;
+    H0.dataset.aparelho = ehCel || (toque && w < 600) ? 'celular' : ehTablet || (toque && w < 1280) ? 'tablet' : 'pc';
+    H0.dataset.tela = w < 600 ? 'p' : w < 1024 ? 'm' : w < 1440 ? 'g' : 'xg';
+    H0.style.setProperty('--vh', innerHeight / 100 + 'px');
+  };
+  mede(); addEventListener('resize', mede, {passive: true}); addEventListener('orientationchange', mede);
+
   const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const lite = () => document.documentElement.classList.contains('lite');
 
@@ -919,7 +961,7 @@ $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()}
     const cv = document.createElement('canvas'); cv.id = 'abertura'; document.documentElement.append(cv);
     const cx = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1);
     const W = cv.width = innerWidth * dpr, H = cv.height = innerHeight * dpr; cv.style.width = '100%'; cv.style.height = '100%';
-    const passo = 34 * dpr, cores = ['#ff5fa2', '#6fd3ff', '#b9f53c', '#ffb347', '#a98bff'], mx = W / 2, my = H / 2, dmax = Math.hypot(mx, my);
+    const passo = (innerWidth < 600 ? 44 : 34) * dpr, cores = ['#ff5fa2', '#6fd3ff', '#b9f53c', '#ffb347', '#a98bff'], mx = W / 2, my = H / 2, dmax = Math.hypot(mx, my);
     const pts = [];
     for (let y = -passo; y < H + passo; y += passo * .7071) for (let x = -passo; x < W + passo; x += passo) {
       const ox = (Math.round(y / (passo * .7071)) % 2) * passo / 2; pts.push([x + ox, y, Math.hypot(x + ox - mx, y - my) / dmax, cores[(pts.length * 7) % cores.length]]);
