@@ -95,7 +95,7 @@
   function passo() {
     rodando = false;
     for (const m of molas.values()) {
-      const k = .055, am = .84;
+      const mole = m.el.classList.contains('mag-ima'), k = mole ? .035 : .055, am = mole ? .74 : .84;
       m.vx = (m.vx + (m.tx - m.x) * k) * am; m.vy = (m.vy + (m.ty - m.y) * k) * am;
       m.x += m.vx; m.y += m.vy;
       m.vs = (m.vs + (m.ts - m.s) * .07) * .8; m.s += m.vs;
@@ -112,9 +112,9 @@
   addEventListener('pointermove', e => {
     if (!ligado || e.pointerType === 'touch') return;
     for (const el of document.querySelectorAll('.mag')) {
-      const b = el.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2, ima = el.classList.contains('mag-ima'), raio = Math.max(b.width, b.height) * .5 + (ima ? 170 : 24);
+      const b = el.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2, ima = el.classList.contains('mag-ima'), raio = Math.max(b.width, b.height) * .5 + (ima ? 70 : 24);
       const dx = e.clientX - cx, dy = e.clientY - cy, d = Math.hypot(dx, dy);
-      const m = mola(el), forca = ima ? .3 : el.classList.contains('mag-forte') ? .16 : .08;
+      const m = mola(el), forca = ima ? .17 : el.classList.contains('mag-forte') ? .16 : .08;
       if (d < raio) { m.tx = dx * forca; m.ty = dy * forca; if (!m.ativo) { m.ativo = true; m.ts = 1.025 } }
       else if (m.ativo) { m.ativo = false; m.tx = 0; m.ty = 0; m.ts = 1 }
       el.style.setProperty('--px', ((e.clientX - b.left) / b.width * 100).toFixed(1) + '%');
