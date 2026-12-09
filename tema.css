@@ -210,3 +210,6 @@ body>.veu,.veu{display:none!important}
  .lista.inicio::-webkit-scrollbar{display:none}
  .lista.inicio>:nth-child(n){display:flex!important;scroll-snap-align:start}
 }
+/* ícones dos botões: amarelo depois de rolar (fundo escuro/branco); escuro quando o botão acende em amarelo */
+:root.rolou .btn-liq .ti,:root.rolou .btn .ti{color:light-dark(#c99a00,#ffd60a)!important}
+:root.rolou .btn-liq:hover .ti,:root.rolou .btn:hover .ti,:root.rolou .btn-liq.jogar .ti,:root.rolou .btn.a .ti{color:#121212!important}
