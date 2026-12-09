@@ -70,7 +70,7 @@ async function bomba(sala) {
     QUIETO = rapido; _bat(sala, [l]); QUIETO = false;
     const b = B[sala]; if (!b) continue;
     const ms = pos(b, l, antes);
-    if (!rapido && ms) { efeitos(b); await dorme(ms); }
+    if (!rapido && ms) { const lg = $('#legenda'), u = b.log[b.log.length - 1]; if (lg && u) { lg.textContent = u[0]; lg.className = 'legenda vidro on ' + (u[1] || ''); } efeitos(b); await dorme(ms); }
   }
   f.vai = false; if (B[sala] && sala === salaAtiva) desenharBatalha();
 }
@@ -80,29 +80,29 @@ function pos(b, l, antes) {
   const fr = /\[from\] ability: ([^|]+)\|\[of\] (p\d[a-d]?: [^|]+)/.exec(l); if (fr) vis(b, fr[2]).hab = fr[1];
   const fi = /\[from\] item: ([^|]+)/.exec(l); if (fi && p[2] && /^p\d/.test(p[2]) && !/\[of\]/.test(l)) vis(b, p[2]).item = fi[1];
   switch (c) {
-    case 'switch': case 'drag': case 'replace': { const k = pos_(p[2]), a = b.ativos[k]; if (a) { a.lv = nivel(p[3]); a.bst = {}; } b.fx[k] = 'entra'; sfx('entra'); return 550; }
+    case 'switch': case 'drag': case 'replace': { const k = pos_(p[2]), a = b.ativos[k]; if (a) { a.lv = nivel(p[3]); a.bst = {}; } b.fx[k] = 'entra'; sfx('entra'); return 1000; }
     case 'move': { const v = vis(b, p[2]); if (!v.moves.includes(p[3])) v.moves.push(p[3]); x.ultMove[lado_(p[2])] = p[3];
-      const mv = MOV[id(p[3])] || {}; b.fx[pos_(p[2])] = 'atk'; if (p[4] && /^p\d/.test(p[4]) && mv.category !== 'Status') b.proj = [pos_(p[2]), pos_(p[4]), COR[mv.type] || '#fff'];
-      if (id(p[3]) === 'trickroom') x.trQuem = lado_(p[2]); sfx('golpe'); return 650; }
+      const mv = MOV[id(p[3])] || {}; b.golpe = [pos_(p[2]), p[4] && /^p\d/.test(p[4]) ? pos_(p[4]) : '', COR[mv.type] || '#fff', mv.category === 'Status' ? 'status' : (mv.flags || {}).contact ? 'contato' : 'especial'];
+      if (id(p[3]) === 'trickroom') x.trQuem = lado_(p[2]); sfx('golpe'); return 1300; }
     case '-damage': case '-heal': case '-sethp': { const k = pos_(p[2]), a = b.ativos[k]; if (!a || antes == null) return 0; const d = (a.hp?.pct ?? 0) - antes; if (!d) return 0;
       b.fx[k] = d < 0 ? 'hit' : 'cura'; b.num = b.num || {}; b.num[k] = (d > 0 ? '+' : '') + d + '%';
       if (d < 0) { const o = lado_(p[2]) === 'p1' ? 'p2' : 'p1', e = x.est[o]; if (e) { e.dano += -d; if (-d > e.maior[1]) e.maior = [x.ultMove[o] || '', -d]; } }
-      sfx(d < 0 ? 'dano' : 'cura'); return 520; }
-    case 'faint': { const k = pos_(p[2]); b.fx[k] = 'ko'; const o = lado_(p[2]) === 'p1' ? 'p2' : 'p1'; if (x.est[o]) x.est[o].ko++; sfx('ko'); return 750; }
-    case '-supereffective': b.flash = 1; sfx('super'); return 250;
-    case '-crit': b.flash = 1; return 250;
-    case '-ability': vis(b, p[2]).hab = p[3]; return 300;
-    case '-item': case '-enditem': vis(b, p[2]).item = p[3]; return 200;
-    case '-boost': case '-unboost': { const a = b.ativos[pos_(p[2])]; if (a) { a.bst = a.bst || {}; a.bst[p[3]] = Math.max(-6, Math.min(6, (a.bst[p[3]] || 0) + (c === '-boost' ? 1 : -1) * +p[4])); } return 250; }
+      sfx(d < 0 ? 'dano' : 'cura'); return 1000; }
+    case 'faint': { const k = pos_(p[2]); b.fx[k] = 'ko'; const o = lado_(p[2]) === 'p1' ? 'p2' : 'p1'; if (x.est[o]) x.est[o].ko++; sfx('ko'); return 1300; }
+    case '-supereffective': b.flash = 1; sfx('super'); return 700;
+    case '-crit': b.flash = 1; return 700;
+    case '-ability': vis(b, p[2]).hab = p[3]; return 900;
+    case '-item': case '-enditem': vis(b, p[2]).item = p[3]; return 700;
+    case '-boost': case '-unboost': { const a = b.ativos[pos_(p[2])]; if (a) { a.bst = a.bst || {}; a.bst[p[3]] = Math.max(-6, Math.min(6, (a.bst[p[3]] || 0) + (c === '-boost' ? 1 : -1) * +p[4])); } b.fx[pos_(p[2])] = c === '-boost' ? 'sobe' : 'desce'; return 900; }
     case '-setboost': { const a = b.ativos[pos_(p[2])]; if (a) { a.bst = a.bst || {}; a.bst[p[3]] = +p[4]; } return 0; }
     case '-clearboost': case '-clearnegativeboost': { const a = b.ativos[pos_(p[2])]; if (a) a.bst = {}; return 0; }
     case '-clearallboost': for (const a of Object.values(b.ativos)) a.bst = {}; return 0;
-    case '-sidestart': { const s = lado_(p[2]), n = p[3].replace('move: ', ''); x.lado[s][n] = b.turno; sfx('campo'); return 400; }
+    case '-sidestart': { const s = lado_(p[2]), n = p[3].replace('move: ', ''); x.lado[s][n] = b.turno; sfx('campo'); return 1000; }
     case '-sideend': { const s = lado_(p[2]), n = p[3].replace('move: ', ''); delete x.lado[s][n]; return 0; }
-    case '-fieldstart': { const n = p[2].replace('move: ', ''); x.campo[n] = {t: b.turno, quem: n === 'Trick Room' ? x.trQuem : (/\[of\] (p\d)/.exec(l) || [])[1]}; sfx('campo'); return 400; }
+    case '-fieldstart': { const n = p[2].replace('move: ', ''); x.campo[n] = {t: b.turno, quem: n === 'Trick Room' ? x.trQuem : (/\[of\] (p\d)/.exec(l) || [])[1]}; sfx('campo'); return 1000; }
     case '-fieldend': delete x.campo[p[2].replace('move: ', '')]; return 0;
-    case '-weather': return p[2] !== 'none' && !l.includes('[upkeep]') ? 400 : 0;
-    case 'turn': return 300;
+    case '-weather': return p[2] !== 'none' && !l.includes('[upkeep]') ? 1000 : 0;
+    case 'turn': return 700;
   }
   return 0;
 }
@@ -114,11 +114,14 @@ desenharBatalha = function () {
   $$('#ladoOp .mon').forEach((el, i) => el.dataset.k = op[i]); $$('#ladoEu .mon').forEach((el, i) => el.dataset.k = eu[i]);
   const NB = {atk: 'Atk', def: 'Def', spa: 'SpA', spd: 'SpD', spe: 'Spe', accuracy: 'Prec', evasion: 'Esq'};
   $$('#campo .mon[data-k]').forEach(el => { const bs = Object.entries(b.ativos[el.dataset.k]?.bst || {}).filter(([, n]) => n); if (bs.length) el.querySelector('.hpbox')?.insertAdjacentHTML('beforeend', `<div class="bst">${bs.map(([z, n]) => `<span class="${n > 0 ? 'up' : 'dn'}" title="${n > 0 ? '+' : ''}${n}">${+mult(n).toFixed(2)}× ${NB[z] || z}</span>`).join('')}</div>`); });
-  const cp = $('#campo'), x = X(b); cp.dataset.clima = b.clima || ''; cp.classList.toggle('tr', !!x.campo['Trick Room']);
+  const cp = $('#campo'), x = X(b); cp.dataset.clima = b.clima || '';
+  if (cp.dataset.sala !== salaAtiva) { cp.dataset.sala = salaAtiva; const BG = ['beach', 'city', 'dampcave', 'desert', 'earthycave', 'forest', 'icecave', 'meadow', 'mountain', 'river', 'route', 'thunderplains', 'volcanocave', 'beachshore', 'deepsea', 'space']; let h = 0; for (const ch of salaAtiva) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const bg = BG[h % BG.length];
+    cp.style.setProperty('--bg', `url(https://play.pokemonshowdown.com/fx/bg-${bg}.${bg === 'space' ? 'jpg' : 'png'})`); }
+  if (!$('#legenda')) cp.insertAdjacentHTML('beforeend', '<div id="legenda" class="legenda vidro" data-liq="14" aria-live="polite"></div>'); cp.classList.toggle('tr', !!x.campo['Trick Room']);
   /* efeitos de campo no canto de quem ativou */
   const dur = {Tailwind: 4, Reflect: 5, 'Light Screen': 5, 'Aurora Veil': 5, 'Trick Room': 5, Safeguard: 5, Mist: 5};
   const resta = (n, t) => dur[n] ? ` · ${Math.max(1, dur[n] - (b.turno - t))}` : '';
-  const chip = (n, t, extra) => `<span class="fxc ${id(n)}">${esc(n)}${resta(n, t)}${extra || ''}</span>`;
+  const chip = (n, t, extra) => `<span class="fxc vidro ${id(n)}" data-liq="999">${esc(n)}${resta(n, t)}${extra || ''}</span>`;
   const meu = b.eu || 'p1', dele = meu === 'p1' ? 'p2' : 'p1';
   const deCampo = s => Object.entries(x.campo).filter(([, v]) => v.quem === s).map(([n, v]) => chip(n, v.t)).join('');
   const neutro = Object.entries(x.campo).filter(([, v]) => !v.quem || ![meu, dele].includes(v.quem)).map(([n, v]) => chip(n, v.t)).join('');
@@ -131,11 +134,16 @@ function efeitos(b) {
   const cp = $('#campo'); if (!cp) return;
   for (const [k, cls] of Object.entries(b.fx || {})) { const el = cp.querySelector(`.mon[data-k="${k}"]`); if (!el) continue; el.classList.remove('atk', 'hit', 'ko', 'entra', 'cura'); void el.offsetWidth; el.classList.add(cls);
     if (b.num && b.num[k]) { const s = document.createElement('span'); s.className = 'dmg' + (b.num[k][0] === '+' ? ' cura' : ''); s.textContent = b.num[k]; el.append(s); setTimeout(() => s.remove(), 1100); } }
-  if (b.proj) { const [de, para, cor] = b.proj, a = cp.querySelector(`.mon[data-k="${de}"] img`), z = cp.querySelector(`.mon[data-k="${para}"] img`);
-    if (a && z && a !== z) { const r0 = cp.getBoundingClientRect(), ra = a.getBoundingClientRect(), rz = z.getBoundingClientRect(), o = document.createElement('i'); o.className = 'proj'; o.style.color = cor; cp.append(o);
-      o.animate([{transform: `translate(${ra.left - r0.left + ra.width / 2 - 14}px,${ra.top - r0.top + ra.height / 2 - 14}px) scale(.6)`}, {transform: `translate(${rz.left - r0.left + rz.width / 2 - 14}px,${rz.top - r0.top + rz.height / 2 - 14}px) scale(1.5)`, opacity: .2}], {duration: 420, easing: 'cubic-bezier(.5,0,.8,1)'}).onfinish = () => o.remove(); } }
+  if (b.golpe) { const [de, para, cor, tipo] = b.golpe, at = cp.querySelector(`.mon[data-k="${de}"]`), a = at && at.querySelector('img'), z = para && para !== de ? cp.querySelector(`.mon[data-k="${para}"] img`) : null;
+    if (a && tipo === 'status') { at.style.setProperty('--cor', cor); at.classList.remove('aura'); void at.offsetWidth; at.classList.add('aura'); }
+    else if (a && z) { const r0 = cp.getBoundingClientRect(), ra = a.getBoundingClientRect(), rz = z.getBoundingClientRect(), dx = rz.left + rz.width / 2 - (ra.left + ra.width / 2), dy = rz.top + rz.height / 2 - (ra.top + ra.height / 2);
+      if (tipo === 'contato') a.animate([{transform: 'none'}, {transform: `translate(${dx * .8}px,${dy * .8}px) scale(1.08)`, offset: .45}, {transform: `translate(${dx * .8}px,${dy * .8}px)`, offset: .55}, {transform: 'none'}], {duration: 900, easing: 'cubic-bezier(.5,0,.3,1)'});
+      else { a.animate([{transform: 'none', filter: 'none'}, {transform: 'scale(1.06)', filter: `drop-shadow(0 0 14px ${cor})`}, {transform: 'none', filter: 'none'}], {duration: 700});
+        const o = document.createElement('i'); o.className = 'proj'; o.style.color = cor; cp.append(o); const x0 = ra.left - r0.left + ra.width / 2 - 14, y0 = ra.top - r0.top + ra.height / 2 - 14;
+        o.animate([{transform: `translate(${x0}px,${y0}px) scale(.5)`, opacity: 0}, {transform: `translate(${x0}px,${y0}px) scale(.9)`, opacity: 1, offset: .25}, {transform: `translate(${x0 + dx}px,${y0 + dy}px) scale(1.6)`, opacity: .3}], {duration: 850, easing: 'cubic-bezier(.4,0,.7,1)'}).onfinish = () => o.remove(); } }
+    else if (a) a.animate([{transform: 'none'}, {transform: 'translateY(-14px)'}, {transform: 'none'}], {duration: 600}); }
   if (b.flash) { cp.classList.remove('flash'); void cp.offsetWidth; cp.classList.add('flash'); }
-  b.fx = {}; b.num = {}; b.proj = null; b.flash = 0;
+  b.fx = {}; b.num = {}; b.golpe = null; b.flash = 0;
 }
 
 /* ---------- velocidade ---------- */
@@ -150,12 +158,13 @@ function velocidade(b, k) {
   return {lo: Math.floor(stat(d.baseStats.spe, L, 0, 31, 1) * f * sc), hi: Math.floor(stat(d.baseStats.spe, L, 252, 31, 1.1) * f * sc), scarf: Math.floor(stat(d.baseStats.spe, L, 252, 31, 1.1) * f * 1.5), temScarf: sc > 1};
 }
 function painel(b) {
-  let pn = $('#painelBat'); if (!pn) { pn = document.createElement('div'); pn.id = 'painelBat'; pn.className = 'card painel'; $('#campo').insertAdjacentElement('afterend', pn); }
+  let pn = $('#painelBat'); if (!pn) { pn = document.createElement('div'); pn.id = 'painelBat'; pn.className = 'card painel vidro'; pn.dataset.liq = '22';
+    const card = $('#log').closest('.card'), col = document.createElement('div'); col.className = 'colDir'; card.before(col); col.append(card, pn); }
   const x = X(b), tr = !!x.campo['Trick Room'], ks = Object.keys(b.ativos).filter(k => b.ativos[k].hp?.st !== 'fnt');
   const vs = ks.map(k => ({k, v: velocidade(b, k), a: b.ativos[k]})).filter(o => o.v).sort((p, q) => (q.v.hi ?? q.v.lo) - (p.v.hi ?? p.v.lo));
   if (tr) vs.reverse();
   const meu = b.eu || 'p1', dele = meu === 'p1' ? 'p2' : 'p1', e1 = x.est[meu], e2 = x.est[dele];
-  pn.innerHTML = `<div><h3>Ordem de velocidade${tr ? ' <span class="fxc trickroom">Trick Room: o mais lento age antes</span>' : ''}</h3>
+  pn.innerHTML = `<div><h3>Dano dos seus golpes</h3><div id="calcDano">${b.calcHtml || '<p class="soft" style="margin:0">Aparece na sua vez de atacar.</p>'}</div></div><div><h3>Ordem de velocidade${tr ? ' <span class="fxc trickroom">Trick Room: o mais lento age antes</span>' : ''}</h3>
    <div class="vel">${vs.map((o, i) => `<div class="${o.k.startsWith(meu) ? 'eu' : 'op'}"><span class="n">${i + 1}</span>${mini(o.a.esp)}<b>${esc(o.a.nome)}</b><span class="vv">${o.v.hi ? `${o.v.lo}–${o.v.hi}${o.v.temScarf ? ' (Scarf)' : `<small> · Scarf ${o.v.scarf}</small>`}` : o.v.lo}</span></div>`).join('') || '<p class="soft">Aparece quando a batalha começa.</p>'}</div>
    <p class="note" style="margin:6px 0 0">Seu número é o real. Do oponente: sem investimento até 252 EVs com natureza +Spe. Conta boosts, Tailwind e paralisia.</p></div>
    ${e1 && e2 ? `<div><h3>Estatísticas</h3><div class="est"><div><small>Nocautes</small><b>${e1.ko} <span class="soft">x</span> ${e2.ko}</b></div><div><small>Dano causado</small><b>${e1.dano}% <span class="soft">x</span> ${e2.dano}%</b></div>
@@ -188,20 +197,23 @@ function anotar(b) {
   const ats = r.side.pokemon.filter(m => m.active), eu = ats[i]; if (!eu || !eu.stats) return; const k = (b.eu || 'p1') + 'abcd'[i];
   const tera = $('#teraCk')?.checked ? a.canTerastallize : '';
   const alvos = Object.keys(b.ativos).sort().filter(z => !z.startsWith(b.eu) && b.ativos[z].hp?.st !== 'fnt');
-  $$('#ctr .mvb').forEach((bt, j) => { const mv = MOV[id((a.moves[j] || {}).move)]; if (!mv) return; bt.style.setProperty('--tc', COR[mv.type] || 'transparent'); bt.classList.add('tipo');
-    const linhas = alvos.map(z => { const al = b.ativos[z], r2 = dano(b, eu, k, mv, al, tera); if (!r2) return '';
+  let html = '';
+  $$('#ctr .mvb').forEach((bt, j) => { const mv = MOV[id((a.moves[j] || {}).move)]; if (!mv) return; bt.style.setProperty('--tc', COR[mv.type] || '#777'); bt.classList.add('tipo', 'vidro'); bt.dataset.liq = '16';
+    const cel = alvos.map(z => { const al = b.ativos[z], r2 = dano(b, eu, k, mv, al, tera); if (!r2) return '<td class="soft">–</td>';
       const hp = al.hp?.pct ?? 100, lo = Math.round(r2.lo), hi = Math.round(r2.hi), tag = !r2.e ? 'imune' : lo >= hp ? 'KO' : hi >= hp ? 'pode KO' : '';
-      return `<span class="cl ${tag === 'KO' ? 'ko' : tag === 'pode KO' ? 'tk' : ''}">${esc(al.nome)}: ${r2.e ? `${lo}–${hi}%` : '0%'}${r2.e && r2.e !== 1 ? ` · ${r2.e}x` : ''}${tag ? ` · ${tag}` : ''}</span>`; }).join('');
-    if (linhas) bt.insertAdjacentHTML('beforeend', `<span class="calc">${linhas}</span>`); });
+      return `<td class="${tag === 'KO' ? 'ko' : tag === 'pode KO' ? 'tk' : ''}">${r2.e ? `${lo}–${hi}%` : 'imune'}${r2.e && r2.e !== 1 ? ` <small>${r2.e}x</small>` : ''}${tag && tag !== 'imune' ? ` <small>${tag}</small>` : ''}</td>`; }).join('');
+    html += `<tr><th><i style="background:${COR[mv.type] || '#777'}"></i>${esc(mv.name)}</th>${cel}</tr>`; });
+  b.calcHtml = `<table class="dano"><thead><tr><th>${esc(eu.details.split(',')[0])}${tera ? ' (Tera)' : ''}</th>${alvos.map(z => `<th>${esc(b.ativos[z].nome)} <small>${b.ativos[z].hp?.pct ?? 100}%</small></th>`).join('')}</tr></thead><tbody>${html}</tbody></table>`;
+  const cd = $('#calcDano'); if (cd) cd.innerHTML = b.calcHtml;
 }
-document.addEventListener('change', e => { if (e.target.id === 'teraCk') { const b = B[salaAtiva]; if (b) { $$('#ctr .calc').forEach(c => c.remove()); anotar(b); } } });
+document.addEventListener('change', e => { if (e.target.id === 'teraCk') { const b = B[salaAtiva]; if (b) { anotar(b); } } });
 
 /* ---------- bolha com info do Pokémon ---------- */
 let DESC = null;
 function descs() { if (DESC) return; DESC = {}; fetch('https://raw.githubusercontent.com/smogon/pokemon-showdown/master/data/text/abilities.ts').then(r => r.text()).then(t => {
   for (const m of t.matchAll(/^\t(\w+): \{\n([\s\S]*?)^\t\},?$/gm)) { const d = /^\t\tshortDesc: "((?:[^"\\]|\\.)*)"/m.exec(m[2]); if (d) DESC[m[1]] = d[1].replace(/\\"/g, '"'); }
   const bh = $('#bolha'); if (bh && !bh.hidden && bh.dataset.k) { const el = $(`#campo .mon[data-k="${bh.dataset.k}"]`); if (el) mostraBolha(el); } }).catch(() => {}); }
-const bolha = document.createElement('div'); bolha.id = 'bolha'; bolha.className = 'bolha'; bolha.hidden = true; document.body.append(bolha);
+const bolha = document.createElement('div'); bolha.id = 'bolha'; bolha.className = 'bolha vidro'; bolha.dataset.liq = '18'; bolha.hidden = true; document.body.append(bolha);
 const STATS = [['hp', 'HP'], ['atk', 'Atk'], ['def', 'Def'], ['spa', 'SpA'], ['spd', 'SpD'], ['spe', 'Spe']];
 function infoMon(b, k) {
   const a = b.ativos[k]; if (!a) return ''; const d = DEX[id(a.esp)] || {}, s = lado_(k), meu = s === b.eu, v = vis(b, s + ': ' + a.nome), eu = meu ? meuMon(b, k) : null, L = a.lv || 100;
