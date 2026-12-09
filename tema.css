@@ -317,3 +317,6 @@ animation:vidro-gira 11s linear infinite reverse}
 @media (prefers-reduced-motion:reduce){.arena-vidro::before,.arena-vidro::after{animation:none}}
 :root[data-theme=light] .arena-vidro .ti{color:#1c1c1f!important;filter:drop-shadow(0 2px 4px rgb(255 255 255/.8))!important}
 :root[data-theme=light] .arena-vidro{outline:1px solid rgb(0 0 0/.14)}
+/* cores mais suaves na borda */
+.arena-vidro::after{opacity:.6!important;filter:blur(1px) saturate(.7)!important}
+:root.refr .arena-vidro{backdrop-filter:url(#arenaVidro) saturate(.75) brightness(1.04);-webkit-backdrop-filter:url(#arenaVidro) saturate(.75)}
