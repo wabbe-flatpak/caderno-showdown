@@ -32,6 +32,44 @@
   const rola = () => { const bn = document.querySelector('.banner'), lim = bn ? bn.offsetTop + bn.offsetHeight * .6 : 160; document.documentElement.classList.toggle('rolou', scrollY > lim); };
   addEventListener('scroll', rola, {passive: true}); addEventListener('DOMContentLoaded', rola);
 
+  const fino = matchMedia('(pointer: fine)').matches;
+
+  /* rolagem suave, como embaixo d'água: a roda define o alvo e a página desliza até ele */
+  if (fino && !calmo) {
+    let alvo = scrollY, atual = scrollY, rodando = false, eu = false;
+    const rolavel = el => { for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) { const o = getComputedStyle(el).overflowY; if ((o === 'auto' || o === 'scroll') && el.scrollHeight > el.clientHeight + 1) return true; } return false; };
+    const passo = () => { atual += (alvo - atual) * .07; if (Math.abs(alvo - atual) < .5) { atual = alvo; rodando = false; } eu = true; scrollTo({top: atual, behavior: 'instant'}); if (rodando) requestAnimationFrame(passo); };
+    addEventListener('wheel', e => {
+      if (e.ctrlKey || e.defaultPrevented || lite() || Math.abs(e.deltaX) > Math.abs(e.deltaY) || rolavel(e.target) || document.querySelector('dialog[open]')) return;
+      e.preventDefault();
+      const d = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
+      if (!rodando) alvo = atual = scrollY;
+      alvo = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, alvo + d));
+      if (!rodando) { rodando = true; requestAnimationFrame(passo); }
+    }, {passive: false});
+    addEventListener('scroll', () => { if (eu) { eu = false; return; } if (!rodando) alvo = atual = scrollY; }, {passive: true});
+  }
+
+  /* lupa de vidro: aparece só em cima de objetos; aí o cursor some e fica um ponto */
+  if (fino) {
+    const lupa = document.createElement('div'); lupa.id = 'lupa'; lupa.className = 'vidro'; lupa.dataset.liq = '999';
+    const ponto = document.createElement('div'); ponto.id = 'ponto';
+    const poe = () => { document.body.append(lupa, ponto); };
+    document.body ? poe() : addEventListener('DOMContentLoaded', poe);
+    const OBJ = 'a,button,img,svg,canvas,h1,h2,h3,h4,p,li,label,summary,.pt,.tb,.bn-card,.mon,.pvm,.nums,.res,.tipo,.chip';
+    let mx = -200, my = -200, lx = -200, ly = -200, on = false, raf = 0;
+    const anda = () => { lx += (mx - lx) * (calmo ? 1 : .28); ly += (my - ly) * (calmo ? 1 : .28); lupa.style.transform = `translate(${lx}px,${ly}px) scale(${on ? 1 : .4})`; ponto.style.transform = `translate(${mx}px,${my}px)`; raf = (Math.abs(mx - lx) + Math.abs(my - ly) > .3) ? requestAnimationFrame(anda) : 0; };
+    addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      mx = e.clientX; my = e.clientY;
+      const t = e.target, texto = t.closest && t.closest('input,textarea,select,[contenteditable]');
+      on = !lite() && !texto && !!(t.closest && t.closest(OBJ));
+      lupa.classList.toggle('on', on); ponto.classList.toggle('on', on); document.documentElement.classList.toggle('lupa-on', on);
+      if (!raf) raf = requestAnimationFrame(anda);
+    }, {passive: true});
+    document.addEventListener('pointerleave', () => { on = false; lupa.classList.remove('on'); ponto.classList.remove('on'); document.documentElement.classList.remove('lupa-on'); });
+  }
+
   /* seções sobem ao entrar na tela */
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {rootMargin: '0px 0px -8% 0px'}) : null;
   const marca = () => { if (!io || calmo) return; document.querySelectorAll('.sec-h,.lista>*,.tb-lista>*,.graf,.amea,.fim-grande,.grid2>*,.doc').forEach(el => { if (el.dataset.sobe) return; el.dataset.sobe = '1'; el.classList.add('sobe'); io.observe(el); }); };
