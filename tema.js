@@ -151,7 +151,10 @@
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const b = w.getBoundingClientRect(), o = document.createElement('div');
       o.className = 'impacto'; o.style.cssText = `--cx:${b.left + b.width / 2}px;--cy:${b.top + b.height / 2}px`;
-      document.body.appendChild(o); setTimeout(() => o.remove(), 700);
+      let x = '<b class="bola"></b><b class="onda"></b><b class="onda o2"></b>';
+      for (let i = 0; i < 18; i++) { const a = Math.random() * 360, d = 120 + Math.random() * 220; x += `<b class="faisca" style="--a:${a}deg;--d:${d}px;--t:${(.5 + Math.random() * .4).toFixed(2)}s;--s:${(6 + Math.random() * 7).toFixed(1)}px"></b>`; }
+      for (let i = 0; i < 9; i++) { const a = i * 40 + Math.random() * 20, d = 50 + Math.random() * 70; x += `<b class="fumaca" style="--a:${a}deg;--d:${d}px;--s:${(50 + Math.random() * 50) | 0}px"></b>`; }
+      o.innerHTML = x; document.body.appendChild(o); setTimeout(() => o.remove(), 1100);
       const s = w.closest('.fim-grande'); s.classList.remove('treme'); void s.offsetWidth; s.classList.add('treme');
     });
     w.addEventListener('pointerleave', () => w.classList.remove('chamas'));

@@ -286,3 +286,30 @@ filter:drop-shadow(0 0 5px #ff8a00) drop-shadow(0 0 14px rgb(255 60 0/.55));will
 @keyframes lambe-base{0%{transform:scale(.92,.8) skewX(-5deg)}100%{transform:scale(1.04,1.15) skewX(6deg)}}
 @keyframes lambe-sobe{0%{transform:translateY(6px) scale(.45,.35);opacity:0}15%{transform:translateY(0) scale(1,1);opacity:1}50%{transform:translateY(-34px) scale(.85,1.12) skewX(8deg)}80%{transform:translateY(-70px) scale(.55,.85) skewX(-10deg);opacity:.9}100%{transform:translateY(-100px) scale(.2,.4);opacity:0}}
 :root .arena-ima.chamas .arena-btn.btn-liq.jogar{border-color:transparent!important;box-shadow:0 0 34px 8px rgb(255 110 0/.65),0 0 80px 20px rgb(232 35 26/.35)!important;text-shadow:0 1px 2px rgb(120 20 0/.8),0 0 10px rgb(255 200 0/.8)}
+/* impacto vira explosão: clarão, bola de fogo, duas ondas de choque, faíscas e fumaça */
+.impacto{background:radial-gradient(circle at var(--cx) var(--cy),rgb(255 255 235/.9),rgb(255 170 0/.45) 18%,rgb(255 60 0/.18) 40%,transparent 70%);animation:flash .6s ease-out forwards}
+.impacto::after{display:none}
+.impacto b{position:absolute;left:var(--cx);top:var(--cy);display:block;border-radius:50%}
+.impacto .bola{width:60px;height:60px;margin:-30px;background:radial-gradient(circle,#fffdf0 0 22%,#fff1a8 34%,#ffb300 52%,#ff5a00 70%,rgb(200 30 0/0) 74%);filter:drop-shadow(0 0 20px #ff8a00);animation:bola .55s cubic-bezier(.1,.9,.3,1) forwards}
+.impacto .onda{width:40px;height:40px;margin:-20px;border:10px solid #fff3b0;box-shadow:0 0 18px 4px #ff8a00,inset 0 0 18px 4px #ff8a00;animation:onda2 .55s cubic-bezier(.15,.8,.3,1) forwards}
+.impacto .onda.o2{border-width:4px;border-color:#ffd60a;animation-duration:.8s;animation-delay:.06s;opacity:0}
+.impacto .faisca{width:var(--s);height:calc(var(--s)*3.2);margin:calc(var(--s)/-2);border-radius:999px;background:linear-gradient(#fffbe0,#ffb300 50%,#ff4a00);box-shadow:0 0 8px #ff8a00;transform:rotate(var(--a)) translateY(0);animation:faisca var(--t) cubic-bezier(.1,.8,.3,1) forwards}
+.impacto .fumaca{width:var(--s);height:var(--s);margin:calc(var(--s)/-2);background:radial-gradient(circle at 40% 35%,#6b5f58,#3a3230 60%,rgb(30 26 25/0) 72%);opacity:0;animation:fumaca 1s ease-out .12s forwards}
+@keyframes bola{0%{transform:scale(.2);opacity:1}35%{transform:scale(4.2);opacity:1}100%{transform:scale(6);opacity:0}}
+@keyframes onda2{0%{transform:scale(.4);opacity:1}100%{transform:scale(18);opacity:0;border-width:1px}}
+@keyframes faisca{0%{transform:rotate(var(--a)) translateY(0) scaleY(1.6);opacity:1}100%{transform:rotate(var(--a)) translateY(calc(var(--d)*-1)) scaleY(.3);opacity:0}}
+@keyframes fumaca{0%{transform:rotate(var(--a)) translateY(0) scale(.4);opacity:.85}100%{transform:rotate(var(--a)) translateY(calc(var(--d)*-1)) scale(1.6);opacity:0}}
+.fim-grande.treme{animation:explode-treme .5s cubic-bezier(.36,.07,.19,.97)}
+@keyframes explode-treme{0%{transform:scale(1)}8%{transform:translate(-12px,8px) scale(1.035)}18%{transform:translate(12px,-10px) scale(1.02)}30%{transform:translate(-10px,6px)}45%{transform:translate(8px,-5px)}60%{transform:translate(-5px,3px)}78%{transform:translate(3px,-2px)}100%{transform:none}}
+.impacto{background:none!important;animation:none!important}
+.impacto::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--cx) var(--cy),rgb(255 255 235/.9),rgb(255 170 0/.45) 18%,rgb(255 60 0/.18) 40%,transparent 70%);animation:flash .6s ease-out forwards}
+.impacto .bola{background:radial-gradient(circle,#fffdf0 0 26%,#fff1a8 38%,#ffc400 52%,#ff6a00 66%,#e8231a 72%,rgb(200 30 0/0) 75%)}
+.impacto .faisca{box-shadow:0 0 10px 2px #ff8a00}
+@keyframes faisca{0%{transform:rotate(var(--a)) translateY(0) scaleY(1.8);opacity:1}70%{opacity:1}100%{transform:rotate(var(--a)) translateY(calc(var(--d)*-1)) scaleY(.5);opacity:0}}
+.impacto .bola{width:90px;height:90px;margin:-45px;border-radius:0;background:
+radial-gradient(circle at 50% 50%,#fffdf0 0 16%,#fff1a8 24%,transparent 34%),
+radial-gradient(circle at 30% 36%,#ffc400 0 14%,#ff6a00 22%,transparent 27%),
+radial-gradient(circle at 70% 32%,#ffc400 0 14%,#ff6a00 22%,transparent 27%),
+radial-gradient(circle at 74% 66%,#ffc400 0 13%,#ff6a00 21%,transparent 26%),
+radial-gradient(circle at 28% 68%,#ffc400 0 13%,#ff6a00 21%,transparent 26%),
+radial-gradient(circle at 50% 50%,#ffd23f 0 30%,#ff7a00 38%,#e8231a 43%,transparent 46%)}
