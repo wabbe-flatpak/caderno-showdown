@@ -201,6 +201,17 @@ dialog::backdrop{background:rgb(0 0 0/.35)}
 @media (max-width:820px){#campo .lado.op .mon img,#campo .lado.eu .mon img{max-height:96px;max-width:130px}#campo .lado.eu .mon img{scale:1.15;margin-top:10px}}
 #campo .lado.op .mon:nth-child(1){top:19%}#campo .lado.op .mon:nth-child(2){top:25%}#campo .lado.op .mon:only-child{top:22%}
 #campo .lado.eu .mon:nth-child(1){bottom:7%}#campo .lado.eu .mon:nth-child(2){bottom:4%}#campo .lado.eu .mon:only-child{bottom:6%}
+
+/* prévia de times: os 6 de cada lado, grandes e com nome */
+#campo.previa .lado.op{display:flex;justify-content:flex-end;align-items:flex-start;padding:46px 18px 0!important}
+#campo.previa .lado.eu{display:flex;justify-content:flex-start;align-items:flex-end;padding:0 18px 60px!important}
+.pv{display:grid;gap:8px;max-width:min(560px,92%)}.lado.op .pv{justify-items:end}
+.pvt{font:800 14px Manrope;color:#fff;background:rgb(10 10 14/.55);padding:5px 14px;border-radius:999px;border:1px solid rgb(255 255 255/.25);width:max-content}
+.pvg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.pvm{display:grid;justify-items:center;align-content:end;gap:4px;padding:8px 6px 6px;border-radius:16px;background:rgb(255 255 255/.16);border:1px solid rgb(255 255 255/.32);box-shadow:inset 0 1px 0 rgb(255 255 255/.45);backdrop-filter:blur(6px);cursor:help;transition:transform .2s}
+.pvm:hover{transform:translateY(-3px)}.pvm img{height:auto!important;width:auto;max-height:72px;max-width:84px;image-rendering:pixelated;filter:drop-shadow(0 4px 4px rgb(0 0 0/.4))}
+.pvm span{font:700 11.5px Manrope;color:#fff;text-shadow:0 1px 3px #000;text-align:center;line-height:1.2}
+@media (max-width:820px){.pvg{grid-template-columns:repeat(3,minmax(0,1fr))}.pvm img{max-height:52px}#campo.previa{height:auto;min-height:420px}#campo.previa .lado{position:static;padding:40px 10px 10px!important}#campo.previa>div:nth-child(2){position:static;display:grid;gap:12px;padding-bottom:50px}}
 </style>
 </head>
 <body>

@@ -112,11 +112,15 @@ desenharBatalha = function () {
   if (QUIETO) return; const b = B[salaAtiva]; if (!b) return; _db();
   const ks = Object.keys(b.ativos).sort(), op = ks.filter(k => !k.startsWith(b.eu)), eu = ks.filter(k => k.startsWith(b.eu));
   $$('#ladoOp .mon').forEach((el, i) => el.dataset.k = op[i]); $$('#ladoEu .mon').forEach((el, i) => el.dataset.k = eu[i]);
+  const ksA = Object.keys(b.ativos).filter(k => !k.endsWith('z')), meuL = b.eu || 'p1';
+  cp0: { const cp0 = $('#campo'); cp0.classList.toggle('previa', !!(b.prev && !ksA.length));
+    if (b.prev && !ksA.length) { const grade = (s, lista) => `<div class="pv"><span class="pvt">${esc(b.jog[s] || s)}</span><div class="pvg">${lista.map(e => e.replace(/-\*$/, '')).map((e, i) => `<div class="pvm" data-k="${s}z${i}" data-esp="${esc(e)}">${img(e, false)}<span>${esc(e)}</span></div>`).join('')}</div></div>`;
+      const dele = Object.keys(b.prev).find(s => s !== meuL); $('#ladoOp').innerHTML = dele ? grade(dele, b.prev[dele]) : ''; $('#ladoEu').innerHTML = b.prev[meuL] ? grade(meuL, b.prev[meuL]) : ''; } }
   const NB = {atk: 'Atk', def: 'Def', spa: 'SpA', spd: 'SpD', spe: 'Spe', accuracy: 'Prec', evasion: 'Esq'};
   $$('#campo .mon[data-k]').forEach(el => { const bs = Object.entries(b.ativos[el.dataset.k]?.bst || {}).filter(([, n]) => n); if (bs.length) el.querySelector('.hpbox')?.insertAdjacentHTML('beforeend', `<div class="bst">${bs.map(([z, n]) => `<span class="${n > 0 ? 'up' : 'dn'}" title="${n > 0 ? '+' : ''}${n}">${+mult(n).toFixed(2)}× ${NB[z] || z}</span>`).join('')}</div>`); });
   const cp = $('#campo'), x = X(b); cp.dataset.clima = b.clima || '';
-  if (cp.dataset.sala !== salaAtiva) { cp.dataset.sala = salaAtiva; const BG = ['beach', 'city', 'dampcave', 'desert', 'earthycave', 'forest', 'icecave', 'meadow', 'mountain', 'river', 'route', 'thunderplains', 'volcanocave', 'beachshore', 'deepsea', 'space']; let h = 0; for (const ch of salaAtiva) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const bg = BG[h % BG.length];
-    cp.style.setProperty('--bg', `url(https://play.pokemonshowdown.com/fx/bg-${bg}.${bg === 'space' ? 'jpg' : 'png'})`); }
+  if (cp.dataset.sala !== salaAtiva) { cp.dataset.sala = salaAtiva; const BG = ['aquacordetown', 'beach', 'city', 'dampcave', 'darkbeach', 'darkcity', 'darkmeadow', 'deepsea', 'desert', 'earthycave', 'elite4drake', 'forest', 'icecave', 'leaderwallace', 'library', 'meadow', 'orasdesert', 'orassea', 'skypillar']; let h = 0; for (const ch of salaAtiva) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const bg = BG[h % BG.length];
+    cp.style.setProperty('--bg', `url(https://play.pokemonshowdown.com/sprites/gen6bgs/bg-${bg}.jpg)`); }
   if (!$('#legenda')) cp.insertAdjacentHTML('beforeend', '<div id="legenda" class="legenda vidro" data-liq="14" aria-live="polite"></div>'); cp.classList.toggle('tr', !!x.campo['Trick Room']);
   /* efeitos de campo no canto de quem ativou */
   const dur = {Tailwind: 4, Reflect: 5, 'Light Screen': 5, 'Aurora Veil': 5, 'Trick Room': 5, Safeguard: 5, Mist: 5};
@@ -232,14 +236,16 @@ function infoMon(b, k) {
   <div class="fr">${[[4, 'Fraqueza 4x'], [2, 'Fraqueza 2x'], [.5, 'Resiste'], [.25, 'Resiste 4x'], [0, 'Imune']].filter(([m]) => mults[m]).map(([m, n]) => `<div><small>${n}</small>${mults[m].map(tchip).join('')}</div>`).join('')}</div>`;
 }
 function mostraBolha(el) {
-  const b = B[salaAtiva]; if (!b) return; descs(); bolha.dataset.k = el.dataset.k; bolha.innerHTML = infoMon(b, el.dataset.k); if (!bolha.innerHTML) return; bolha.hidden = false;
+  const b = B[salaAtiva]; if (!b) return; descs(); bolha.dataset.k = el.dataset.k;
+  if (el.dataset.esp) { b.ativos[el.dataset.k] = {nome: el.dataset.esp, esp: el.dataset.esp, lv: 100, bst: {}}; bolha.innerHTML = infoMon(b, el.dataset.k); delete b.ativos[el.dataset.k]; }
+  else bolha.innerHTML = infoMon(b, el.dataset.k); if (!bolha.innerHTML) return; bolha.hidden = false;
   const r = el.getBoundingClientRect(), w = bolha.offsetWidth, h = bolha.offsetHeight;
   let x = r.right + 10; if (x + w > innerWidth - 8) x = r.left - w - 10; if (x < 8) x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
   let y = Math.min(innerHeight - h - 8, Math.max(8, r.top)); bolha.style.left = x + 'px'; bolha.style.top = y + 'px';
 }
-document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const m = e.target.closest('#campo .mon[data-k]'); if (m) mostraBolha(m); });
-document.addEventListener('pointerout', e => { if (e.pointerType !== 'mouse') return; const m = e.target.closest('#campo .mon[data-k]'); if (m && !m.contains(e.relatedTarget)) bolha.hidden = true; });
-document.addEventListener('click', e => { const m = e.target.closest('#campo .mon[data-k]'); if (m) { if (!bolha.hidden && bolha.dataset.k === m.dataset.k) bolha.hidden = true; else { bolha.dataset.k = m.dataset.k; mostraBolha(m); } } else if (!e.target.closest('#bolha')) bolha.hidden = true; });
+document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const m = e.target.closest('#campo .mon[data-k],#campo .pvm[data-k]'); if (m) mostraBolha(m); });
+document.addEventListener('pointerout', e => { if (e.pointerType !== 'mouse') return; const m = e.target.closest('#campo .mon[data-k],#campo .pvm[data-k]'); if (m && !m.contains(e.relatedTarget)) bolha.hidden = true; });
+document.addEventListener('click', e => { const m = e.target.closest('#campo .mon[data-k],#campo .pvm[data-k]'); if (m) { if (!bolha.hidden && bolha.dataset.k === m.dataset.k) bolha.hidden = true; else { bolha.dataset.k = m.dataset.k; mostraBolha(m); } } else if (!e.target.closest('#bolha')) bolha.hidden = true; });
 
 /* ---------- botões: música, efeitos, animação ---------- */
 function botoes() {
