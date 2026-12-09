@@ -51,7 +51,8 @@
   }
 
   /* lupa de vidro: aparece só em cima de objetos; aí o cursor some e fica um ponto */
-  if (fino) {
+  /* lupa só no site; na Arena (batalha) fica o cursor amarelo */
+  if (fino && !/jogar\.html$/.test(location.pathname)) {
     const lupa = document.createElement('div'); lupa.id = 'lupa';
     /* filtro de zoom: mapa de deslocamento linear (aumenta 1.6x no meio) com a borda curvando como vidro */
     (() => {
