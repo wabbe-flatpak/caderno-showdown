@@ -594,6 +594,14 @@ radial-gradient(circle at 70% 32%,#ffc400 0 14%,#ff6a00 22%,transparent 27%),
 radial-gradient(circle at 74% 66%,#ffc400 0 13%,#ff6a00 21%,transparent 26%),
 radial-gradient(circle at 28% 68%,#ffc400 0 13%,#ff6a00 21%,transparent 26%),
 radial-gradient(circle at 50% 50%,#ffd23f 0 30%,#ff7a00 38%,#e8231a 43%,transparent 46%)}
+/* cartões do topo: números em blocos iguais, rótulo em cima, time numa bandeja */
+.banner .bn-card .k{margin-bottom:10px}
+.banner .bn-card .nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px;align-items:stretch}
+.banner .bn-card .nums>div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:6px;padding:12px 16px;border-radius:20px;background:rgb(255 255 255/.5);border:1px solid rgb(0 0 0/.07)}
+.banner .bn-card .nums small{margin:0;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#4a4426!important}
+.banner .bn-card .nums b{font-size:clamp(26px,2.5vw,40px);line-height:1}
+.banner .bn-card .eq{justify-content:space-around;padding:6px 10px;border-radius:18px;background:rgb(0 0 0/.06);min-height:60px}
+.banner .bn-card .eq img{max-width:15%}
 
 </style>
 </head>
