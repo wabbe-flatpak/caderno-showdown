@@ -308,7 +308,7 @@ function receber(d){let sala='';if(d[0]==='>'){const i=d.indexOf('\n');sala=d.sl
   case 'nametaken':aviso('Não deu pra usar esse nome: '+(p[3]||''));break}}}
 
 /* ---------- login ---------- */
-const WORKER_PADRAO='';/* coloque aqui o endereço do Worker para todos os aparelhos */
+const WORKER_PADRAO='https://orbe-showdown-login.walbbeerr.workers.dev';/* coloque aqui o endereço do Worker para todos os aparelhos */
 {const w=new URLSearchParams(location.search).get('worker');if(w)localStorage.setItem('orbe-worker',w)}
 $('#lWorker').value=localStorage.getItem('orbe-worker')||WORKER_PADRAO;
 $('#bEntrar').onclick=async()=>{const nome=$('#lNome').value.trim(),senha=$('#lSenha').value,w=$('#lWorker').value.trim().replace(/\/$/,'');
