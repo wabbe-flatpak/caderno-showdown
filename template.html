@@ -64,7 +64,7 @@ p{margin:0 0 10px}a{color:inherit}button{font:inherit;color:inherit;background:n
 .orb-logo{width:38px;height:38px;flex:none;transition:transform .7s var(--mola)}
 .logo:hover .orb-logo{transform:rotate(-30deg) scale(1.06)}
 .nl{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15px;min-height:42px;transition:background .3s,transform .4s var(--mola)}
-.nl:hover{background:var(--chip)}.nl:active{transform:scale(.94)}
+.nl{flex:none;white-space:nowrap}@media(max-width:1180px){.logo small{display:none}.nl{padding:9px 10px;gap:5px}}@media(max-width:960px) and (min-width:761px){.nl{font-size:0;gap:0}.nl .ti{font-size:20px}}.nl:hover{background:var(--chip)}.nl:active{transform:scale(.94)}
 .nl.on,.tabbar .on{background:var(--ink);color:var(--bg)}
 .more{position:relative}
 .menu{position:absolute;right:0;top:calc(100% + 10px);display:flex;flex-direction:column;padding:6px;min-width:220px;z-index:40;border-radius:22px;transform-origin:top right;animation:pop .35s var(--mola)}
@@ -77,18 +77,28 @@ p{margin:0 0 10px}a{color:inherit}button{font:inherit;color:inherit;background:n
 main{padding-top:24px}
 .view{animation:rise .55s var(--suave) both}
 @keyframes rise{from{opacity:0;transform:translateY(12px) scale(.99)}}
-.banner{position:relative;overflow:hidden;border-radius:36px;min-height:max(400px,52vh);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:20px;padding:clamp(22px,4vw,56px);background:#07070a;color:#f3f3ef;box-shadow:0 30px 70px -30px rgb(0 0 0/.6)}
+.banner{position:relative;overflow:hidden;border-radius:36px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:20px;padding:clamp(22px,4vw,56px);background:#07070a;color:#f3f3ef;box-shadow:0 30px 70px -30px rgb(0 0 0/.6)}
 .banner .neon{position:absolute;inset:0;width:100%;height:100%;z-index:0}
 .neon path,.neon circle{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:9;filter:drop-shadow(0 0 6px currentColor)}
 .neon g{animation:deriva 14s ease-in-out infinite}.neon g:nth-child(2){animation-duration:18s;animation-direction:reverse}.neon g:nth-child(3){animation-duration:22s}
 @keyframes deriva{50%{transform:translate(18px,-14px) rotate(2deg)}}
 .bn-txt{position:relative;z-index:2;max-width:640px}
-.bn-txt h1{font-size:clamp(30px,4.4vw,60px);line-height:1.02;letter-spacing:-.03em}.bn-txt h1 b{color:var(--acc-d,#b9f53c)}
+.bn-txt h1{font-size:clamp(28px,3.6vw,50px);line-height:1.02;letter-spacing:-.03em}.bn-txt h1 b{color:var(--acc-d,#b9f53c)}
 .bn-txt p{color:#b7b7bf;font-size:17px;max-width:46ch;margin:14px 0 22px}
 .banner .row a{color:#f3f3ef}
-.bn-time{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px;justify-items:center;align-items:end}
-.bn-time img{height:clamp(70px,9vw,130px);max-width:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 12px 14px rgb(0 0 0/.6));animation:flutua 5s ease-in-out infinite}
-.bn-time img:nth-child(2n){animation-delay:-1.6s}.bn-time img:nth-child(3n){animation-delay:-3.1s}
+.bn-stats{position:relative;z-index:2;display:grid;gap:14px;align-content:center}
+.bn-card{border-radius:26px;padding:16px 20px;color:#f3f3ef;background:rgb(255 255 255/.045)}
+.bn-card .k{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#c9c9d0}.bn-card .k .ti{font-size:17px;color:#b9f53c}
+.bn-card .k .lv{margin-left:auto;font-size:11px;padding:2px 8px;border-radius:999px;background:rgb(185 245 60/.14);color:#b9f53c}
+.bn-card .nums{display:flex;gap:clamp(16px,3vw,40px);align-items:baseline;margin:4px 0 6px}
+.bn-card .nums b{font:800 clamp(30px,3.6vw,46px)/1 Unbounded;letter-spacing:-.03em}.bn-card .nums small{display:block;font-size:12px;color:#9c9ca5;font-weight:600;margin-top:4px}
+.bn-card .eq{display:flex;gap:2px;align-items:end;min-height:58px}
+.bn-card .eq img{height:58px;max-width:16%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 8px 8px rgb(0 0 0/.55));animation:flutua 5s ease-in-out infinite}
+.bn-card .eq img:nth-child(2n){animation-delay:-1.6s}.bn-card .eq img:nth-child(3n){animation-delay:-3.1s}
+.tb-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.tb{display:flex;flex-direction:column;gap:8px;padding:16px 18px;text-decoration:none;transition:transform .5s var(--mola)}.tb:hover{transform:translateY(-4px)}
+.tb b{font-size:16px}.tb .mons img{width:46px;height:46px}
+.tb.novo{align-items:center;justify-content:center;min-height:130px;border:1.5px dashed var(--line);background:transparent;box-shadow:none;color:var(--soft);font-weight:700}
 @keyframes flutua{50%{transform:translateY(-12px)}}
 .jogar{min-height:64px;padding:12px 34px;font-size:19px;color:#fff;background:rgb(255 255 255/.06)}.jogar .ti{font-size:24px;color:#fff}
 .banner .btn-liq:not(.jogar){color:#f3f3ef;background:rgb(255 255 255/.04)}
@@ -123,6 +133,8 @@ main{padding-top:24px}
 .pt p{font-size:14px;margin:0}
 .mons{display:flex;gap:2px;flex-wrap:wrap}
 .mons img{width:44px;height:44px;image-rendering:pixelated;object-fit:contain}
+.duelo{display:grid;gap:4px}.duelo>div{display:flex;align-items:center;gap:8px}.duelo .lb{flex:none;width:86px;font-size:11.5px;font-weight:700;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.duelo .mons img{width:38px;height:38px}.duelo>div+div{padding-top:4px;border-top:1px dashed var(--line)}
 .pt .row{margin-top:auto;padding-top:4px}
 
 /* ===== times, documentos, tabelas ===== */
@@ -171,7 +183,7 @@ footer{margin:40px auto 0}
 @media(max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
  .top nav .nl,.top nav .more{display:none}
- .banner{grid-template-columns:minmax(0,1fr);border-radius:28px}.bn-time{order:-1;grid-template-columns:repeat(6,1fr)}.bn-time img{height:56px}
+ .banner{grid-template-columns:minmax(0,1fr);border-radius:28px}.bn-card .eq img{height:44px}
  .grid2{grid-template-columns:minmax(0,1fr)}
  .tabbar{display:flex;position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:30;padding:6px;border-radius:999px}
  .tabbar a,.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:999px;text-decoration:none;font-size:11px;font-weight:700;min-height:54px;justify-content:center;transition:transform .4s var(--mola)}
@@ -195,6 +207,7 @@ footer{margin:40px auto 0}
  <a class="nl" href="#partidas" data-r="partidas"><i class="ti ti-trophy"></i>Partidas</a>
  <a class="nl" href="#calc" data-r="calc"><i class="ti ti-calculator"></i>Calcs</a>
  <a class="nl" href="#jogar" data-r="jogar"><i class="ti ti-device-gamepad-2"></i>Jogar</a>
+ <a class="nl" href="jogar.html#times"><i class="ti ti-tools"></i>Teambuilder</a>
  <span data-liq-toggle></span>
  <div class="more"><button class="nl" id="mais-b" aria-haspopup="true" aria-expanded="false"><i class="ti ti-dots"></i>Mais</button><div class="menu vidro hide" id="mais-m"></div></div>
 </nav></header>
@@ -208,6 +221,7 @@ footer{margin:40px auto 0}
  <a href="#partidas" data-r="partidas"><i class="ti ti-trophy"></i>Partidas</a>
  <a href="#calc" data-r="calc"><i class="ti ti-calculator"></i>Calcs</a>
  <a href="#jogar" data-r="jogar"><i class="ti ti-device-gamepad-2"></i>Jogar</a>
+ <a href="jogar.html#times"><i class="ti ti-tools"></i>Times</a>
  <div class="more" style="flex:1;display:flex"><button id="tmais-b" aria-haspopup="true" aria-expanded="false"><i class="ti ti-dots"></i>Mais</button><div class="menu vidro hide" id="tmais-m"></div></div>
 </nav>
 
@@ -232,7 +246,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const SD="https://play.pokemonshowdown.com/";
 const local=location.protocol==="file:"||/^(localhost|127\.0\.0\.1)$|github\.io$/.test(location.hostname);
 const spr=(n,alt)=>D.sprites[n]?`<img src="${D.sprites[n]}" alt="${esc(alt||n)}" title="${esc(alt||n)}" loading="lazy">`:(local&&n?`<img src="https://play.pokemonshowdown.com/sprites/gen5/${esc(n)}.png" data-alt="https://play.pokemonshowdown.com/sprites/gen5/${esc(n.replace(/-/g,""))}.png" alt="${esc(n)}" title="${esc(n)}" loading="lazy">`:"");
-document.addEventListener("error",e=>{const i=e.target;if(i.tagName!=="IMG")return;if(i.dataset.alt){i.src=i.dataset.alt;i.dataset.alt=""}else i.remove()},true);
+document.addEventListener("error",e=>{const i=e.target;if(i.tagName!=="IMG"||i.dataset.fb)return;if(i.dataset.alt){i.src=i.dataset.alt;i.dataset.alt=""}else i.remove()},true);
 const mons=a=>`<div class="mons">${(a||[]).map(n=>spr(n)).join("")}</div>`;
 $("#hoje").textContent=D.hoje;
 const menuHtml=`<a href="#times"><i class="ti ti-pokeball"></i>Times</a>`+D.topicos.map(t=>`<a href="#${t.id}"><i class="ti ${t.ico}"></i>${esc(t.nome)}</a>`).join("");
@@ -244,10 +258,12 @@ document.addEventListener("click",()=>{$("#mais-m").classList.add("hide");$("#tm
 
 const conta=p=>p.conta==="Claude"?"you lose to Claude":"walbbeerr";
 const cont=(arr)=>{let v=0,d=0;for(const p of arr)p.res==="V"?v++:d++;return [v,d]};
+const duelo=p=>{const eu=p.time_eu||(p.data==="09/12"&&p.conta==="walbbeerr"?D.times[0].mons:null),tem=eu&&eu.length;
+ return `<div class="duelo">${tem?`<div><span class="lb">${p.conta==="Claude"?"Claude":"walbbeerr"}</span>${mons(eu)}</div>`:""}${p.time_op?`<div><span class="lb">${tem?"vs ":""}${esc((p.op||"").replace(/ \(\d+\)$/,""))}</span>${mons(p.time_op)}</div>`:""}</div>`};
 const cardPt=(p,i)=>`<article class="pt glass">
  <div class="pt-h"><span class="res ${p.res==="?"?"Q":p.res}">${p.res==="V"?"Vitória":p.res==="D"?"Derrota":"Resultado ?"}</span><strong>x ${esc(p.op)}</strong>${p.vivo?'<span class="vivo" title="Lido agora do Showdown">ao vivo</span>':""}</div>
  <div class="pt-m"><span><i class="ti ti-user"></i>${esc(conta(p))}</span><span><i class="ti ti-calendar"></i>${esc(p.data)}</span>${p.rating?`<span><i class="ti ti-chart-line"></i>${esc(p.rating)}</span>`:""}</div>
- ${p.time_op?mons(p.time_op):""}
+ ${duelo(p)}
  <p>${esc(p.destaque)}</p>
  <div class="row"><button class="btn-liq sm mag" data-liq="999" data-sh="${i}"><i class="ti ti-share"></i>Compartilhar</button>${p.replay?`<a class="btn g sm" href="${esc(p.replay)}" target="_blank" rel="noopener"><i class="ti ti-player-play"></i>Replay</a>`:""}</div>
 </article>`;
@@ -257,6 +273,9 @@ const NEON=`<svg class="neon" viewBox="0 0 1200 600" preserveAspectRatio="xMidYM
 <g style="color:#3dd8ff"><path d="M-20 120l90 40-30 30 110 50" stroke="#3dd8ff"/><path d="M1040 420a90 90 0 0 1 180 0" stroke="#3dd8ff"/><path d="M1070 420a60 60 0 0 1 120 0" stroke="#ffb13d"/><path d="M1100 420a30 30 0 0 1 60 0" stroke="#ff4fa3"/></g>
 <g style="color:#ffb13d"><path d="M-30 520c80-70 160 40 240-20s120-90 220-30" stroke="#ffb13d"/><path d="M520 640c30-90 110-110 180-80" stroke="#b9f53c"/><circle cx="640" cy="90" r="26" stroke="#b9f53c"/><path d="M1120 120l50-40 20 60" stroke="#fff"/></g></svg>`;
 document.addEventListener("error",e=>{const i=e.target;if(i.tagName==="IMG"&&i.dataset.fb){i.src=i.dataset.fb;i.dataset.fb=""}},true);
+function meusTimes(){let ts=null;try{ts=JSON.parse(localStorage.getItem("orbe-times")||"null")}catch(e){}
+ if(!ts||!ts.length)return [{nome:"Claude Sol Chuva",fmt:"Doubles Ubers",mons:D.times[0].mons}];
+ return ts.map(x=>({nome:x.nome,fmt:(x.formato||"").replace(/^gen9/,"").replace("doublesubers","Doubles Ubers"),mons:(x.texto||"").replace(/\r/g,"").split(/\n\s*\n/).map(b=>{let l=(b.trim().split("\n")[0]||"").split(" @ ")[0].replace(/ \((M|F)\)$/,"");const m=l.match(/\(([^()]+)\)$/);return (m?m[1]:l).trim().toLowerCase().replace(/[^a-z0-9-]/g,"")}).filter(Boolean)}))}
 let filtro="todas";
 const V={
 inicio(){
@@ -267,17 +286,19 @@ inicio(){
  const anim=n=>`<img src="https://play.pokemonshowdown.com/sprites/ani/${esc(n)}.gif" data-fb="${D.sprites[n]||""}" alt="${esc(n)}" loading="lazy">`;
  return `<section class="banner">${NEON}<div class="bn-txt"><h1>Até onde uma <b>IA</b> chega no Doubles Ubers?</h1><p>Placar, times e tudo que a gente aprendeu jogando. Agora com a Arena: o Showdown com a nossa cara.</p>
  <div class="row" style="gap:14px"><a class="btn-liq jogar prisma mag mag-forte" data-liq="999" href="jogar.html"><span class="aura"></span><i class="ti ti-player-play-filled"></i>Jogar</a><a class="btn-liq mag" data-liq="999" href="#partidas"><i class="ti ti-trophy"></i>Ver partidas</a></div></div>
- <div class="bn-time" aria-hidden="true">${t.mons.map(anim).join("")}</div></section>
- <div class="stats">
-  <div class="stat glass"><span><i class="ti ti-robot"></i>Claude · rating</span><b>${rc?Math.round(rc.elo):D.rating.Claude}</b></div>
-  <div class="stat glass"><span><i class="ti ti-swords"></i>Claude · V-D ${tag}</span><b>${rc?rc.w+"-"+rc.l:cv+"-"+cd}</b></div>
-  <div class="stat glass"><span><i class="ti ti-user"></i>walbbeerr · rating</span><b>${rw?Math.round(rw.elo):D.rating.walbbeerr}</b></div>
-  <div class="stat glass">${rw?`<span><i class="ti ti-flame"></i>walbbeerr · V-D ${tag}</span><b>${rw.w}-${rw.l}</b>`:`<span><i class="ti ti-flame"></i>walbbeerr · hoje</span><b>${wv}-${wd}</b>`}</div>
- </div>
+ <div class="bn-stats">
+  <div class="bn-card vidro" data-liq="26"><div class="k"><i class="ti ti-robot"></i>you lose to Claude${tag?'<span class="lv">ao vivo</span>':""}</div>
+   <div class="nums"><div><b>${rc?Math.round(rc.elo):D.rating.Claude}</b><small>rating</small></div><div><b>${rc?rc.w+"-"+rc.l:cv+"-"+cd}</b><small>V-D</small></div></div>
+   <div class="eq" aria-hidden="true">${t.mons.map(anim).join("")}</div></div>
+  <div class="bn-card vidro" data-liq="26"><div class="k"><i class="ti ti-user"></i>walbbeerr${tag?'<span class="lv">ao vivo</span>':""}</div>
+   <div class="nums"><div><b>${rw?Math.round(rw.elo):D.rating.walbbeerr}</b><small>rating</small></div><div><b>${rw?rw.w+"-"+rw.l:wv+"-"+wd}</b><small>${rw?"V-D":"V-D hoje"}</small></div></div>
+   <div class="eq" aria-hidden="true">${t.mons.map(anim).join("")}</div></div>
+ </div></section>
  <div class="sec-h"><h2>Últimas partidas</h2><a class="btn g sm" href="#partidas">Todas<i class="ti ti-arrow-right"></i></a></div>
- ${liveOk?'<p class="note" style="margin:-4px 0 10px">V-D e rating lidos agora do ladder do Showdown; a lista mostra os replays salvos.</p>':""}<div class="lista">${P.slice(0,4).map(cardPt).join("")}</div>
- <div class="sec-h"><h2>${esc(t.nome)}</h2><a class="btn g sm" href="#times">Times<i class="ti ti-arrow-right"></i></a></div>
- <div class="tm glass">${mons(t.mons)}<p class="note">${esc(t.sub)}</p></div>`;
+ ${liveOk?'<p class="note" style="margin:-4px 0 10px">V-D e rating lidos agora do ladder do Showdown; a lista mostra os replays salvos.</p>':""}<h3 style="margin:6px 0 10px"><i class="ti ti-robot"></i> you lose to Claude</h3><div class="lista">${P.map((p,i)=>[p,i]).filter(([p])=>p.conta==="Claude").slice(0,4).map(([p,i])=>cardPt(p,i)).join("")}</div>
+ <h3 style="margin:22px 0 10px"><i class="ti ti-user"></i> walbbeerr</h3><div class="lista">${P.map((p,i)=>[p,i]).filter(([p])=>p.conta==="walbbeerr").slice(0,4).map(([p,i])=>cardPt(p,i)).join("")}</div>
+ <div class="sec-h"><h2>Teambuilder</h2><a class="btn-liq sm mag" data-liq="999" href="jogar.html#times"><i class="ti ti-tools"></i>Abrir</a></div>
+ <div class="tb-lista">${meusTimes().map((x,k)=>`<a class="tb glass" href="jogar.html#times-${k}"><b>${esc(x.nome)}</b><span class="note">${esc(x.fmt)}</span>${mons(x.mons)}</a>`).join("")}<a class="tb glass novo" href="jogar.html#times-novo"><i class="ti ti-plus" style="font-size:26px"></i>Novo time</a></div>`;
 },
 partidas(){
  const f=[["todas","Todas"],["walbbeerr","walbbeerr"],["Claude","Claude"],["V","Vitórias"],["D","Derrotas"]];
@@ -321,11 +342,12 @@ async function carregarAoVivo(){
    const log=d?d.log:"";const win=(log.match(/\|win\|(.+)/)||[])[1]||"";
    const lado=(log.match(new RegExp("\\|player\\|(p[12])\\|"+op.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\|"))||[])[1];
    const time=lado?[...log.matchAll(new RegExp("\\|poke\\|"+lado+"\\|([^,|]+)","g"))].map(m=>m[1]):[];
+   const meu=lado?[...log.matchAll(new RegExp("\\|poke\\|"+(lado==="p1"?"p2":"p1")+"\\|([^,|]+)","g"))].map(m=>m[1]):[];
    const rat=(log.match(new RegExp(eu.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"'s rating: (\\d+) &rarr; <strong>(\\d+)</strong>"))||[]);
    const dt=new Date(x.uploadtime*1000);
    return {vivo:1,t:x.uploadtime,data:String(dt.getDate()).padStart(2,"0")+"/"+String(dt.getMonth()+1).padStart(2,"0"),conta:id==="walbbeerr"?"walbbeerr":"Claude",
     op:op+(x.rating?` (${x.rating})`:""),res:win?(win===eu?"V":"D"):"?",rating:rat[1]?`${rat[1]} → ${rat[2]}`:"",
-    time_op:time.map(sid),destaque:d?`${(log.match(/\|turn\|(\d+)/g)||[]).length} turnos · replay salvo no Showdown`:"Replay salvo no Showdown",
+    time_op:time.map(sid),time_eu:meu.map(sid),destaque:d?`${(log.match(/\|turn\|(\d+)/g)||[]).length} turnos · replay salvo no Showdown`:"Replay salvo no Showdown",
     replay:"https://replay.pokemonshowdown.com/"+x.id};
   });
   const ids=new Set(vivos.map(v=>v.replay));

@@ -297,7 +297,7 @@ function receber(d){let sala='';if(d[0]==='>'){const i=d.indexOf('\n');sala=d.sl
  for(const l of linhas){const p=l.split('|');switch(p[1]){
   case 'challstr':challstr=p.slice(2).join('|');if(localStorage.getItem('orbe-nome')&&!EU.logado)$('#lNome').value=localStorage.getItem('orbe-nome');break;
   case 'updateuser':{const nome=p[2].trim().replace(/^[ +%@*#&~]/,''),reg=p[3]==='1';EU={nome,logado:reg&&!/^Guest /.test(nome)};
-   $('#eu').textContent=nome;$('#eu').classList.toggle('hide',!EU.logado);if(EU.logado){mostrar('lobby')}break}
+   $('#eu').textContent=nome;$('#eu').classList.toggle('hide',!EU.logado);if(EU.logado&&$('#vTimes').classList.contains('hide')&&$('#vBatalha').classList.contains('hide')){mostrar('lobby')}break}
   case 'formats':lerFormatos(p.slice(2));break;
   case 'updatesearch':{const j=JSON.parse(p[2]||'{}');buscando=!!(j.searching&&j.searching.length);for(const g in (j.games||{}))if(!B[g])enviar('','/join '+g);$('#bBuscar').innerHTML='<span class="aura"></span>'+(buscando?'<span class="ti ti-x"></span>Cancelar busca':'<span class="ti ti-search"></span>Procurar partida');$('#buscaTx').textContent=buscando?'procurando oponente…':'';break}
   case 'popup':aviso(p.slice(2).join('|').replace(/\|\|/g,'\n').replace(/<[^>]+>/g,''));break;
@@ -482,7 +482,10 @@ $('#bDesistir').onclick=()=>salaAtiva&&confirm('Desistir desta partida?')&&envia
 const mandarChat=()=>{const v=$('#chat').value.trim();if(!v||!salaAtiva)return;enviar(salaAtiva,v);$('#chat').value=''};
 $('#bChat').onclick=mandarChat;$('#chat').onkeydown=e=>{if(e.key==='Enter')mandarChat()};
 
-conectar();mostrar('login');
+conectar();
+function porHash(){const h=location.hash.slice(1);if(!h.startsWith('times'))return mostrar('login');mostrar('times');const k=h.split('-')[1];
+ if(k==='novo'){TIMES.push({nome:'Time novo',formato:fmtAtual,texto:''});salvarTimes();abrir(TIMES.length-1);history.replaceState(null,'','#times')}else if(k&&TIMES[+k])abrir(+k)}
+porHash();addEventListener('hashchange',porHash);
 </script>
 </body>
 </html>
