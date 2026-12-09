@@ -229,3 +229,17 @@ body>.veu,.veu{display:none!important}
  .top nav.vidro.passando .nl.on:not(.sob){color:#f6f3e6!important}
  .top.mini nav.vidro{padding:3px 6px!important}
 }
+
+/* só o topo do Início (banner) é amarelo; o resto do site fica na cor do tema (claro/escuro) */
+:root.rolou body::before{opacity:1;transition:none}
+:root.rolou .banner{isolation:isolate;color-scheme:light;
+--bg:#ffd60a;--ink:#121212;--soft:#4a4426;--line:rgb(0 0 0/.14);--chip:rgb(255 255 255/.42);--surf:rgb(255 255 255/.5);
+--g-body:rgb(255 255 255/.7);--g-shadow:rgb(0 0 0/.14);--btnbg:rgb(255 255 255/.6);color:#121212}
+:root.rolou .banner::before{content:"";position:absolute;z-index:-1;top:-400px;bottom:0;left:-100vw;right:-100vw;
+background:radial-gradient(circle,rgb(0 0 0/.07) 2.2px,transparent 2.6px) 0 0/26px 26px,#ffd60a;pointer-events:none}
+:root.rolou .banner .btn-liq.jogar{background:#121212!important;color:#ffd60a!important;border-color:#121212!important}
+:root.rolou .banner .btn-liq.jogar .ti{color:#ffd60a!important}
+:root.rolou .banner .btn-liq:not(.jogar) .ti{color:#121212!important}
+:root.rolou .banner .btn-liq:not(.jogar):hover .ti{color:#121212!important}
+:root.rolou .top nav.vidro,:root.rolou .tabbar.vidro{background:linear-gradient(180deg,rgb(30 30 34/.62),rgb(10 10 12/.74))!important}
+:root.rolou .top nav.vidro .nl:not(.on):not(.sob),:root.rolou .top nav .logo,:root.rolou .tabbar.vidro a:not(.on){color:#f6f3e6!important}
