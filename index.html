@@ -602,6 +602,14 @@ animation:vidro-gira 11s linear infinite reverse}
 .arena-vidro::after{opacity:.6!important;filter:blur(1px) saturate(.7)!important}
 :root.refr .arena-vidro{backdrop-filter:url(#arenaVidro) saturate(.75) brightness(1.04);-webkit-backdrop-filter:url(#arenaVidro) saturate(.75)}
 .duelo>div:first-child{background:light-dark(rgb(0 0 0/.07),rgb(255 255 255/.09))}
+/* lupa e ponto: vidro com fina linha branca (sem anel colorido); lupa liga/desliga na hora (a transição travava até mexer o mouse) */
+#lupa{transition:none!important;scale:1!important;border:1px solid rgb(255 255 255/.9)!important;box-shadow:inset 0 1px 2px rgb(255 255 255/.55),inset 0 -1px 2px rgb(0 0 0/.12),0 6px 18px -6px rgb(0 0 0/.35)!important}
+#lupa:not(.on){display:none!important}
+#lupa::after,#ponto::after{display:none!important}
+#ponto{width:22px!important;height:22px!important;margin:-11px 0 0 -11px!important;background:rgb(255 255 255/.06)!important;border:1px solid rgb(255 255 255/.92);
+box-shadow:inset 0 1px 1.5px rgb(255 255 255/.6),0 0 0 .5px rgb(0 0 0/.18),0 3px 8px -2px rgb(0 0 0/.35)!important;transition:opacity .2s}
+:root.refr #ponto{backdrop-filter:url(#pontoVidro) brightness(1.05);-webkit-backdrop-filter:url(#pontoVidro)}
+#ponto.on{opacity:1!important}
 
 </style>
 </head>
@@ -1245,6 +1253,23 @@ $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()}
     b.style.setProperty('--rol', r.toFixed(3)); };
   addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(upd); } }, {passive: true});
   addEventListener('DOMContentLoaded', upd); addEventListener('hashchange', () => setTimeout(upd, 50));
+})();
+
+/* ponto do mouse: lente de vidro de verdade (refrata o fundo), não imagem parada */
+(() => {
+  const T = 22, c = document.createElement('canvas'); c.width = c.height = T;
+  const g = c.getContext('2d'), im = g.createImageData(T, T), d = im.data, R = T / 2, bz = 5;
+  for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+    const px = x + .5 - R, py = y + .5 - R, r = Math.hypot(px, py), i = (y * T + x) * 4;
+    let vx = px / R, vy = py / R;
+    if (r > R - bz && r < R) { const t = (r - (R - bz)) / bz, e = 1 + 1.6 * t * t; vx *= e; vy *= e; }
+    if (r >= R) { vx = 0; vy = 0; }
+    d[i] = 128 - Math.max(-1, Math.min(1, vx)) * 127; d[i + 1] = 128 - Math.max(-1, Math.min(1, vy)) * 127; d[i + 2] = 128; d[i + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  const svg = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pontoVidro" x="0" y="0" width="${T}" height="${T}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="${c.toDataURL()}" x="0" y="0" width="${T}" height="${T}" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="${T * .55}" xChannelSelector="R" yChannelSelector="G"/><\/filter><\/svg>`;
+  const poe = () => document.body.insertAdjacentHTML('beforeend', svg);
+  document.body ? poe() : addEventListener('DOMContentLoaded', poe);
 })();
 </script>
 <script>/* Vidro líquido do Orbe: lente que refrata o fundo (mapa de deslocamento gerado por elemento),

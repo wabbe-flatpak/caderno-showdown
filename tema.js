@@ -164,3 +164,20 @@
   addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(upd); } }, {passive: true});
   addEventListener('DOMContentLoaded', upd); addEventListener('hashchange', () => setTimeout(upd, 50));
 })();
+
+/* ponto do mouse: lente de vidro de verdade (refrata o fundo), não imagem parada */
+(() => {
+  const T = 22, c = document.createElement('canvas'); c.width = c.height = T;
+  const g = c.getContext('2d'), im = g.createImageData(T, T), d = im.data, R = T / 2, bz = 5;
+  for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+    const px = x + .5 - R, py = y + .5 - R, r = Math.hypot(px, py), i = (y * T + x) * 4;
+    let vx = px / R, vy = py / R;
+    if (r > R - bz && r < R) { const t = (r - (R - bz)) / bz, e = 1 + 1.6 * t * t; vx *= e; vy *= e; }
+    if (r >= R) { vx = 0; vy = 0; }
+    d[i] = 128 - Math.max(-1, Math.min(1, vx)) * 127; d[i + 1] = 128 - Math.max(-1, Math.min(1, vy)) * 127; d[i + 2] = 128; d[i + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  const svg = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="pontoVidro" x="0" y="0" width="${T}" height="${T}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="${c.toDataURL()}" x="0" y="0" width="${T}" height="${T}" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="${T * .55}" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`;
+  const poe = () => document.body.insertAdjacentHTML('beforeend', svg);
+  document.body ? poe() : addEventListener('DOMContentLoaded', poe);
+})();
