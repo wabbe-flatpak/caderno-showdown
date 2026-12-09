@@ -1,0 +1,68 @@
+/* Tema "Manteiga": amarelo vivo, tipo preto pesado, retícula que derrete, vidro líquido por cima.
+   Carregado depois dos estilos de cada página, então só sobrescreve. */
+:root{color-scheme:light;
+--bg:#ffd60a;--ink:#121212;--soft:#4a4426;--line:rgb(0 0 0/.14);
+--surf:rgb(255 255 255/.5);--acc:#121212;--accbg:rgb(0 0 0/.08);
+--ok:#0d7a3e;--okbg:rgb(13 122 62/.14);--bad:#c3264f;--badbg:rgb(195 38 79/.13);--warn:#a85d00;
+--chip:rgb(255 255 255/.42);--s1:#2f5fd0;--s2:#b5338a;
+--lilas:#cbb8ff;--ceu:#a6dcff;--menta:#b4f0cf;--rosa:#ffc4de;
+--g-body:rgb(255 255 255/.42);--g-rim:rgb(255 255 255/.95);--g-rim2:rgb(255 255 255/.35);--g-shadow:rgb(60 45 0/.22);
+--tipo:"Archivo",system-ui,sans-serif}
+html,body{background:var(--bg);color:var(--ink)}
+body{background:radial-gradient(circle,rgb(0 0 0/.07) 2.2px,transparent 2.6px) 0 0/26px 26px,var(--bg)}
+#fundo{display:none!important}
+h1,h2,h3,.big-n,.bn-card .nums b,.dl,.tela .tc .nums b{font-family:var(--tipo);font-stretch:125%;font-weight:900;letter-spacing:-.035em;color:var(--ink)}
+h2{text-transform:uppercase;letter-spacing:-.02em}
+.note,.soft{color:var(--soft)}
+a{color:var(--ink)}
+/* vidro líquido sobre amarelo */
+.vidro,[data-liq],.glass{background:var(--g-body);border:1.5px solid rgb(255 255 255/.7);box-shadow:inset 0 1px 0 rgb(255 255 255/.9),inset 0 -8px 18px rgb(255 255 255/.18),0 18px 40px -22px var(--g-shadow)}
+.glass{border-radius:28px}
+.top nav.vidro,.tabbar.vidro{background:rgb(255 255 255/.38)}
+.nl,.tabbar a{color:var(--ink)}.nl.on,.tabbar a.on{background:var(--ink)!important;color:var(--bg)!important}
+.logo b,.logo{color:var(--ink)}
+/* botões em pílula com contorno, enchem de preto */
+.btn,.btn-liq,.btn.g{border-radius:999px;border:2px solid var(--ink)!important;color:var(--ink)!important;background:rgb(255 255 255/.3);font-weight:800;box-shadow:inset 0 1px 0 rgb(255 255 255/.8);transition:background .25s,color .25s,transform .4s var(--mola,cubic-bezier(.3,1.6,.5,1))}
+.btn:hover,.btn-liq:hover,.btn.g:hover{background:var(--ink)!important;color:var(--bg)!important}
+.btn.a,.btn-liq.jogar{background:var(--ink)!important;color:var(--bg)!important}
+.btn-liq.jogar:hover{background:#000!important;color:#fff!important}
+.prisma .aura,.btn-liq .aura{display:none!important}
+.filtros{background:rgb(255 255 255/.35);border:1.5px solid var(--line)}.filtros button.on{background:var(--ink);color:var(--bg)}
+/* cartões com mancha pastel que aparece ao passar o mouse */
+.pt,.tm,.tb,.amea,.graf,.stat{position:relative;isolation:isolate}
+.pt::after,.tb::after{content:"";position:absolute;z-index:-1;inset:12% 8%;border-radius:50%;background:var(--mancha,var(--lilas));filter:blur(28px);opacity:0;transform:scale(.6);transition:opacity .5s,transform .6s var(--mola,ease)}
+.pt:hover::after,.tb:hover::after{opacity:.9;transform:scale(1.05)}
+.pt:nth-child(3n+2){--mancha:var(--ceu)}.pt:nth-child(3n){--mancha:var(--menta)}.tb:nth-child(2n){--mancha:var(--rosa)}
+.res.V{background:var(--ok);color:#fff}.res.D{background:var(--bad);color:#fff}
+.vivo{background:var(--ink);color:var(--bg)}
+/* banner: amarelo, título gigante, retícula derretendo, Pokémon como objetos */
+.banner{background:transparent!important;color:var(--ink);border-radius:0;padding:clamp(18px,3vw,40px) 0 clamp(40px,6vw,80px)!important;overflow:visible;min-height:auto}
+.banner .neon{display:none}
+.bn-txt h1{font-size:clamp(40px,7.4vw,118px)!important;line-height:.92!important;letter-spacing:-.05em!important;color:var(--ink)}
+.bn-txt h1 b{color:var(--ink)!important;position:relative;white-space:nowrap}
+.bn-txt p{color:var(--soft)!important;font-size:18px;font-weight:600}
+.banner .row a{color:var(--ink)}
+.banner .btn-liq:not(.jogar){background:rgb(255 255 255/.3)!important}
+.risco{position:absolute;left:-6%;right:-10%;bottom:-.12em;width:116%;height:.42em;overflow:visible;pointer-events:none}
+.risco path{fill:none;stroke:var(--ink);stroke-width:7;stroke-linecap:round;stroke-dasharray:900;stroke-dashoffset:900;animation:rabisca 1.4s .5s cubic-bezier(.6,0,.2,1) forwards}
+@keyframes rabisca{to{stroke-dashoffset:0}}
+.bn-card{color:var(--ink)!important;background:rgb(255 255 255/.4)!important;border-radius:30px}
+.bn-card .k{color:var(--soft)!important}.bn-card .k .ti{color:var(--ink)!important}.bn-card .k .lv{background:var(--ink)!important;color:var(--bg)!important}
+.bn-card .nums small{color:var(--soft)!important}
+.bn-card .eq img{filter:drop-shadow(0 10px 10px rgb(60 40 0/.35))!important}
+.retic{position:absolute;left:0;right:0;bottom:-34px;height:70px;pointer-events:none;z-index:0;background:radial-gradient(circle,var(--ink) 46%,transparent 50%) 0 0/22px 22px;-webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000);opacity:.9}
+/* faixa escura (como a do vídeo) para o gráfico */
+.graf{background:#121212!important;color:#f4f1e4;border:0!important;border-radius:34px}
+.graf h2,.graf .note,.graf .leg{color:#f4f1e4!important}.graf .gw .tx{fill:#bdb7a0}.graf .gw .tl{fill:#fff}.graf .gw .gl{stroke:rgb(255 255 255/.12)}
+.graf{--s1:#7fa6ff;--s2:#f07cc4}
+/* entradas ao rolar */
+.sobe{opacity:0;transform:translateY(40px);transition:opacity .7s,transform .9s cubic-bezier(.2,.9,.2,1)}.sobe.in{opacity:1;transform:none}
+/* rodapé gigante */
+.fim-grande{margin:60px 0 20px;display:grid;justify-items:center;gap:18px;text-align:center}
+.fim-grande h2{font-size:clamp(52px,11vw,180px);line-height:.88;margin:0;text-transform:uppercase}
+.fim-grande .objs{display:flex;gap:14px;justify-content:center}.fim-grande .objs img{width:84px;height:84px;image-rendering:pixelated;animation:flutua 4s ease-in-out infinite}
+.fim-grande .objs img:nth-child(2n){animation-delay:-1.3s}
+/* abertura: retícula que cresce e derrete no amarelo */
+#abertura{position:fixed;inset:0;z-index:9999;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.sobe{opacity:1;transform:none}.risco path{animation:none;stroke-dashoffset:0}#abertura{display:none}}
+:root.lite .sobe{opacity:1;transform:none}

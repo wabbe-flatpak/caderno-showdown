@@ -6,7 +6,7 @@
 <title>Orbe · Showdown Lab</title>
 <meta name="claude:search" content="Caderno de estudo de Pokémon Showdown Doubles Ubers com placar e lista de partidas, botão para compartilhar cada resultado, times com sprites, mecânicas, adversários, replays e notas do vídeo. Visual de vidro líquido em tons neutros com um toque de rosa, vidro só nas barras e menus, sobre um fundo animado e desfocado, com um orbe de cristal como marca e barra flutuante embaixo no celular. Também abre o Pokémon Showdown dentro da página quando aberto no computador.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Sora:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,700..900&family=Unbounded:wght@600;700;800&family=Sora:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <style>
 /* VOICE: Orbe, laboratório de batalha: doce no visual, sério nos números.
@@ -231,6 +231,7 @@ footer{margin:40px auto 0}
 }
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700;color:var(--soft)}.stack td:empty{display:none}.g3{grid-template-columns:minmax(0,1fr)}.evr{grid-template-columns:minmax(0,1fr) 80px auto auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/*TEMA_CSS*/
 </style>
 </head>
 <body>
@@ -324,7 +325,7 @@ inicio(){
  const rc=R.youlosetoclaude,rw=R.walbbeerr,tag=liveOk?'<i class="ti ti-broadcast" title="ao vivo"></i>':"";
  const t=D.times[0];
  const anim=n=>`<img src="https://play.pokemonshowdown.com/sprites/ani/${esc(n)}.gif" data-fb="${D.sprites[n]||""}" alt="${esc(n)}" loading="lazy">`;
- return `<section class="banner">${NEON}<div class="bn-txt"><h1>Até onde uma <b>IA</b> chega no Doubles Ubers?</h1><p>Placar, times e tudo que a gente aprendeu jogando. Agora com a Arena: o Showdown com a nossa cara.</p>
+ return `<section class="banner"><div class="retic" aria-hidden="true"></div><div class="bn-txt"><h1>Até onde uma <b>IA<svg class="risco" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="M6 26C60 8 120 34 176 18s88-14 118 4"/></svg></b> chega no Doubles Ubers?</h1><p>Placar, times e tudo que a gente aprendeu jogando. Agora com a Arena: o Showdown com a nossa cara.</p>
  <div class="row" style="gap:14px"><a class="btn-liq jogar prisma mag mag-forte" data-liq="999" href="jogar.html"><span class="aura"></span><i class="ti ti-player-play-filled"></i>Jogar</a><a class="btn-liq mag" data-liq="999" href="#partidas"><i class="ti ti-trophy"></i>Ver partidas</a></div></div>
  <div class="bn-stats">
   <div class="bn-card vidro" data-liq="26"><div class="k"><i class="ti ti-robot"></i>you lose to Claude${tag?'<span class="lv">ao vivo</span>':""}</div>
@@ -339,7 +340,8 @@ inicio(){
  ${liveOk?'<p class="note" style="margin:-4px 0 10px">V-D e rating lidos agora do ladder do Showdown; a lista mostra os replays salvos.</p>':""}<h3 style="margin:6px 0 10px"><i class="ti ti-robot"></i> you lose to Claude</h3><div class="lista">${P.map((p,i)=>[p,i]).filter(([p])=>p.conta==="Claude").slice(0,4).map(([p,i])=>cardPt(p,i)).join("")}</div>
  <h3 style="margin:22px 0 10px"><i class="ti ti-user"></i> walbbeerr</h3><div class="lista">${P.map((p,i)=>[p,i]).filter(([p])=>p.conta==="walbbeerr").slice(0,4).map(([p,i])=>cardPt(p,i)).join("")}</div>
  <div class="sec-h"><h2>Teambuilder</h2><a class="btn-liq sm mag" data-liq="999" href="jogar.html#times"><i class="ti ti-tools"></i>Abrir</a></div>
- <div class="tb-lista">${meusTimes().map((x,k)=>`<a class="tb glass" href="jogar.html#times-${k}"><b>${esc(x.nome)}</b><span class="note">${esc(x.fmt)}</span>${mons(x.mons)}</a>`).join("")}<a class="tb glass novo" href="jogar.html#times-novo"><i class="ti ti-plus" style="font-size:26px"></i>Novo time</a></div>`;
+ <div class="tb-lista">${meusTimes().map((x,k)=>`<a class="tb glass" href="jogar.html#times-${k}"><b>${esc(x.nome)}</b><span class="note">${esc(x.fmt)}</span>${mons(x.mons)}</a>`).join("")}<a class="tb glass novo" href="jogar.html#times-novo"><i class="ti ti-plus" style="font-size:26px"></i>Novo time</a></div>
+ <section class="fim-grande"><div class="objs" aria-hidden="true">${t.mons.map(n=>spr(n)).join("")}</div><h2>Bora<br>jogar?</h2><a class="btn-liq jogar mag mag-forte" data-liq="999" href="jogar.html"><i class="ti ti-player-play-filled"></i>Abrir a Arena</a></section>`;
 },
 partidas(){
  const f=[["todas","Todas"],["walbbeerr","walbbeerr"],["Claude","Claude"],["V","Vitórias"],["D","Derrotas"]];
@@ -707,6 +709,7 @@ $("#sh-close").addEventListener("click",()=>$("#dlg").close());
 $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()});
 }
 </script>
+<script>/*TEMA_JS*/</script>
 <script>/*LIQUIDO_JS*/</script>
 </body>
 </html>
