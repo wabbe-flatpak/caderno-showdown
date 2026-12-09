@@ -247,3 +247,10 @@ background:radial-gradient(circle,rgb(0 0 0/.07) 2.2px,transparent 2.6px) 0 0/26
 :root.rolou .graf{background:light-dark(#fff,#121212)!important;color:var(--ink);border:1px solid var(--line)!important;--s1:light-dark(#2f5fd0,#7fa6ff);--s2:light-dark(#b5338a,#f07cc4)}
 :root.rolou .graf h2,:root.rolou .graf .leg{color:var(--ink)!important}:root.rolou .graf .note{color:var(--soft)!important}
 :root.rolou .graf .gw .tx{fill:light-dark(#5c5c63,#bdb7a0)}:root.rolou .graf .gw .tl{fill:light-dark(#121212,#fff)}:root.rolou .graf .gw .gl{stroke:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.12))}
+/* retícula: o amarelo se desfaz em pontos na cor do fundo, de ponta a ponta, dentro do banner */
+:root.rolou .retic{left:-100vw;right:-100vw;bottom:0;top:auto;height:120px;opacity:1;z-index:0;color-scheme:light dark;
+background:radial-gradient(circle,var(--fundo-tema) 44%,transparent 48%) 0 0/14px 14px,linear-gradient(transparent 82%,var(--fundo-tema) 98%);
+-webkit-mask:linear-gradient(transparent,rgb(0 0 0/.35) 40%,#000);mask:linear-gradient(transparent,rgb(0 0 0/.35) 40%,#000)}
+:root.rolou{--fundo-tema:light-dark(#fff,#0e0e10)}
+:root.rolou[data-theme=light] .retic{color-scheme:light}:root.rolou[data-theme=dark] .retic{color-scheme:dark}
+html[data-aparelho=celular]:root.rolou .retic{height:80px;background-size:10px 10px,auto}
