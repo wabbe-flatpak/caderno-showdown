@@ -608,6 +608,14 @@ radial-gradient(circle at 50% 50%,#ffd23f 0 30%,#ff7a00 38%,#e8231a 43%,transpar
 background:radial-gradient(circle,var(--fundo-tema) calc(40% + var(--rol) * 12%),transparent calc(44% + var(--rol) * 12%)) 0 calc(var(--rol) * -40px)/14px 14px,linear-gradient(transparent 82%,var(--fundo-tema) 98%)}
 html[data-aparelho=celular]:root.rolou .retic{height:calc(80px + var(--rol) * 180px);background-size:10px 10px,auto}
 @media (prefers-reduced-motion:reduce){:root.rolou .banner{--rol:0!important}}
+/* times nas partidas: nome em cima, 6 Pokémon numa linha só, cada lado numa bandeja */
+.duelo{gap:6px!important}
+.duelo>div{display:grid!important;gap:2px;padding:7px 10px 4px;border-radius:16px;background:var(--chip);border:0!important}
+.duelo>div+div{padding-top:7px!important}
+.duelo .lb{width:auto!important;font-size:10.5px!important;font-weight:800!important;letter-spacing:.07em;text-transform:uppercase}
+.duelo .mons{display:grid!important;grid-template-columns:repeat(6,1fr);justify-items:center;align-items:end;gap:0}
+.duelo .mons img{width:100%!important;max-width:46px;height:auto!important;aspect-ratio:1;object-fit:contain}
+.duelo>div:first-child{background:light-dark(rgb(255 214 10/.18),rgb(255 214 10/.08))}
 
 </style>
 </head>
