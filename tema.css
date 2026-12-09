@@ -179,3 +179,15 @@ html[data-aparelho=tablet] main{padding-bottom:96px}
 box-shadow:inset 0 1px 1px #fff,inset 0 -1.5px 2px rgb(0 0 0/.18),0 1px 4px rgb(0 0 0/.28)!important;backdrop-filter:blur(1.5px) saturate(1.6);-webkit-backdrop-filter:blur(1.5px) saturate(1.6)}
 #ponto::after{content:"";position:absolute;inset:0;border-radius:50%;padding:1.5px;background:conic-gradient(from 200deg,#ff7eb6,#8ec5ff,#b9f53c,#ffd60a,#ff7eb6);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:.75}
 #ponto.on{opacity:.87!important}
+/* troca de fundo ao rolar sem travar: nada de animar cor da página inteira;
+   uma camada fixa (branca ou preta) só muda de opacidade, o que a placa de vídeo faz sozinha */
+html,body{transition:none!important}
+body{background:radial-gradient(circle,rgb(0 0 0/.07) 2.2px,transparent 2.6px) 0 0/26px 26px,#ffd60a!important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;color-scheme:light dark;
+background:radial-gradient(circle,light-dark(rgb(0 0 0/.05),rgb(255 255 255/.05)) 2.2px,transparent 2.6px) 0 0/26px 26px,light-dark(#fff,#0e0e10);
+opacity:0;transition:opacity .4s ease;will-change:opacity}
+:root[data-theme=light] body::before{color-scheme:light}:root[data-theme=dark] body::before{color-scheme:dark}
+:root.rolou body::before{opacity:1}
+:root:not(.rolou){color-scheme:light!important}
+html{background:radial-gradient(circle,rgb(0 0 0/.07) 2.2px,transparent 2.6px) 0 0/26px 26px,#ffd60a!important}
+body{background:transparent!important}

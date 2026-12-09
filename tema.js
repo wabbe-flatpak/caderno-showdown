@@ -41,7 +41,7 @@
   }
 
   /* rolou: fundo amarelo vira branco/preto */
-  const rola = () => { const bn = document.querySelector('.banner'), lim = bn ? bn.offsetTop + bn.offsetHeight * .6 : 160; document.documentElement.classList.toggle('rolou', scrollY > lim); };
+  const rola = () => { const bn = document.querySelector('.banner'), lim = bn ? bn.offsetTop + bn.offsetHeight * .6 : 160, H1 = document.documentElement, ja = H1.classList.contains('rolou'); const quer = ja ? scrollY > lim - 60 : scrollY > lim + 60; if (quer !== ja) H1.classList.toggle('rolou', quer); };
   addEventListener('scroll', rola, {passive: true}); addEventListener('DOMContentLoaded', rola);
 
   const fino = matchMedia('(pointer: fine)').matches;
