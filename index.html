@@ -981,7 +981,7 @@ $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()}
     const ponto = document.createElement('div'); ponto.id = 'ponto';
     const poe = () => { document.body.append(lupa, ponto); };
     document.body ? poe() : addEventListener('DOMContentLoaded', poe);
-    /* a lupa aparece quando o mouse para (0,4 s) ou enquanto segura Shift; some ao mexer ou clicar */
+    /* a lupa aparece só enquanto segura Shift */
     let mx = -200, my = -200, texto = false, shift = false, parado = false, dentro = false, tm = 0;
     const H = document.documentElement;
     const mostra = () => { const on = dentro && !lite() && !texto && (shift || parado); lupa.classList.toggle('on', on); lupa.style.transform = `translate(${Math.round(mx)}px,${Math.round(my)}px)`; ponto.classList.toggle('on', dentro && !texto); H.classList.toggle('lupa-on', dentro && !texto); };
@@ -990,7 +990,6 @@ $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()}
       mx = e.clientX; my = e.clientY; dentro = true; shift = e.shiftKey;
       texto = !!(e.target.closest && e.target.closest('input,textarea,select,[contenteditable]'));
       ponto.style.transform = `translate(${mx}px,${my}px)`;
-      parado = false; clearTimeout(tm); tm = setTimeout(() => { parado = true; mostra(); }, 400);
       mostra();
     }, {passive: true});
     addEventListener('pointerdown', () => { parado = false; clearTimeout(tm); mostra(); }, {passive: true});
