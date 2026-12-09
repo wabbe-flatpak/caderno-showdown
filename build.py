@@ -2,8 +2,8 @@
 import html, re, json, base64, pathlib, datetime
 here = pathlib.Path(__file__).resolve().parent
 base = here.parent
-topics = [("mecanicas", "Mecânicas", "ti-bolt"), ("adversarios", "Adversários", "ti-swords"),
-          ("replays", "Replays", "ti-player-play"), ("video", "Vídeo", "ti-video"), ("como-jogar", "Como jogar", "ti-terminal-2")]
+topics = [("adversarios", "Adversários", "ti-swords"),
+          ("replays", "Replays", "ti-player-play"), ("como-jogar", "Como jogar", "ti-terminal-2")]
 
 def inline(t):
     t = html.escape(t)
