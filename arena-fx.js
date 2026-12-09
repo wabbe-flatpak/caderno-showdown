@@ -1,0 +1,245 @@
+/* Arena Orbe: animações de batalha, fundo com clima, efeitos de campo, música e sons,
+   bolha com info do Pokémon e calculadoras em tempo real (velocidade e dano). */
+(() => {
+const TC = exports.BattleTypeChart || {};
+const COR = {Normal:'#a8a77a',Fire:'#ee8130',Water:'#6390f0',Electric:'#f7d02c',Grass:'#7ac74c',Ice:'#96d9d6',Fighting:'#c22e28',Poison:'#a33ea1',Ground:'#e2bf65',Flying:'#a98ff3',Psychic:'#f95587',Bug:'#a6b91a',Rock:'#b6a136',Ghost:'#735797',Dragon:'#6f35fc',Dark:'#705746',Steel:'#b7b7ce',Fairy:'#d685ad',Stellar:'#40b5a5'};
+const TIPOS = Object.keys(COR).filter(t => t !== 'Stellar');
+const pos_ = s => String(s || '').slice(0, 3).replace(':', '');
+const lado_ = s => String(s || '').slice(0, 2);
+const dorme = ms => new Promise(r => setTimeout(r, ms));
+const lite = () => document.documentElement.classList.contains('lite');
+let ANIM = localStorage.getItem('orbe-anim') !== '0';
+
+/* ---------- números ---------- */
+const mult = s => s >= 0 ? (2 + s) / 2 : 2 / (2 - s);
+const stat = (b, L, ev, iv, nat, hp) => hp ? Math.floor((2 * b + iv + Math.floor(ev / 4)) * L / 100) + L + 10 : Math.floor((Math.floor((2 * b + iv + Math.floor(ev / 4)) * L / 100) + 5) * nat);
+const nivel = det => +((/, L(\d+)/.exec(det || '') || [])[1] || 100);
+function ef(tipo, defs) { let m = 1; for (const t of defs) { const d = (TC[id(t)] || {}).damageTaken || {}; m *= ({0: 1, 1: 2, 2: .5, 3: 0})[d[tipo] ?? 0]; } return m; }
+const tiposDe = m => m.tera ? [m.tera] : ((DEX[id(m.esp)] || {}).types || []);
+const X = b => b.x || (b.x = {vis: {}, lado: {p1: {}, p2: {}, p3: {}, p4: {}}, campo: {}, est: {p1: {ko: 0, dano: 0, maior: ['', 0]}, p2: {ko: 0, dano: 0, maior: ['', 0]}}, ultMove: {}});
+const vis = (b, s) => { const x = X(b), k = lado_(s) + ':' + nomeId(s); return x.vis[k] || (x.vis[k] = {moves: [], item: '', hab: ''}); };
+
+/* ---------- sons (WebAudio, originais) ---------- */
+const Som = {ctx: null, mus: localStorage.getItem('orbe-musica') === '1', sfx: localStorage.getItem('orbe-sfx') !== '0', vol: null, tick: null, passo: 0, prox: 0};
+function ctx() { if (!Som.ctx) { Som.ctx = new (window.AudioContext || window.webkitAudioContext)(); Som.vol = Som.ctx.createGain(); Som.vol.gain.value = .5; Som.vol.connect(Som.ctx.destination); } if (Som.ctx.state === 'suspended') Som.ctx.resume(); return Som.ctx; }
+function tom(f, t, dur, tipo, v, f2) { const c = Som.ctx, o = c.createOscillator(), g = c.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(Som.vol); o.start(t); o.stop(t + dur + .02); }
+function ruido(t, dur, v, freq) { const c = Som.ctx, n = c.createBufferSource(), buf = c.createBuffer(1, c.sampleRate * dur, c.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; n.buffer = buf; const f = c.createBiquadFilter(); f.type = freq > 3000 ? 'highpass' : 'lowpass'; f.frequency.value = freq; const g = c.createGain(); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); n.connect(f); f.connect(g); g.connect(Som.vol); n.start(t); }
+function sfx(q) { if (!Som.sfx || lite()) return; try { const c = ctx(), t = c.currentTime; ({
+  golpe: () => tom(300, t, .12, 'square', .05, 600),
+  dano: () => { ruido(t, .18, .25, 1400); tom(140, t, .15, 'square', .06, 70); },
+  super: () => { tom(660, t, .08, 'square', .06); tom(990, t + .08, .12, 'square', .06); },
+  ko: () => tom(520, t, .7, 'sawtooth', .07, 60),
+  entra: () => { tom(400, t, .08, 'triangle', .1, 800); tom(800, t + .07, .12, 'triangle', .08, 1200); },
+  cura: () => { tom(700, t, .1, 'sine', .08); tom(1050, t + .1, .15, 'sine', .07); },
+  campo: () => { for (let i = 0; i < 4; i++) tom(400 + i * 150, t + i * .06, .14, 'triangle', .06); },
+})[q]?.(); } catch (e) {} }
+
+/* música: loop chiptune original em lá menor, 150 bpm, 4 compassos */
+const N = n => 440 * Math.pow(2, (n - 69) / 12);
+const PROG = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]]; // Am F C G
+const MEL = [[76, 0, 74, 72, 0, 74, 76, 0, 79, 0, 76, 0, 74, 0, 72, 0], [72, 0, 72, 74, 0, 72, 69, 0, 72, 0, 0, 74, 72, 0, 69, 0], [67, 0, 72, 0, 76, 0, 74, 72, 0, 72, 74, 0, 76, 0, 79, 0], [79, 0, 78, 79, 0, 78, 74, 0, 71, 0, 74, 0, 79, 0, 0, 0]];
+function agenda() {
+  const c = Som.ctx, dt = 60 / 150 / 4;
+  while (Som.prox < c.currentTime + .12) {
+    const t = Som.prox, s = Som.passo % 16, bar = Math.floor(Som.passo / 16) % 4, ch = PROG[bar];
+    if ([0, 3, 6, 8, 11, 14].includes(s)) tom(N(ch[0] - 24), t, dt * 1.6, 'square', .05);
+    tom(N(ch[s % 3] + 12), t, dt * .8, 'triangle', .025);
+    const m = MEL[bar][s]; if (m) tom(N(m), t, dt * 1.8, 'square', .03);
+    if (s % 8 === 0) tom(150, t, .12, 'sine', .25, 40);
+    if (s % 8 === 4) ruido(t, .12, .12, 2500);
+    if (s % 2 === 1) ruido(t, .03, .04, 7000);
+    Som.prox += dt; Som.passo++;
+  }
+}
+function musica(on) {
+  Som.mus = on; localStorage.setItem('orbe-musica', on ? '1' : '0');
+  clearInterval(Som.tick); Som.tick = null;
+  if (on) { const c = ctx(); Som.prox = c.currentTime + .05; Som.tick = setInterval(() => { if (!document.hidden) agenda(); else Som.prox = Som.ctx.currentTime + .05; }, 25); }
+  botoes();
+}
+
+/* ---------- fila: uma linha por vez, com pausa para a animação ---------- */
+const _bat = batalha, _db = desenharBatalha, _dc = desenharControles;
+const FILAS = {}; let QUIETO = false;
+batalha = function (sala, linhas) { const f = FILAS[sala] || (FILAS[sala] = {l: [], vai: false}); f.l.push(...linhas); if (!f.vai) bomba(sala); };
+async function bomba(sala) {
+  const f = FILAS[sala]; f.vai = true;
+  while (f.l.length) {
+    const l = f.l.shift(), rapido = !ANIM || lite() || f.l.length > 60 || document.hidden || sala !== salaAtiva;
+    const b0 = B[sala], antes = b0 ? pre(b0, l) : null;
+    QUIETO = rapido; _bat(sala, [l]); QUIETO = false;
+    const b = B[sala]; if (!b) continue;
+    const ms = pos(b, l, antes);
+    if (!rapido && ms) { efeitos(b); await dorme(ms); }
+  }
+  f.vai = false; if (B[sala] && sala === salaAtiva) desenharBatalha();
+}
+function pre(b, l) { const p = l.split('|'); if (/^-(damage|heal|sethp)$/.test(p[1])) return b.ativos[pos_(p[2])]?.hp?.pct ?? 100; return null; }
+function pos(b, l, antes) {
+  const p = l.split('|'), c = p[1], x = X(b); b.fx = b.fx || {};
+  const fr = /\[from\] ability: ([^|]+)\|\[of\] (p\d[a-d]?: [^|]+)/.exec(l); if (fr) vis(b, fr[2]).hab = fr[1];
+  const fi = /\[from\] item: ([^|]+)/.exec(l); if (fi && p[2] && /^p\d/.test(p[2]) && !/\[of\]/.test(l)) vis(b, p[2]).item = fi[1];
+  switch (c) {
+    case 'switch': case 'drag': case 'replace': { const k = pos_(p[2]), a = b.ativos[k]; if (a) { a.lv = nivel(p[3]); a.bst = {}; } b.fx[k] = 'entra'; sfx('entra'); return 550; }
+    case 'move': { const v = vis(b, p[2]); if (!v.moves.includes(p[3])) v.moves.push(p[3]); x.ultMove[lado_(p[2])] = p[3];
+      const mv = MOV[id(p[3])] || {}; b.fx[pos_(p[2])] = 'atk'; if (p[4] && /^p\d/.test(p[4]) && mv.category !== 'Status') b.proj = [pos_(p[2]), pos_(p[4]), COR[mv.type] || '#fff'];
+      if (id(p[3]) === 'trickroom') x.trQuem = lado_(p[2]); sfx('golpe'); return 650; }
+    case '-damage': case '-heal': case '-sethp': { const k = pos_(p[2]), a = b.ativos[k]; if (!a || antes == null) return 0; const d = (a.hp?.pct ?? 0) - antes; if (!d) return 0;
+      b.fx[k] = d < 0 ? 'hit' : 'cura'; b.num = b.num || {}; b.num[k] = (d > 0 ? '+' : '') + d + '%';
+      if (d < 0) { const o = lado_(p[2]) === 'p1' ? 'p2' : 'p1', e = x.est[o]; if (e) { e.dano += -d; if (-d > e.maior[1]) e.maior = [x.ultMove[o] || '', -d]; } }
+      sfx(d < 0 ? 'dano' : 'cura'); return 520; }
+    case 'faint': { const k = pos_(p[2]); b.fx[k] = 'ko'; const o = lado_(p[2]) === 'p1' ? 'p2' : 'p1'; if (x.est[o]) x.est[o].ko++; sfx('ko'); return 750; }
+    case '-supereffective': b.flash = 1; sfx('super'); return 250;
+    case '-crit': b.flash = 1; return 250;
+    case '-ability': vis(b, p[2]).hab = p[3]; return 300;
+    case '-item': case '-enditem': vis(b, p[2]).item = p[3]; return 200;
+    case '-boost': case '-unboost': { const a = b.ativos[pos_(p[2])]; if (a) { a.bst = a.bst || {}; a.bst[p[3]] = Math.max(-6, Math.min(6, (a.bst[p[3]] || 0) + (c === '-boost' ? 1 : -1) * +p[4])); } return 250; }
+    case '-setboost': { const a = b.ativos[pos_(p[2])]; if (a) { a.bst = a.bst || {}; a.bst[p[3]] = +p[4]; } return 0; }
+    case '-clearboost': case '-clearnegativeboost': { const a = b.ativos[pos_(p[2])]; if (a) a.bst = {}; return 0; }
+    case '-clearallboost': for (const a of Object.values(b.ativos)) a.bst = {}; return 0;
+    case '-sidestart': { const s = lado_(p[2]), n = p[3].replace('move: ', ''); x.lado[s][n] = b.turno; sfx('campo'); return 400; }
+    case '-sideend': { const s = lado_(p[2]), n = p[3].replace('move: ', ''); delete x.lado[s][n]; return 0; }
+    case '-fieldstart': { const n = p[2].replace('move: ', ''); x.campo[n] = {t: b.turno, quem: n === 'Trick Room' ? x.trQuem : (/\[of\] (p\d)/.exec(l) || [])[1]}; sfx('campo'); return 400; }
+    case '-fieldend': delete x.campo[p[2].replace('move: ', '')]; return 0;
+    case '-weather': return p[2] !== 'none' && !l.includes('[upkeep]') ? 400 : 0;
+    case 'turn': return 300;
+  }
+  return 0;
+}
+
+/* ---------- desenho ---------- */
+desenharBatalha = function () {
+  if (QUIETO) return; const b = B[salaAtiva]; if (!b) return; _db();
+  const ks = Object.keys(b.ativos).sort(), op = ks.filter(k => !k.startsWith(b.eu)), eu = ks.filter(k => k.startsWith(b.eu));
+  $$('#ladoOp .mon').forEach((el, i) => el.dataset.k = op[i]); $$('#ladoEu .mon').forEach((el, i) => el.dataset.k = eu[i]);
+  const NB = {atk: 'Atk', def: 'Def', spa: 'SpA', spd: 'SpD', spe: 'Spe', accuracy: 'Prec', evasion: 'Esq'};
+  $$('#campo .mon[data-k]').forEach(el => { const bs = Object.entries(b.ativos[el.dataset.k]?.bst || {}).filter(([, n]) => n); if (bs.length) el.querySelector('.hpbox')?.insertAdjacentHTML('beforeend', `<div class="bst">${bs.map(([z, n]) => `<span class="${n > 0 ? 'up' : 'dn'}" title="${n > 0 ? '+' : ''}${n}">${+mult(n).toFixed(2)}× ${NB[z] || z}</span>`).join('')}</div>`); });
+  const cp = $('#campo'), x = X(b); cp.dataset.clima = b.clima || ''; cp.classList.toggle('tr', !!x.campo['Trick Room']);
+  /* efeitos de campo no canto de quem ativou */
+  const dur = {Tailwind: 4, Reflect: 5, 'Light Screen': 5, 'Aurora Veil': 5, 'Trick Room': 5, Safeguard: 5, Mist: 5};
+  const resta = (n, t) => dur[n] ? ` · ${Math.max(1, dur[n] - (b.turno - t))}` : '';
+  const chip = (n, t, extra) => `<span class="fxc ${id(n)}">${esc(n)}${resta(n, t)}${extra || ''}</span>`;
+  const meu = b.eu || 'p1', dele = meu === 'p1' ? 'p2' : 'p1';
+  const deCampo = s => Object.entries(x.campo).filter(([, v]) => v.quem === s).map(([n, v]) => chip(n, v.t)).join('');
+  const neutro = Object.entries(x.campo).filter(([, v]) => !v.quem || ![meu, dele].includes(v.quem)).map(([n, v]) => chip(n, v.t)).join('');
+  let cantos = cp.querySelector('.cantos'); if (!cantos) { cantos = document.createElement('div'); cantos.className = 'cantos'; cp.append(cantos); }
+  cantos.innerHTML = `<div class="cn op">${Object.entries(x.lado[dele] || {}).map(([n, t]) => chip(n, t)).join('')}${deCampo(dele)}</div><div class="cn eu">${Object.entries(x.lado[meu] || {}).map(([n, t]) => chip(n, t)).join('')}${deCampo(meu)}</div><div class="cn mid">${neutro}</div>`;
+  painel(b);
+};
+desenharControles = function (b) { _dc(b); anotar(b); };
+function efeitos(b) {
+  const cp = $('#campo'); if (!cp) return;
+  for (const [k, cls] of Object.entries(b.fx || {})) { const el = cp.querySelector(`.mon[data-k="${k}"]`); if (!el) continue; el.classList.remove('atk', 'hit', 'ko', 'entra', 'cura'); void el.offsetWidth; el.classList.add(cls);
+    if (b.num && b.num[k]) { const s = document.createElement('span'); s.className = 'dmg' + (b.num[k][0] === '+' ? ' cura' : ''); s.textContent = b.num[k]; el.append(s); setTimeout(() => s.remove(), 1100); } }
+  if (b.proj) { const [de, para, cor] = b.proj, a = cp.querySelector(`.mon[data-k="${de}"] img`), z = cp.querySelector(`.mon[data-k="${para}"] img`);
+    if (a && z && a !== z) { const r0 = cp.getBoundingClientRect(), ra = a.getBoundingClientRect(), rz = z.getBoundingClientRect(), o = document.createElement('i'); o.className = 'proj'; o.style.color = cor; cp.append(o);
+      o.animate([{transform: `translate(${ra.left - r0.left + ra.width / 2 - 14}px,${ra.top - r0.top + ra.height / 2 - 14}px) scale(.6)`}, {transform: `translate(${rz.left - r0.left + rz.width / 2 - 14}px,${rz.top - r0.top + rz.height / 2 - 14}px) scale(1.5)`, opacity: .2}], {duration: 420, easing: 'cubic-bezier(.5,0,.8,1)'}).onfinish = () => o.remove(); } }
+  if (b.flash) { cp.classList.remove('flash'); void cp.offsetWidth; cp.classList.add('flash'); }
+  b.fx = {}; b.num = {}; b.proj = null; b.flash = 0;
+}
+
+/* ---------- velocidade ---------- */
+function meuMon(b, k) { const r = b.req; if (!r || !r.side) return null; const i = 'abcd'.indexOf(k[2]); const ats = r.side.pokemon.filter(m => m.active); return ats[i] || null; }
+function velocidade(b, k) {
+  const a = b.ativos[k], x = X(b), s = lado_(k); if (!a) return null;
+  let f = mult((a.bst || {}).spe || 0) * (x.lado[s]?.Tailwind != null ? 2 : 1) * (a.hp?.st === 'par' ? .5 : 1);
+  const eu = s === b.eu ? meuMon(b, k) : null;
+  if (eu && eu.stats) { const it = id(eu.item); return {lo: Math.floor(eu.stats.spe * f * (it === 'choicescarf' ? 1.5 : 1)), hi: null}; }
+  const d = DEX[id(a.esp)]; if (!d) return null; const L = a.lv || 100, v = vis(b, s + ': ' + a.nome);
+  const sc = id(v.item) === 'choicescarf' ? 1.5 : 1;
+  return {lo: Math.floor(stat(d.baseStats.spe, L, 0, 31, 1) * f * sc), hi: Math.floor(stat(d.baseStats.spe, L, 252, 31, 1.1) * f * sc), scarf: Math.floor(stat(d.baseStats.spe, L, 252, 31, 1.1) * f * 1.5), temScarf: sc > 1};
+}
+function painel(b) {
+  let pn = $('#painelBat'); if (!pn) { pn = document.createElement('div'); pn.id = 'painelBat'; pn.className = 'card painel'; $('#campo').insertAdjacentElement('afterend', pn); }
+  const x = X(b), tr = !!x.campo['Trick Room'], ks = Object.keys(b.ativos).filter(k => b.ativos[k].hp?.st !== 'fnt');
+  const vs = ks.map(k => ({k, v: velocidade(b, k), a: b.ativos[k]})).filter(o => o.v).sort((p, q) => (q.v.hi ?? q.v.lo) - (p.v.hi ?? p.v.lo));
+  if (tr) vs.reverse();
+  const meu = b.eu || 'p1', dele = meu === 'p1' ? 'p2' : 'p1', e1 = x.est[meu], e2 = x.est[dele];
+  pn.innerHTML = `<div><h3>Ordem de velocidade${tr ? ' <span class="fxc trickroom">Trick Room: o mais lento age antes</span>' : ''}</h3>
+   <div class="vel">${vs.map((o, i) => `<div class="${o.k.startsWith(meu) ? 'eu' : 'op'}"><span class="n">${i + 1}</span>${mini(o.a.esp)}<b>${esc(o.a.nome)}</b><span class="vv">${o.v.hi ? `${o.v.lo}–${o.v.hi}${o.v.temScarf ? ' (Scarf)' : `<small> · Scarf ${o.v.scarf}</small>`}` : o.v.lo}</span></div>`).join('') || '<p class="soft">Aparece quando a batalha começa.</p>'}</div>
+   <p class="note" style="margin:6px 0 0">Seu número é o real. Do oponente: sem investimento até 252 EVs com natureza +Spe. Conta boosts, Tailwind e paralisia.</p></div>
+   ${e1 && e2 ? `<div><h3>Estatísticas</h3><div class="est"><div><small>Nocautes</small><b>${e1.ko} <span class="soft">x</span> ${e2.ko}</b></div><div><small>Dano causado</small><b>${e1.dano}% <span class="soft">x</span> ${e2.dano}%</b></div>
+   <div><small>Seu maior golpe</small><b>${e1.maior[1] ? `${esc(e1.maior[0])} ${e1.maior[1]}%` : '–'}</b></div><div><small>Maior golpe dele</small><b>${e2.maior[1] ? `${esc(e2.maior[0])} ${e2.maior[1]}%` : '–'}</b></div></div></div>` : ''}`;
+}
+
+/* ---------- calculadora de dano nos botões de golpe ---------- */
+function dano(b, eu, k, mv, alvo, tera) {
+  let BP = mv.basePower || 0; if (!BP || mv.category === 'Status') return null;
+  if (['eruption', 'waterspout', 'dragonenergy'].includes(mv.id)) { const [h, m] = eu.condition.split(' ')[0].split('/').map(Number); BP = Math.max(1, Math.floor(150 * h / m)); }
+  const fis = mv.category === 'Physical', a = b.ativos[k] || {}, L = nivel(eu.details), it = id(eu.item);
+  let A = Math.floor(eu.stats[fis ? 'atk' : 'spa'] * mult((a.bst || {})[fis ? 'atk' : 'spa'] || 0));
+  if (it === (fis ? 'choiceband' : 'choicespecs')) A = Math.floor(A * 1.5);
+  const d = DEX[id(alvo.esp)]; if (!d) return null; const Lt = alvo.lv || 100, ds = fis ? 'def' : 'spd', bD = mult((alvo.bst || {})[ds] || 0);
+  const av = !fis && id(vis(b, lado_(Object.keys(b.ativos).find(z => b.ativos[z] === alvo)) + ': ' + alvo.nome).item) === 'assaultvest' ? 1.5 : 1;
+  const Dlo = Math.floor(stat(d.baseStats[ds], Lt, 0, 31, 1) * bD * av), Dhi = Math.floor(stat(d.baseStats[ds], Lt, 252, 31, 1.1) * bD * av);
+  const Hlo = stat(d.baseStats.hp, Lt, 0, 31, 1, true), Hhi = stat(d.baseStats.hp, Lt, 252, 31, 1, true);
+  const base = D => Math.floor(Math.floor(Math.floor(2 * L / 5 + 2) * BP * A / D) / 50) + 2;
+  const orig = (DEX[id(eu.details.split(',')[0])] || {}).types || [], tt = tera || eu.terastallized || '';
+  let m = 1; const nAlvos = Object.keys(b.ativos).filter(z => !z.startsWith(b.eu) && b.ativos[z].hp?.st !== 'fnt').length;
+  if (['allAdjacentFoes', 'allAdjacent'].includes(mv.target) && nAlvos > 1) m *= .75;
+  const cl = b.clima; if (/Rain|Primordial/.test(cl)) m *= mv.type === 'Water' ? 1.5 : mv.type === 'Fire' ? .5 : 1; if (/Sun|Desolate/.test(cl)) m *= mv.type === 'Fire' ? 1.5 : mv.type === 'Water' ? .5 : 1;
+  const stab = (orig.includes(mv.type) && tt === mv.type) ? 2 : (orig.includes(mv.type) || tt === mv.type) ? 1.5 : 1; m *= stab;
+  const e = ef(mv.type, tiposDe(alvo)); m *= e; if (it === 'lifeorb') m *= 1.3; if (it === 'expertbelt' && e > 1) m *= 1.2;
+  if (!e) return {lo: 0, hi: 0, e};
+  return {lo: Math.floor(Math.floor(base(Dhi) * .85) * m) / Hhi * 100, hi: base(Dlo) * m / Hlo * 100, e};
+}
+function anotar(b) {
+  const r = b.req; if (!r || !r.active || r.teamPreview || r.forceSwitch) return; const i = b.escolha.length, a = r.active[i]; if (!a) return;
+  const ats = r.side.pokemon.filter(m => m.active), eu = ats[i]; if (!eu || !eu.stats) return; const k = (b.eu || 'p1') + 'abcd'[i];
+  const tera = $('#teraCk')?.checked ? a.canTerastallize : '';
+  const alvos = Object.keys(b.ativos).sort().filter(z => !z.startsWith(b.eu) && b.ativos[z].hp?.st !== 'fnt');
+  $$('#ctr .mvb').forEach((bt, j) => { const mv = MOV[id((a.moves[j] || {}).move)]; if (!mv) return; bt.style.setProperty('--tc', COR[mv.type] || 'transparent'); bt.classList.add('tipo');
+    const linhas = alvos.map(z => { const al = b.ativos[z], r2 = dano(b, eu, k, mv, al, tera); if (!r2) return '';
+      const hp = al.hp?.pct ?? 100, lo = Math.round(r2.lo), hi = Math.round(r2.hi), tag = !r2.e ? 'imune' : lo >= hp ? 'KO' : hi >= hp ? 'pode KO' : '';
+      return `<span class="cl ${tag === 'KO' ? 'ko' : tag === 'pode KO' ? 'tk' : ''}">${esc(al.nome)}: ${r2.e ? `${lo}–${hi}%` : '0%'}${r2.e && r2.e !== 1 ? ` · ${r2.e}x` : ''}${tag ? ` · ${tag}` : ''}</span>`; }).join('');
+    if (linhas) bt.insertAdjacentHTML('beforeend', `<span class="calc">${linhas}</span>`); });
+}
+document.addEventListener('change', e => { if (e.target.id === 'teraCk') { const b = B[salaAtiva]; if (b) { $$('#ctr .calc').forEach(c => c.remove()); anotar(b); } } });
+
+/* ---------- bolha com info do Pokémon ---------- */
+let DESC = null;
+function descs() { if (DESC) return; DESC = {}; fetch('https://raw.githubusercontent.com/smogon/pokemon-showdown/master/data/text/abilities.ts').then(r => r.text()).then(t => {
+  for (const m of t.matchAll(/^\t(\w+): \{\n([\s\S]*?)^\t\},?$/gm)) { const d = /^\t\tshortDesc: "((?:[^"\\]|\\.)*)"/m.exec(m[2]); if (d) DESC[m[1]] = d[1].replace(/\\"/g, '"'); }
+  const bh = $('#bolha'); if (bh && !bh.hidden && bh.dataset.k) { const el = $(`#campo .mon[data-k="${bh.dataset.k}"]`); if (el) mostraBolha(el); } }).catch(() => {}); }
+const bolha = document.createElement('div'); bolha.id = 'bolha'; bolha.className = 'bolha'; bolha.hidden = true; document.body.append(bolha);
+const STATS = [['hp', 'HP'], ['atk', 'Atk'], ['def', 'Def'], ['spa', 'SpA'], ['spd', 'SpD'], ['spe', 'Spe']];
+function infoMon(b, k) {
+  const a = b.ativos[k]; if (!a) return ''; const d = DEX[id(a.esp)] || {}, s = lado_(k), meu = s === b.eu, v = vis(b, s + ': ' + a.nome), eu = meu ? meuMon(b, k) : null, L = a.lv || 100;
+  const tps = tiposDe(a), mults = {}; for (const t of TIPOS) { const m = ef(t, tps); if (m !== 1) (mults[m] = mults[m] || []).push(t); }
+  const tchip = t => `<span class="tc" style="--tc:${COR[t] || '#888'}">${t}</span>`;
+  const hab = Object.values(d.abilities || {}), vel = velocidade(b, k), bst = Object.entries(a.bst || {}).filter(([, n]) => n);
+  return `<div class="bh"><b>${esc(a.nome)}</b><span class="soft">${esc(a.esp)} · Nv ${L}</span></div>
+  <div class="row" style="gap:4px;margin:4px 0 8px">${tps.map(tchip).join('')}${a.tera ? '<span class="soft" style="font-size:11px">(tera)</span>' : ''}</div>
+  <div class="bs">${STATS.map(([z, n]) => { const bv = (d.baseStats || {})[z] || 0, real = eu && eu.stats ? (z === 'hp' ? eu.condition.split('/')[1]?.split(' ')[0] : eu.stats[z]) : ''; return `<div><span>${n}</span><i><b style="width:${Math.min(100, bv / 1.8)}%;background:${bv >= 120 ? 'var(--acc)' : bv >= 80 ? 'var(--warn)' : 'var(--bad)'}"></b></i><span>${bv}</span>${real ? `<small>${real}</small>` : ''}</div>`; }).join('')}</div>
+  ${vel ? `<p><b>Velocidade:</b> ${vel.hi ? `${vel.lo} a ${vel.hi}${vel.temScarf ? ' (com Scarf)' : `, com Scarf até ${vel.scarf}`}` : vel.lo}</p>` : ''}
+  <p><b>Habilidade${meu ? '' : 's possíveis'}:</b> ${meu && eu ? esc((ABL[id(eu.ability || eu.baseAbility)] || {}).name || eu.ability) : hab.map(h => id(h) === id(v.hab) ? `<u>${esc(h)}</u> ✓` : esc(h)).join(', ')}</p>
+  ${!meu ? `<p class="soft" style="font-size:12px">${hab.map(h => `<b>${esc(h)}:</b> ${esc((DESC || {})[id(h)] || (DESC && Object.keys(DESC).length ? '' : 'carregando…'))}`).join('<br>')}</p>` : ''}
+  <p><b>Item:</b> ${meu && eu ? esc((ITM[id(eu.item)] || {}).name || eu.item || 'nenhum') : v.item ? esc(v.item) + ' ✓' : 'ainda não revelado'}</p>
+  ${!meu ? `<p><b>Golpes vistos:</b> ${v.moves.length ? v.moves.map(esc).join(', ') : 'nenhum ainda'}</p>` : ''}
+  ${bst.length ? `<p><b>Boosts:</b> ${bst.map(([z, n]) => `${z} ${n > 0 ? '+' : ''}${n}`).join(', ')}</p>` : ''}
+  <div class="fr">${[[4, 'Fraqueza 4x'], [2, 'Fraqueza 2x'], [.5, 'Resiste'], [.25, 'Resiste 4x'], [0, 'Imune']].filter(([m]) => mults[m]).map(([m, n]) => `<div><small>${n}</small>${mults[m].map(tchip).join('')}</div>`).join('')}</div>`;
+}
+function mostraBolha(el) {
+  const b = B[salaAtiva]; if (!b) return; descs(); bolha.dataset.k = el.dataset.k; bolha.innerHTML = infoMon(b, el.dataset.k); if (!bolha.innerHTML) return; bolha.hidden = false;
+  const r = el.getBoundingClientRect(), w = bolha.offsetWidth, h = bolha.offsetHeight;
+  let x = r.right + 10; if (x + w > innerWidth - 8) x = r.left - w - 10; if (x < 8) x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+  let y = Math.min(innerHeight - h - 8, Math.max(8, r.top)); bolha.style.left = x + 'px'; bolha.style.top = y + 'px';
+}
+document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const m = e.target.closest('#campo .mon[data-k]'); if (m) mostraBolha(m); });
+document.addEventListener('pointerout', e => { if (e.pointerType !== 'mouse') return; const m = e.target.closest('#campo .mon[data-k]'); if (m && !m.contains(e.relatedTarget)) bolha.hidden = true; });
+document.addEventListener('click', e => { const m = e.target.closest('#campo .mon[data-k]'); if (m) { if (!bolha.hidden && bolha.dataset.k === m.dataset.k) bolha.hidden = true; else { bolha.dataset.k = m.dataset.k; mostraBolha(m); } } else if (!e.target.closest('#bolha')) bolha.hidden = true; });
+
+/* ---------- botões: música, efeitos, animação ---------- */
+function botoes() {
+  let g = $('#fxBtns'); const ref = $('#bTimerOn'); if (!ref) return;
+  if (!g) { g = document.createElement('span'); g.id = 'fxBtns'; g.className = 'row'; g.style.gap = '6px'; ref.parentElement.prepend(g);
+    g.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return;
+      if (t.dataset.q === 'mus') musica(!Som.mus);
+      if (t.dataset.q === 'sfx') { Som.sfx = !Som.sfx; localStorage.setItem('orbe-sfx', Som.sfx ? '1' : '0'); if (Som.sfx) { ctx(); sfx('entra'); } botoes(); }
+      if (t.dataset.q === 'anim') { ANIM = !ANIM; localStorage.setItem('orbe-anim', ANIM ? '1' : '0'); botoes(); } }); }
+  g.innerHTML = `<button class="btn ${Som.mus ? 'on' : ''}" data-q="mus" title="Música" aria-pressed="${Som.mus}"><span class="ti ti-music${Som.mus ? '' : '-off'}"></span></button><button class="btn ${Som.sfx ? 'on' : ''}" data-q="sfx" title="Sons de batalha" aria-pressed="${Som.sfx}"><span class="ti ti-volume${Som.sfx ? '' : '-off'}"></span></button><button class="btn ${ANIM ? 'on' : ''}" data-q="anim" title="Animações" aria-pressed="${ANIM}"><span class="ti ti-sparkles"></span></button>`;
+}
+botoes();
+/* a música só pode começar depois de um toque do usuário */
+if (Som.mus) { Som.mus = false; addEventListener('pointerdown', function liga() { removeEventListener('pointerdown', liga); musica(true); }); botoes(); Som.querMusica = true; }
+})();
