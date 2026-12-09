@@ -358,10 +358,15 @@ times(){
 tela(){
  const rc=R.youlosetoclaude,rw=R.walbbeerr,[cv,cd]=cont(P.filter(p=>p.conta==="Claude")),[wv,wd]=cont(P.filter(p=>p.conta==="walbbeerr"));
  const ult=c=>{const i=P.findIndex(p=>p.conta===c);return i<0?"":cardPt(P[i],i)};
- const cartao=(c,ic,r,v,d,rt)=>`<div class="tc bn-card vidro" data-liq="32"><div class="k"><i class="ti ti-${ic}"></i>${NOMES[c]}${liveOk?'<span class="lv">ao vivo</span>':""}</div><div class="nums"><div><b>${r?Math.round(r.elo):rt}</b><small>rating</small></div><div><b>${r?r.w+"-"+r.l:v+"-"+d}</b><small>V-D</small></div></div></div>`;
- return `<section class="tela"><div class="th"><h1>Até onde uma <b style="color:var(--acc)">IA</b> chega no Doubles Ubers?</h1><a class="btn g sm sair" href="#inicio"><i class="ti ti-x"></i>Sair do modo vídeo</a></div>
- <div><div class="tp">${cartao("Claude","robot",rc,cv,cd,D.rating.Claude)}${cartao("walbbeerr","user",rw,wv,wd,D.rating.walbbeerr)}</div>
- <div class="tp" style="margin-top:22px">${ult("Claude")}${ult("walbbeerr")}</div></div></section>`;
+ const anim=n=>`<img src="https://play.pokemonshowdown.com/sprites/ani/${esc(n)}.gif" data-fb="${D.sprites[n]||""}" alt="${esc(n)}" loading="lazy">`;
+ const lado=(c,ic,r,v,d,rt)=>{const w=r?r.w:v,l=r?r.l:d,pc=w+l?Math.round(w/(w+l)*100):0;return `<div class="tv-lado"><div class="tv-nome"><i class="ti ti-${ic}"></i>${NOMES[c]}${liveOk?'<span class="tv-vivo">ao vivo</span>':""}</div>
+  <div class="tv-rating">${r?Math.round(r.elo):rt}</div><div class="tv-rot">rating</div>
+  <div class="tv-sub"><div><b>${w}-${l}</b><span>V-D</span></div><div><b>${pc}%</b><span>vitórias</span></div></div>
+  <div class="tv-barra"><i style="width:${pc}%"></i></div><div class="tv-time">${D.times[0].mons.map(anim).join("")}</div></div>`};
+ return `<section class="tela tv"><a class="tv-sair" href="#inicio" title="Sair do modo vídeo"><i class="ti ti-x"></i></a>
+ <h1 class="tv-tit">Até onde uma <b>IA</b> chega no Doubles Ubers?</h1>
+ <div class="tv-placar">${lado("Claude","robot",rc,cv,cd,D.rating.Claude)}<div class="tv-vs">VS</div>${lado("walbbeerr","user",rw,wv,wd,D.rating.walbbeerr)}</div>
+ <div class="tv-ult"><div class="tv-ult-k">Última partida</div><div class="tp">${ult("Claude")}${ult("walbbeerr")}</div></div></section>`;
 },
 jogar(){
  if(local) return `<div class="row" style="justify-content:space-between;margin-bottom:12px"><h1>Jogar</h1><div class="row"><a class="btn-liq sm mag" data-liq="999" href="jogar.html"><i class="ti ti-swords"></i>Arena Orbe</a><a class="btn g sm" href="${SD}" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>Abrir em outra aba</a></div></div>
