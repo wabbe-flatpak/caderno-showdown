@@ -5,38 +5,38 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Orbe · Arena</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Sora:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="liquido.css">
 <style>
 /* Arena do Orbe: cliente próprio do Showdown com a identidade do site (neutro + acento rosa, vidro só nas barras). */
 :root{color-scheme:light dark;
---bg:light-dark(#f6f4f5,#121114);--ink:light-dark(#1d1a1f,#f1eff2);--soft:light-dark(#6e6870,#a8a3aa);
---line:light-dark(rgb(0 0 0/.08),rgb(255 255 255/.09));--surf:light-dark(#fff,#1e1c21);--chip:light-dark(rgb(0 0 0/.045),rgb(255 255 255/.07));
---acc:light-dark(#d9578f,#f08bb6);--accbg:light-dark(rgb(217 87 143/.10),rgb(240 139 182/.14));
+--bg:light-dark(#f1f1ee,#0b0b0e);--ink:light-dark(#141416,#f3f3ef);--soft:light-dark(#62626a,#9c9ca5);
+--line:light-dark(rgb(0 0 0/.08),rgb(255 255 255/.08));--surf:light-dark(#fff,#16161b);--chip:light-dark(rgb(0 0 0/.045),rgb(255 255 255/.07));
+--acc:light-dark(#3f7d00,#b9f53c);--accbg:light-dark(rgb(63 125 0/.10),rgb(185 245 60/.12));
 --ok:light-dark(#2f7d5b,#8fd6b4);--bad:light-dark(#b8456f,#f29ab9);--warn:light-dark(#a8741a,#f0c36b);
 --g-body:light-dark(rgb(255 255 255/.6),rgb(36 34 40/.6));--g-rim:light-dark(rgb(255 255 255/.95),rgb(255 255 255/.35));
 --g-shadow:light-dark(rgb(0 0 0/.12),rgb(0 0 0/.45));--mola:cubic-bezier(.34,1.56,.64,1)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Manrope,system-ui,sans-serif;min-height:100vh;padding-bottom:90px}
-h1,h2,h3{font-family:Sora,sans-serif;letter-spacing:-.02em;margin:0;line-height:1.15}
+h1,h2,h3{font-family:Unbounded,Sora,sans-serif;letter-spacing:-.02em;margin:0;line-height:1.15}
 h2{font-size:20px;margin-bottom:10px}h3{font-size:15px;margin:14px 0 6px}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 input,select,textarea{font:15px Manrope;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:9px 12px;min-height:42px;width:100%}
 textarea{min-height:260px;font:13px/1.45 ui-monospace,Consolas,monospace;resize:vertical}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .ti{font-size:19px;line-height:1}.hide{display:none!important}.soft{color:var(--soft)}.note{font-size:12.5px;color:var(--soft)}
-.wrap{max-width:1100px;margin:0 auto;padding:0 max(3vw,12px)}
+.wrap{max-width:none;margin:0;padding:0 clamp(12px,2.2vw,36px)}
 .card{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 10px 30px -20px var(--g-shadow)}
-.vidro{background:var(--g-body);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:inset 1.5px 1.5px 0 -.5px var(--g-rim),0 16px 40px -18px var(--g-shadow);border:1px solid var(--line)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:8px 16px;border-radius:999px;font-weight:700;background:var(--chip);transition:transform .35s var(--mola)}
-.btn:active{transform:scale(.95)}.btn.a{background:var(--acc);color:#fff}.btn:disabled{opacity:.45;cursor:default}
+.btn:active{transform:scale(.95)}.btn.a{background:var(--ink);color:var(--bg)}.btn:disabled{opacity:.45;cursor:default}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .fld{display:grid;gap:4px;font-size:12.5px;font-weight:700;color:var(--soft)}.fld>*:not(span){font-weight:500;color:var(--ink)}
 /* topo */
-.top{position:sticky;top:10px;z-index:20;margin:10px auto 0;max-width:1100px;padding:0 max(3vw,12px)}
+.top{position:sticky;top:10px;z-index:20;margin:10px 0 0;padding:0 clamp(12px,2.2vw,36px)}
 .top nav{display:flex;align-items:center;gap:4px;padding:6px 8px;border-radius:999px}
 .logo{display:flex;align-items:center;gap:8px;margin-right:auto;font:700 16px Sora;text-decoration:none}
-.logo i{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--acc));display:block}
+.logo i{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e9eee0 30%,#2a2d26);box-shadow:inset 0 0 0 2px rgb(255 255 255/.5);display:block}
 .tab{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;font-weight:600;min-height:40px}
 .tab.on{background:var(--ink);color:var(--bg)}
 .user{font-size:13px;font-weight:700;padding:6px 11px;border-radius:999px;background:var(--accbg);color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
@@ -90,14 +90,16 @@ main{padding-top:18px;display:grid;gap:14px}
 dialog{border:0;padding:0;background:transparent;color:var(--ink);max-width:min(460px,calc(100% - 24px));width:100%}
 dialog::backdrop{background:rgb(0 0 0/.35)}
 .pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accbg);color:var(--acc)}
+.logo{color:inherit}.btn,.btn-liq{flex:none}#bBuscar{color:var(--ink)}#bBuscar .ti{color:var(--acc)}
 </style>
 </head>
 <body>
-<header class="top"><nav class="vidro">
+<header class="top"><nav class="vidro" data-liq="999">
  <a class="logo" href="./"><i></i>Arena</a>
  <button class="tab on" data-v="lobby"><span class="ti ti-swords"></span><span class="lb">Jogar</span></button>
  <button class="tab" data-v="times"><span class="ti ti-users-group"></span><span class="lb">Times</span></button>
  <button class="tab hide" data-v="batalha" id="tabBat"><span class="ti ti-bolt"></span><span class="lb">Batalha</span></button>
+ <span data-liq-toggle></span>
  <span class="user hide" id="eu"></span>
 </nav></header>
 
@@ -111,7 +113,7 @@ dialog::backdrop{background:rgb(0 0 0/.35)}
   <label class="fld"><span>Senha (vazio = nome sem registro)</span><input id="lSenha" type="password" autocomplete="current-password"></label>
  </div>
  <label class="fld" style="margin-top:10px"><span>Endereço do Worker</span><input id="lWorker" placeholder="https://orbe-showdown-login.SEU-USUARIO.workers.dev"></label>
- <div class="row" style="margin-top:12px"><button class="btn a" id="bEntrar"><span class="ti ti-login-2"></span>Entrar</button><span class="status"><span class="dot" id="dot"></span><span id="stx">conectando…</span></span></div>
+ <div class="row" style="margin-top:12px"><button class="btn-liq mag" data-liq="999" id="bEntrar"><span class="ti ti-login-2"></span>Entrar</button><span class="status"><span class="dot" id="dot"></span><span id="stx">conectando…</span></span></div>
 </section>
 
 <!-- ===== LOBBY ===== -->
@@ -128,7 +130,7 @@ dialog::backdrop{background:rgb(0 0 0/.35)}
  </div>
  <div class="card hide" id="desafios"></div>
  <div class="card"><h2>Desafiar alguém</h2><div class="row" style="flex-wrap:nowrap"><input id="dNome" placeholder="Nome do usuário"><button class="btn" id="bDesafiar"><span class="ti ti-swords"></span>Desafiar</button></div><p class="note">Usa o formato e o time escolhidos acima.</p></div>
- <div class="row"><button class="btn a" id="bBuscar" style="min-height:50px;padding:0 26px"><span class="ti ti-search"></span>Procurar partida</button><span class="soft" id="buscaTx"></span></div>
+ <div class="row"><button class="btn-liq jogar prisma mag mag-forte" data-liq="999" id="bBuscar" style="min-height:58px;padding:0 30px"><span class="aura"></span><span class="ti ti-search"></span>Procurar partida</button><span class="soft" id="buscaTx"></span></div>
 </section>
 
 <!-- ===== TIMES ===== -->
@@ -175,8 +177,9 @@ dialog::backdrop{background:rgb(0 0 0/.35)}
 </section>
 </main>
 
-<dialog id="dlg"><div class="card"><div id="dlgTx" style="white-space:pre-wrap"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn a" onclick="dlg.close()">OK</button></div></div></dialog>
+<dialog id="dlg"><div class="card"><div id="dlgTx" style="white-space:pre-wrap"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn-liq mag" data-liq="999" onclick="dlg.close()">OK</button></div></div></dialog>
 
+<script src="liquido.js" defer></script>
 <script>window.exports={}</script>
 <script src="https://play.pokemonshowdown.com/data/pokedex.js"></script>
 <script src="https://play.pokemonshowdown.com/data/moves.js"></script>
@@ -296,7 +299,7 @@ function receber(d){let sala='';if(d[0]==='>'){const i=d.indexOf('\n');sala=d.sl
   case 'updateuser':{const nome=p[2].trim().replace(/^[ +%@*#&~]/,''),reg=p[3]==='1';EU={nome,logado:reg&&!/^Guest /.test(nome)};
    $('#eu').textContent=nome;$('#eu').classList.toggle('hide',!EU.logado);if(EU.logado){mostrar('lobby')}break}
   case 'formats':lerFormatos(p.slice(2));break;
-  case 'updatesearch':{const j=JSON.parse(p[2]||'{}');buscando=!!(j.searching&&j.searching.length);for(const g in (j.games||{}))if(!B[g])enviar('','/join '+g);$('#bBuscar').innerHTML=buscando?'<span class="ti ti-x"></span>Cancelar busca':'<span class="ti ti-search"></span>Procurar partida';$('#buscaTx').textContent=buscando?'procurando oponente…':'';break}
+  case 'updatesearch':{const j=JSON.parse(p[2]||'{}');buscando=!!(j.searching&&j.searching.length);for(const g in (j.games||{}))if(!B[g])enviar('','/join '+g);$('#bBuscar').innerHTML='<span class="aura"></span>'+(buscando?'<span class="ti ti-x"></span>Cancelar busca':'<span class="ti ti-search"></span>Procurar partida');$('#buscaTx').textContent=buscando?'procurando oponente…':'';break}
   case 'popup':aviso(p.slice(2).join('|').replace(/\|\|/g,'\n').replace(/<[^>]+>/g,''));break;
   case 'pm':{const m=p.slice(4).join('|');const de=p[2].trim().replace(/^[ +%@*#&~]/,'');
    if(m.startsWith('/challenge ')&&id(de)!==id(EU.nome)){DES[de]=m.slice(11).split('|')[0];desenharDesafios()}
@@ -338,7 +341,7 @@ $('#bBuscar').onclick=()=>{if(buscando)return enviar('','/cancelsearch');if(prep
 const DES={};
 function prepararTime(f){f=fmt(f);if(f.semTime){enviar('','/utm null');return true}const t=TIMES[timeAtual];if(!t){toast('Escolha um time');return false}enviar('','/utm '+empacotar(lerTexto(t.texto)));return true}
 function desenharDesafios(){const ks=Object.keys(DES);$('#desafios').classList.toggle('hide',!ks.length);
- $('#desafios').innerHTML='<h2>Desafios recebidos</h2>'+ks.map(k=>`<div class="row" style="margin-top:6px"><b>${esc(k)}</b><span class="soft">${esc(fmt(DES[k]).nome)}</span><button class="btn a" data-ac="${esc(k)}">Aceitar</button><button class="btn" data-rj="${esc(k)}">Recusar</button></div>`).join('');if(ks.length)toast('Novo desafio de '+ks[ks.length-1])}
+ $('#desafios').innerHTML='<h2>Desafios recebidos</h2>'+ks.map(k=>`<div class="row" style="margin-top:6px"><b>${esc(k)}</b><span class="soft">${esc(fmt(DES[k]).nome)}</span><button class="btn-liq sm mag" data-liq="999" data-ac="${esc(k)}">Aceitar</button><button class="btn" data-rj="${esc(k)}">Recusar</button></div>`).join('');if(ks.length)toast('Novo desafio de '+ks[ks.length-1])}
 $('#desafios').onclick=e=>{const a=e.target.closest('[data-ac]'),r=e.target.closest('[data-rj]');
  if(a){const u=a.dataset.ac;escolherFmt(DES[u]);if(prepararTime(DES[u]))enviar('','/accept '+u)}if(r){enviar('','/reject '+r.dataset.rj);delete DES[r.dataset.rj];desenharDesafios()}};
 $('#bDesafiar').onclick=()=>{const u=$('#dNome').value.trim();if(!u)return toast('Escreva o nome');if(prepararTime(fmtAtual)){enviar('','/challenge '+u+', '+fmtAtual);toast('Desafio enviado')}};
@@ -437,10 +440,10 @@ function desenharBatalha(){const b=B[salaAtiva];if(!b)return;
  desenharControles(b)}
 const PRECISA_ALVO=new Set(['normal','any','adjacentFoe','adjacentAlly','adjacentAllyOrSelf']);
 function desenharControles(b){const C=$('#ctr'),r=b.req;
- if(b.fim){C.innerHTML=`<div class="row"><b>Fim da partida.</b><button class="btn" onclick="enviar('${b.sala}','/savereplay')"><span class="ti ti-upload"></span>Salvar replay</button><button class="btn a" onclick="sair('${b.sala}')"><span class="ti ti-arrow-back-up"></span>Voltar ao lobby</button></div>`;return}
+ if(b.fim){C.innerHTML=`<div class="row"><b>Fim da partida.</b><button class="btn" onclick="enviar('${b.sala}','/savereplay')"><span class="ti ti-upload"></span>Salvar replay</button><button class="btn-liq mag" data-liq="999" onclick="sair('${b.sala}')"><span class="ti ti-arrow-back-up"></span>Voltar ao lobby</button></div>`;return}
  if(!r||r.wait){C.innerHTML='<p class="soft" style="margin:0">Aguardando o oponente…</p>';return}
  const side=r.side.pokemon;
- if(r.teamPreview){const ord=b.escolha;C.innerHTML=`<b>Escolha a ordem (os primeiros entram em campo)</b><div class="sw">${side.map((m,i)=>`<button class="swb ${ord.includes(i+1)?'on':''}" data-tp="${i+1}">${mini(m.details.split(',')[0])}${ord.includes(i+1)?ord.indexOf(i+1)+1+'. ':''}${esc(m.details.split(',')[0])}</button>`).join('')}</div><div class="row"><button class="btn a" data-tpok>Confirmar</button><button class="btn" data-tpz>Limpar</button></div>`;
+ if(r.teamPreview){const ord=b.escolha;C.innerHTML=`<b>Escolha a ordem (os primeiros entram em campo)</b><div class="sw">${side.map((m,i)=>`<button class="swb ${ord.includes(i+1)?'on':''}" data-tp="${i+1}">${mini(m.details.split(',')[0])}${ord.includes(i+1)?ord.indexOf(i+1)+1+'. ':''}${esc(m.details.split(',')[0])}</button>`).join('')}</div><div class="row"><button class="btn-liq mag" data-liq="999" data-tpok>Confirmar</button><button class="btn" data-tpz>Limpar</button></div>`;
   C.onclick=e=>{const t=e.target.closest('[data-tp]');if(t){const n=+t.dataset.tp;if(!ord.includes(n))ord.push(n);desenharControles(b)}
    if(e.target.closest('[data-tpz]')){b.escolha=[];desenharControles(b)}
    if(e.target.closest('[data-tpok]')){const resto=side.map((_,i)=>i+1).filter(n=>!ord.includes(n));escolher(b,'team '+[...ord,...resto].join(''))}};return}

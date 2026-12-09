@@ -6,7 +6,7 @@
 <title>Orbe · Showdown Lab</title>
 <meta name="claude:search" content="Caderno de estudo de Pokémon Showdown Doubles Ubers com placar e lista de partidas, botão para compartilhar cada resultado, times com sprites, mecânicas, adversários, replays e notas do vídeo. Visual de vidro líquido em tons neutros com um toque de rosa, vidro só nas barras e menus, sobre um fundo animado e desfocado, com um orbe de cristal como marca e barra flutuante embaixo no celular. Também abre o Pokémon Showdown dentro da página quando aberto no computador.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Sora:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <style>
 /* VOICE: Orbe, laboratório de batalha: doce no visual, sério nos números.
@@ -15,9 +15,9 @@
    COLOUR and TYPE: rosé #ff7eb6, lilás #a98bff, pêssego #ffb38a, menta #6fd8bd; fundo creme-rosado / ameixa noturna; Sora + Manrope.
    LAYOUT: cápsula de vidro no topo (PC) e barra flutuante embaixo (celular); conteúdo até 1180px; empilha abaixo de 760px. */
 :root{color-scheme:light dark;
---bg:light-dark(#f6f4f5,#121114);
---ink:light-dark(#1d1a1f,#f1eff2);--soft:light-dark(#6e6870,#a8a3aa);--line:light-dark(rgb(0 0 0/.08),rgb(255 255 255/.09));
---surf:light-dark(rgb(255 255 255/.82),rgb(30 28 33/.82));--acc:light-dark(#d9578f,#f08bb6);--accbg:light-dark(rgb(217 87 143/.10),rgb(240 139 182/.14));
+--bg:light-dark(#f1f1ee,#0b0b0e);
+--ink:light-dark(#141416,#f3f3ef);--soft:light-dark(#62626a,#9c9ca5);--line:light-dark(rgb(0 0 0/.08),rgb(255 255 255/.08));
+--surf:light-dark(rgb(255 255 255/.8),rgb(22 22 27/.8));--acc:light-dark(#3f7d00,#b9f53c);--accbg:light-dark(rgb(63 125 0/.10),rgb(185 245 60/.12));
 --rose:#ff7eb6;--lilac:#a98bff;--peach:#ffb38a;--mint:#6fd8bd;--sky:#8ec5ff;
 --grad:var(--acc);
 --grad-ink:#fff;
@@ -37,12 +37,12 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:96px}
 body{margin:0;color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding-bottom:96px;background:var(--bg)}
-h1,h2,h3{font-family:Sora,Manrope,sans-serif;line-height:1.08;letter-spacing:-.025em;text-wrap:balance;margin:0}
+h1,h2,h3{font-family:Unbounded,Sora,sans-serif;line-height:1.08;letter-spacing:-.025em;text-wrap:balance;margin:0}
 h1{font-size:clamp(32px,5.2vw,50px);font-weight:700}h2{font-size:clamp(22px,2.6vw,28px);font-weight:650;margin-bottom:12px}h3{font-size:17px;font-weight:600;margin:18px 0 6px}
 p{margin:0 0 10px}a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .ti{font-size:20px;line-height:1}
-.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,14px)}
+.wrap{max-width:none;margin:0;padding:0 clamp(12px,2.2vw,36px)}
 .soft{color:var(--soft)}.note{font-size:13px;color:var(--soft)}
 .hide{display:none!important}
 
@@ -53,24 +53,11 @@ p{margin:0 0 10px}a{color:inherit}button{font:inherit;color:inherit;background:n
 
 /* ===== cartões: sólidos e discretos ===== */
 .glass{position:relative;border-radius:22px;background:var(--surf);border:1px solid var(--line);box-shadow:0 1px 2px rgb(0 0 0/.04),0 10px 30px -18px var(--g-shadow)}
-/* ===== vidro líquido ===== */
-.vidro{position:relative;isolation:isolate;border-radius:28px;
- background:linear-gradient(var(--g-tint),var(--g-tint)),var(--g-body);
- -webkit-backdrop-filter:blur(22px) saturate(180%) brightness(1.06);backdrop-filter:blur(22px) saturate(180%) brightness(1.06);
- box-shadow:inset 1.5px 1.5px 0 -.5px var(--g-rim),inset -1px -1px 0 -.5px var(--g-rim2),inset 0 0 18px -6px var(--g-spec),0 1px 2px rgb(0 0 0/.04),0 16px 40px -18px var(--g-shadow)}
-/* borda de luz em gradiente (o "aro" do vidro) */
-.vidro::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;z-index:2;
- background:linear-gradient(140deg,var(--g-rim) 0%,rgb(255 255 255/0) 32%,rgb(255 255 255/0) 64%,var(--g-rim2) 82%,var(--g-rim) 100%);
- -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-/* reflexo que segue o dedo/mouse */
-.vidro::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
- background:radial-gradient(320px circle at var(--mx,30%) var(--my,-40%),rgb(255 255 255/.32),transparent 60%),linear-gradient(180deg,rgb(255 255 255/.16),transparent 45%);
- transition:background-position .2s}
-@supports (backdrop-filter:url(#x)){.refrata{-webkit-backdrop-filter:url(#lente) blur(14px) saturate(180%);backdrop-filter:url(#lente) blur(14px) saturate(180%)}}
+/*LIQUIDO_CSS*/
 .pad{padding:20px}
 
 /* ===== topo ===== */
-.top{position:sticky;top:12px;z-index:30;max-width:1180px;margin:12px auto 0;padding:0 max(4vw,14px)}
+.top{position:sticky;top:12px;z-index:30;margin:12px 0 0;padding:0 clamp(12px,2.2vw,36px)}
 .top nav{display:flex;align-items:center;gap:4px;padding:7px 8px 7px 10px;border-radius:999px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto;font:700 18px/1 Sora,sans-serif;letter-spacing:-.03em}
 .logo small{display:block;font:600 11px Manrope;color:var(--soft);letter-spacing:0;margin-top:3px}
@@ -80,7 +67,7 @@ p{margin:0 0 10px}a{color:inherit}button{font:inherit;color:inherit;background:n
 .nl:hover{background:var(--chip)}.nl:active{transform:scale(.94)}
 .nl.on,.tabbar .on{background:var(--ink);color:var(--bg)}
 .more{position:relative}
-.menu{position:absolute;right:0;top:calc(100% + 10px);display:flex;flex-direction:column;padding:6px;min-width:220px;background:linear-gradient(var(--g-tint),var(--g-tint)),var(--g-body2);z-index:40;border-radius:22px;transform-origin:top right;animation:pop .35s var(--mola)}
+.menu{position:absolute;right:0;top:calc(100% + 10px);display:flex;flex-direction:column;padding:6px;min-width:220px;z-index:40;border-radius:22px;transform-origin:top right;animation:pop .35s var(--mola)}
 .menu a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;text-decoration:none;min-height:44px;font-weight:600}
 .menu a:hover{background:var(--chip)}
 @keyframes pop{from{opacity:0;transform:scale(.9)}}
@@ -90,19 +77,21 @@ p{margin:0 0 10px}a{color:inherit}button{font:inherit;color:inherit;background:n
 main{padding-top:24px}
 .view{animation:rise .55s var(--suave) both}
 @keyframes rise{from{opacity:0;transform:translateY(12px) scale(.99)}}
-.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:center;padding:30px;overflow:hidden;border-radius:36px}
-.hero h1 b{font-weight:700;color:var(--acc)}
-.hero p{font-size:17px;color:var(--soft);max-width:50ch;margin-top:12px}
-.hero-art{position:relative;height:240px}
-.orbe{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;animation:bob 6s ease-in-out infinite;
- background:radial-gradient(circle at 32% 26%,rgb(255 255 255/.95) 0 6%,rgb(255 255 255/.25) 14%,transparent 30%),radial-gradient(circle at 70% 80%,rgb(255 255 255/.35),transparent 40%),radial-gradient(circle at 50% 60%,light-dark(#efe9ec,#2b282e),light-dark(#d9d2d6,#1d1b20));
- box-shadow:inset -18px -22px 40px rgb(0 0 0/.18),inset 10px 12px 30px rgb(255 255 255/.55),0 30px 60px -24px rgb(0 0 0/.35)}
-.orbe::before{content:"";position:absolute;left:0;right:0;top:50%;height:12px;margin-top:-6px;background:rgb(255 255 255/.45);box-shadow:0 0 12px rgb(255 255 255/.6)}
-.orbe::after{content:"";position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,rgb(255 255 255/.55) 60%);box-shadow:0 0 0 8px rgb(255 255 255/.35),0 0 24px rgb(255 255 255/.8)}
-.hero-art img{position:absolute;image-rendering:pixelated;width:92px;filter:drop-shadow(0 10px 12px rgb(120 40 100/.25));animation:nada 7s ease-in-out infinite}
-.hero-art img:nth-of-type(2){animation-delay:-2.3s}.hero-art img:nth-of-type(3){animation-delay:-4.6s}
-@keyframes bob{50%{transform:translateY(-10px) rotate(-6deg)}}
-@keyframes nada{50%{transform:translateY(-12px) rotate(3deg)}}
+.banner{position:relative;overflow:hidden;border-radius:36px;min-height:max(400px,52vh);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:20px;padding:clamp(22px,4vw,56px);background:#07070a;color:#f3f3ef;box-shadow:0 30px 70px -30px rgb(0 0 0/.6)}
+.banner .neon{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.neon path,.neon circle{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:9;filter:drop-shadow(0 0 6px currentColor)}
+.neon g{animation:deriva 14s ease-in-out infinite}.neon g:nth-child(2){animation-duration:18s;animation-direction:reverse}.neon g:nth-child(3){animation-duration:22s}
+@keyframes deriva{50%{transform:translate(18px,-14px) rotate(2deg)}}
+.bn-txt{position:relative;z-index:2;max-width:640px}
+.bn-txt h1{font-size:clamp(30px,4.4vw,60px);line-height:1.02;letter-spacing:-.03em}.bn-txt h1 b{color:var(--acc-d,#b9f53c)}
+.bn-txt p{color:#b7b7bf;font-size:17px;max-width:46ch;margin:14px 0 22px}
+.banner .row a{color:#f3f3ef}
+.bn-time{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px;justify-items:center;align-items:end}
+.bn-time img{height:clamp(70px,9vw,130px);max-width:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 12px 14px rgb(0 0 0/.6));animation:flutua 5s ease-in-out infinite}
+.bn-time img:nth-child(2n){animation-delay:-1.6s}.bn-time img:nth-child(3n){animation-delay:-3.1s}
+@keyframes flutua{50%{transform:translateY(-12px)}}
+.jogar{min-height:64px;padding:12px 34px;font-size:19px;color:#fff;background:rgb(255 255 255/.06)}.jogar .ti{font-size:24px;color:#fff}
+.banner .btn-liq:not(.jogar){color:#f3f3ef;background:rgb(255 255 255/.04)}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
 .stat{padding:16px 18px;border-radius:24px}.stat b{display:block;font:700 clamp(26px,3.4vw,36px)/1 Sora;margin-top:6px;white-space:nowrap;letter-spacing:-.03em}
 .stat span{font-size:13px;color:var(--soft);display:flex;align-items:center;gap:6px;font-weight:600}
@@ -111,7 +100,7 @@ main{padding-top:24px}
 .sec-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:28px 0 12px}.sec-h h2{margin:0}
 .btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 20px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line);transition:transform .45s var(--mola)}
 .btn:hover{transform:translateY(-2px) scale(1.02)}.btn:active{transform:scale(.95)}
-.btn.a{background:var(--acc);color:#fff;box-shadow:0 8px 20px -12px var(--acc)}
+.btn.a{background:var(--ink);color:var(--bg)}
 .btn.sm{min-height:38px;padding:6px 14px;font-size:14px}
 
 /* ===== partidas ===== */
@@ -127,7 +116,7 @@ main{padding-top:24px}
 .res{flex:none;font:700 12px Manrope;padding:5px 11px;border-radius:999px;box-shadow:inset 0 1px 0 rgb(255 255 255/.5)}
 .res.V{background:var(--okbg);color:var(--ok)}.res.D{background:var(--badbg);color:var(--bad)}.res.Q{background:var(--chip);color:var(--soft)}
 .vivo{flex:none;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--accbg);color:var(--acc)}
-@keyframes pulso{50%{box-shadow:0 0 0 5px rgb(255 126 182/.18)}}
+
 .pt-h strong{flex:1;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pt-m{font-size:13px;color:var(--soft);display:flex;gap:12px;flex-wrap:wrap;font-weight:600}
 .pt-m span{white-space:nowrap;display:inline-flex;gap:4px;align-items:center}.pt-m .ti{font-size:15px}
@@ -156,12 +145,12 @@ th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertic
 /* ===== compartilhar ===== */
 dialog{border:0;padding:0;background:transparent;color:var(--ink);max-width:min(480px,calc(100% - 24px));width:100%}
 dialog[open]{animation:pop .45s var(--mola)}
-dialog::backdrop{background:rgb(40 20 50/.28);-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%)}
-.sh{padding:20px;background:linear-gradient(var(--g-tint),var(--g-tint)),var(--g-body2);border-radius:32px}
+dialog::backdrop{background:rgb(0 0 0/.35);-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%)}
+.sh{padding:20px;border-radius:32px}
 .card-sh{border-radius:24px;padding:20px;color:#fff;position:relative;overflow:hidden;margin-bottom:14px;
  background:#1d1a1f;box-shadow:0 16px 34px -18px rgb(0 0 0/.5)}
 .card-sh .k{font:700 12px Manrope;opacity:.9}.card-sh h3{color:#fff;margin:4px 0 2px;font-size:21px}
-.card-sh .mons img{width:48px;height:48px}.card-sh .big{font:700 36px/1 Sora;letter-spacing:-.03em;color:#f08bb6}
+.card-sh .mons img{width:48px;height:48px}.card-sh .big{font:700 36px/1 Unbounded;letter-spacing:-.03em;color:#b9f53c}
 .card-sh svg{position:absolute;right:-26px;top:-26px;width:130px;opacity:.3;color:#fff}
 textarea{width:100%;min-height:96px;font:15px/1.5 Manrope;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:18px;padding:12px;resize:vertical}
 .toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,20px) scale(.9);opacity:0;padding:12px 22px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;z-index:60;transition:.45s var(--mola);pointer-events:none;}
@@ -182,9 +171,9 @@ footer{margin:40px auto 0}
 @media(max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
  .top nav .nl,.top nav .more{display:none}
- .hero{grid-template-columns:minmax(0,1fr);padding:22px}.hero-art{height:170px;order:-1}.orbe{width:140px;height:140px;margin:-70px 0 0 -70px}.orbe::after{width:40px;height:40px;margin:-20px 0 0 -20px}.hero-art img{width:72px}
+ .banner{grid-template-columns:minmax(0,1fr);border-radius:28px}.bn-time{order:-1;grid-template-columns:repeat(6,1fr)}.bn-time img{height:56px}
  .grid2{grid-template-columns:minmax(0,1fr)}
- .tabbar{display:flex;position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:30;padding:6px;border-radius:999px;background:linear-gradient(var(--g-tint),var(--g-tint)),var(--g-body2)}
+ .tabbar{display:flex;position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:30;padding:6px;border-radius:999px}
  .tabbar a,.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:999px;text-decoration:none;font-size:11px;font-weight:700;min-height:54px;justify-content:center;transition:transform .4s var(--mola)}
  .tabbar a:active,.tabbar button:active{transform:scale(.9)}
  .tabbar .menu{bottom:calc(100% + 10px);top:auto;right:0;transform-origin:bottom right}
@@ -197,16 +186,16 @@ footer{margin:40px auto 0}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pb" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#16181d" stroke-width="6"/><path d="M4 50a46 46 0 0 1 92 0Z" fill="#e3350d" stroke="#16181d" stroke-width="6"/><path d="M26 22a30 30 0 0 1 22-10" stroke="#fff" stroke-opacity=".55" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="50" cy="50" r="15" fill="#fff" stroke="#16181d" stroke-width="6"/><circle cx="50" cy="50" r="6" fill="#fff" stroke="#16181d" stroke-width="3"/></symbol>
-<symbol id="orb" viewBox="0 0 100 100"><defs><radialGradient id="og1" cx=".32" cy=".26" r=".9"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#f6e8ef"/><stop offset="1" stop-color="#d9578f"/></radialGradient><linearGradient id="og2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><circle cx="50" cy="50" r="46" fill="url(#og1)"/><rect x="4" y="46" width="92" height="8" fill="#fff" opacity=".55"/><circle cx="50" cy="50" r="14" fill="#fff" opacity=".9"/><circle cx="50" cy="50" r="7" fill="#d9578f"/><ellipse cx="38" cy="24" rx="20" ry="10" fill="url(#og2)" transform="rotate(-25 38 24)"/><circle cx="50" cy="50" r="45" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2"/></symbol>
-<filter id="lente" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".008 .012" numOctaves="2" seed="7" result="n"/><feGaussianBlur in="n" stdDeviation="2" result="nb"/><feDisplacementMap in="SourceGraphic" in2="nb" scale="38" xChannelSelector="R" yChannelSelector="G"/></filter>
+<symbol id="orb" viewBox="0 0 100 100"><defs><radialGradient id="og1" cx=".32" cy=".26" r=".9"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#e9eee0"/><stop offset="1" stop-color="#2a2d26"/></radialGradient><linearGradient id="og2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><circle cx="50" cy="50" r="46" fill="url(#og1)"/><rect x="4" y="46" width="92" height="8" fill="#fff" opacity=".55"/><circle cx="50" cy="50" r="14" fill="#fff" opacity=".9"/><circle cx="50" cy="50" r="7" fill="#b9f53c"/><ellipse cx="38" cy="24" rx="20" ry="10" fill="url(#og2)" transform="rotate(-25 38 24)"/><circle cx="50" cy="50" r="45" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2"/></symbol>
 <symbol id="pbline" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="6"><circle cx="50" cy="50" r="46"/><path d="M4 50h31M65 50h31"/><circle cx="50" cy="50" r="15"/></g></symbol></svg>
 <canvas id="fundo" aria-hidden="true"></canvas><div class="veu" aria-hidden="true"></div>
-<header class="top"><nav class="vidro refrata" aria-label="Navegação">
+<header class="top"><nav class="vidro" data-liq="999" aria-label="Navegação">
  <a class="logo" href="#inicio"><svg class="orb-logo" aria-hidden="true"><use href="#orb"/></svg><span>Orbe<small>Showdown Lab · Doubles Ubers</small></span></a>
  <a class="nl" href="#inicio" data-r="inicio"><i class="ti ti-home"></i>Início</a>
  <a class="nl" href="#partidas" data-r="partidas"><i class="ti ti-trophy"></i>Partidas</a>
  <a class="nl" href="#calc" data-r="calc"><i class="ti ti-calculator"></i>Calcs</a>
  <a class="nl" href="#jogar" data-r="jogar"><i class="ti ti-device-gamepad-2"></i>Jogar</a>
+ <span data-liq-toggle></span>
  <div class="more"><button class="nl" id="mais-b" aria-haspopup="true" aria-expanded="false"><i class="ti ti-dots"></i>Mais</button><div class="menu vidro hide" id="mais-m"></div></div>
 </nav></header>
 
@@ -214,7 +203,7 @@ footer{margin:40px auto 0}
 
 <footer class="wrap"><p class="note">Orbe · Showdown Lab, caderno pessoal de estudo. Fundo animado original, feito para este site. Sprites do Pokémon Showdown; ícones Tabler (licença MIT). Pokémon é marca da Nintendo, Game Freak e The Pokémon Company. Atualizado em <span id="hoje"></span>.</p></footer>
 
-<nav class="tabbar vidro refrata" aria-label="Navegação">
+<nav class="tabbar vidro" data-liq="999" aria-label="Navegação">
  <a href="#inicio" data-r="inicio"><i class="ti ti-home"></i>Início</a>
  <a href="#partidas" data-r="partidas"><i class="ti ti-trophy"></i>Partidas</a>
  <a href="#calc" data-r="calc"><i class="ti ti-calculator"></i>Calcs</a>
@@ -222,12 +211,12 @@ footer{margin:40px auto 0}
  <div class="more" style="flex:1;display:flex"><button id="tmais-b" aria-haspopup="true" aria-expanded="false"><i class="ti ti-dots"></i>Mais</button><div class="menu vidro hide" id="tmais-m"></div></div>
 </nav>
 
-<dialog id="dlg"><div class="sh vidro">
+<dialog id="dlg"><div class="sh vidro" data-liq="32">
  <div class="card-sh" id="sh-card"></div>
  <label class="note" for="sh-txt">Texto pra compartilhar</label>
  <textarea id="sh-txt"></textarea>
  <div class="row" style="margin-top:12px">
-  <button class="btn a" id="sh-copy"><i class="ti ti-copy"></i>Copiar</button>
+  <button class="btn-liq mag" data-liq="999" id="sh-copy"><i class="ti ti-copy"></i>Copiar</button>
   <a class="btn g" id="sh-wa" target="_blank" rel="noopener"><i class="ti ti-brand-whatsapp"></i>WhatsApp</a>
   <a class="btn g" id="sh-x" target="_blank" rel="noopener"><i class="ti ti-brand-x"></i>X</a>
   <button class="btn g" id="sh-close" aria-label="Fechar"><i class="ti ti-x"></i></button>
@@ -260,9 +249,14 @@ const cardPt=(p,i)=>`<article class="pt glass">
  <div class="pt-m"><span><i class="ti ti-user"></i>${esc(conta(p))}</span><span><i class="ti ti-calendar"></i>${esc(p.data)}</span>${p.rating?`<span><i class="ti ti-chart-line"></i>${esc(p.rating)}</span>`:""}</div>
  ${p.time_op?mons(p.time_op):""}
  <p>${esc(p.destaque)}</p>
- <div class="row"><button class="btn a sm" data-sh="${i}"><i class="ti ti-share"></i>Compartilhar</button>${p.replay?`<a class="btn g sm" href="${esc(p.replay)}" target="_blank" rel="noopener"><i class="ti ti-player-play"></i>Replay</a>`:""}</div>
+ <div class="row"><button class="btn-liq sm mag" data-liq="999" data-sh="${i}"><i class="ti ti-share"></i>Compartilhar</button>${p.replay?`<a class="btn g sm" href="${esc(p.replay)}" target="_blank" rel="noopener"><i class="ti ti-player-play"></i>Replay</a>`:""}</div>
 </article>`;
 
+const NEON=`<svg class="neon" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<g style="color:#ff4fa3"><path d="M760 -20c40 120 140 150 120 260s-130 120-90 220" stroke="#ff4fa3"/><path d="M800 -20c40 120 140 150 120 260s-130 120-90 220" stroke="#ff4fa3" opacity=".7"/><path d="M840 -20c40 120 140 150 120 260s-130 120-90 220" stroke="#ff4fa3" opacity=".45"/></g>
+<g style="color:#3dd8ff"><path d="M-20 120l90 40-30 30 110 50" stroke="#3dd8ff"/><path d="M1040 420a90 90 0 0 1 180 0" stroke="#3dd8ff"/><path d="M1070 420a60 60 0 0 1 120 0" stroke="#ffb13d"/><path d="M1100 420a30 30 0 0 1 60 0" stroke="#ff4fa3"/></g>
+<g style="color:#ffb13d"><path d="M-30 520c80-70 160 40 240-20s120-90 220-30" stroke="#ffb13d"/><path d="M520 640c30-90 110-110 180-80" stroke="#b9f53c"/><circle cx="640" cy="90" r="26" stroke="#b9f53c"/><path d="M1120 120l50-40 20 60" stroke="#fff"/></g></svg>`;
+document.addEventListener("error",e=>{const i=e.target;if(i.tagName==="IMG"&&i.dataset.fb){i.src=i.dataset.fb;i.dataset.fb=""}},true);
 let filtro="todas";
 const V={
 inicio(){
@@ -270,9 +264,10 @@ inicio(){
  const hojeW=P.filter(p=>p.conta==="walbbeerr"&&p.data===D.hoje.slice(0,5));const [wv,wd]=cont(hojeW);
  const rc=R.youlosetoclaude,rw=R.walbbeerr,tag=liveOk?'<i class="ti ti-broadcast" title="ao vivo"></i>':"";
  const t=D.times[0];
- return `<section class="hero glass"><div><h1>Até onde uma <b>IA</b> chega no Doubles Ubers?</h1><p>Placar, times e tudo que a gente aprendeu jogando, num lugar só. Compartilhe qualquer partida com um toque.</p>
- <div class="row"><a class="btn a" href="#jogar"><i class="ti ti-device-gamepad-2"></i>Jogar agora</a><a class="btn g" href="#partidas"><i class="ti ti-trophy"></i>Ver partidas</a></div></div>
- <div class="hero-art" aria-hidden="true"><div class="orbe"></div>${t.mons.slice(0,3).map((n,k)=>D.sprites[n]?`<img src="${D.sprites[n]}" alt="" style="left:${[4,30,8][k]}%;top:${[2,48,62][k]}%">`:"").join("")}</div></section>
+ const anim=n=>`<img src="https://play.pokemonshowdown.com/sprites/ani/${esc(n)}.gif" data-fb="${D.sprites[n]||""}" alt="${esc(n)}" loading="lazy">`;
+ return `<section class="banner">${NEON}<div class="bn-txt"><h1>Até onde uma <b>IA</b> chega no Doubles Ubers?</h1><p>Placar, times e tudo que a gente aprendeu jogando. Agora com a Arena: o Showdown com a nossa cara.</p>
+ <div class="row" style="gap:14px"><a class="btn-liq jogar prisma mag mag-forte" data-liq="999" href="jogar.html"><span class="aura"></span><i class="ti ti-player-play-filled"></i>Jogar</a><a class="btn-liq mag" data-liq="999" href="#partidas"><i class="ti ti-trophy"></i>Ver partidas</a></div></div>
+ <div class="bn-time" aria-hidden="true">${t.mons.map(anim).join("")}</div></section>
  <div class="stats">
   <div class="stat glass"><span><i class="ti ti-robot"></i>Claude · rating</span><b>${rc?Math.round(rc.elo):D.rating.Claude}</b></div>
   <div class="stat glass"><span><i class="ti ti-swords"></i>Claude · V-D ${tag}</span><b>${rc?rc.w+"-"+rc.l:cv+"-"+cd}</b></div>
@@ -295,7 +290,7 @@ times(){
  <div class="doc glass" style="margin-top:12px">${D.timesHtml}</div>`;
 },
 jogar(){
- if(local) return `<div class="row" style="justify-content:space-between;margin-bottom:12px"><h1>Jogar</h1><div class="row"><a class="btn a sm" href="jogar.html"><i class="ti ti-swords"></i>Arena Orbe</a><a class="btn g sm" href="${SD}" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>Abrir em outra aba</a></div></div>
+ if(local) return `<div class="row" style="justify-content:space-between;margin-bottom:12px"><h1>Jogar</h1><div class="row"><a class="btn-liq sm mag" data-liq="999" href="jogar.html"><i class="ti ti-swords"></i>Arena Orbe</a><a class="btn g sm" href="${SD}" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>Abrir em outra aba</a></div></div>
   <div class="sd glass"><iframe src="${SD}" title="Pokémon Showdown" allow="autoplay; clipboard-write"></iframe></div>`;
  return `<h1 style="margin-bottom:14px">Jogar</h1><div class="aviso glass"><div class="ico"><i class="ti ti-device-gamepad-2"></i></div><div>
   <h3 style="margin-top:0">Abra o Showdown</h3>
@@ -428,7 +423,7 @@ function go(keep){
 /* ===== fundo animado original: bolhas pastel, orbes de vidro e a equipe nadando, em loop ===== */
 {
  const cv=$("#fundo"),cx=cv.getContext("2d"),calmo=matchMedia("(prefers-reduced-motion: reduce)").matches;
- const cores=["#f2b8cf","#d9d4d8","#c9c4c8","#e8dde2","#bdb6bb","#f5e9ee"];
+ const cores=["#d9ddd2","#c8c8cc","#b9f53c","#bfc3c9","#dcdcd6","#9fe6ff"];
  const bolhas=Array.from({length:7},(_,i)=>({c:cores[i%cores.length],r:.28+Math.random()*.22,x:Math.random(),y:Math.random(),vx:.6+Math.random()*.8,vy:.5+Math.random()*.9,f:Math.random()*6.28}));
  const orbes=Array.from({length:9},()=>({x:Math.random(),y:Math.random(),r:18+Math.random()*34,s:.15+Math.random()*.35,f:Math.random()*6.28}));
  const imgs=(D.times[0]?.mons||[]).map(n=>D.sprites[n]).filter(Boolean).map(src=>{const im=new Image();im.src=src;return im});
@@ -439,9 +434,10 @@ function go(keep){
  let ult=0;
  function quadro(t){
   if(!calmo)requestAnimationFrame(quadro);
+  if(document.documentElement.classList.contains("lite")&&ult)return;
   if(t-ult<33&&!calmo)return;ult=t;const s=t/1000;
   const dark=matchMedia("(prefers-color-scheme: dark)").matches&&document.documentElement.dataset.theme!=="light"||document.documentElement.dataset.theme==="dark";
-  cx.globalCompositeOperation="source-over";cx.fillStyle=dark?"#121114":"#f6f4f5";cx.fillRect(0,0,W,H);
+  cx.globalCompositeOperation="source-over";cx.fillStyle=dark?"#0b0b0e":"#f1f1ee";cx.fillRect(0,0,W,H);
   cx.globalCompositeOperation=dark?"lighter":"multiply";
   for(const b of bolhas){const x=(b.x+.18*Math.sin(s*.11*b.vx+b.f))*W,y=(b.y+.16*Math.cos(s*.09*b.vy+b.f))*H,r=b.r*Math.max(W,H);
    const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,b.c+(dark?"30":"aa"));g.addColorStop(1,b.c+"00");cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,6.283);cx.fill()}
@@ -450,11 +446,11 @@ function go(keep){
    const g=cx.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,"rgba(255,255,255,.85)");g.addColorStop(.5,"rgba(255,255,255,.18)");g.addColorStop(1,"rgba(255,255,255,.06)");
    cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,6.283);cx.fill();cx.strokeStyle="rgba(255,255,255,.5)";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x-r,y);cx.lineTo(x+r,y);cx.stroke()}
   for(const n of nad){if(!n.im.complete)continue;const x=((n.x+s*n.s*.08)%1.2-.1)*W,y=(n.y+.05*Math.sin(s*.8+n.f))*H,z=Math.min(W,H)*.22;
-   cx.globalAlpha=dark?.35:.45;cx.imageSmoothingEnabled=false;cx.drawImage(n.im,x,y,z,z);cx.globalAlpha=1}
+   cx.globalAlpha=dark?.22:.3;cx.imageSmoothingEnabled=false;cx.drawImage(n.im,x,y,z,z);cx.globalAlpha=1}
  }
  requestAnimationFrame(quadro);
  /* reflexo do vidro segue o dedo/mouse */
- addEventListener("pointermove",e=>{const g=e.target.closest&&e.target.closest(".glass");if(!g)return;const r=g.getBoundingClientRect();g.style.setProperty("--mx",(e.clientX-r.left)+"px");g.style.setProperty("--my",(e.clientY-r.top)+"px")},{passive:true});
+ addEventListener("pointermove",e=>{const g=e.target.closest&&e.target.closest("[data-liq],.vidro");if(!g)return;const r=g.getBoundingClientRect();g.style.setProperty("--px",(e.clientX-r.left)+"px");g.style.setProperty("--py",(e.clientY-r.top)+"px")},{passive:true});
 }
 addEventListener("hashchange",()=>go());go();
 if(local)carregarAoVivo();
@@ -477,5 +473,6 @@ $("#sh-close").addEventListener("click",()=>$("#dlg").close());
 $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()});
 }
 </script>
+<script>/*LIQUIDO_JS*/</script>
 </body>
 </html>

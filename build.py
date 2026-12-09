@@ -55,7 +55,7 @@ partidas = json.loads((here / "partidas-extra.json").read_text(encoding="utf-8")
 
 sprites = {p.stem: "data:image/png;base64," + base64.b64encode(p.read_bytes()).decode() for p in (here / "sprites").glob("*.png")}
 times = [
-  {"nome": "Time atual do walbbeerr", "sub": "3V-0D em 09/12 · 1284 → 1329", "mons": ["talonflame","miraidon","calyrex-shadow","kyogre","torkoal","magearna"]},
+  {"nome": "Time atual: Sol + Chuva", "sub": "09/12 · walbbeerr 3V-0D, Claude 3V-2D", "mons": ["talonflame","miraidon","calyrex-shadow","kyogre","torkoal","magearna"]},
   {"nome": "Trick Room (walbbeerr)", "sub": "Teste A/B: 2V-1D", "mons": ["kyogre","calyrex-ice","amoonguss","magearna","annihilape","farigiraf"]},
   {"nome": "Claude v2", "sub": "Teste A/B: 1V-2D", "mons": ["kyogre","calyrex-shadow","zacian-crowned","incineroar","whimsicott","amoonguss"]},
   {"nome": "Claude v1", "sub": "Partidas 1-30: 22V-8D", "mons": ["kyogre","calyrex-shadow","zacian-crowned","incineroar","tornadus","amoonguss"]},
@@ -69,5 +69,6 @@ data = {
 }
 js = json.dumps(data, ensure_ascii=False).replace("</", r"<\/")
 page = (here / "template.html").read_text(encoding="utf-8").replace("/*DADOS*/null", js)
+page = page.replace("/*LIQUIDO_CSS*/", (here / "liquido.css").read_text(encoding="utf-8")).replace("/*LIQUIDO_JS*/", (here / "liquido.js").read_text(encoding="utf-8").replace("</", r"<\/"))
 (here / "index.html").write_text(page, encoding="utf-8")
 print("ok", len(page), "partidas:", len(partidas), "sprites:", len(sprites))
