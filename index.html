@@ -536,6 +536,10 @@ background:radial-gradient(circle,var(--fundo-tema) 44%,transparent 48%) 0 0/14p
 :root.rolou[data-theme=light] .retic{color-scheme:light}:root.rolou[data-theme=dark] .retic{color-scheme:dark}
 html[data-aparelho=celular]:root.rolou .retic{height:80px;background-size:10px 10px,auto}
 .top nav .more{border-radius:999px}.top nav.vidro .more:hover{background:transparent!important}
+/* ícones dos botões: brancos no escuro (pretos no claro); escuros só quando o botão fica amarelo */
+:root.rolou :is(.btn-liq,.btn):not(.jogar):not(.a) .ti{color:light-dark(#121212,#fff)!important}
+:root.rolou :is(.btn-liq,.btn):not(.jogar):not(.a):hover .ti{color:#121212!important}
+:root.rolou .banner .btn-liq:not(.jogar) .ti{color:#121212!important}
 
 </style>
 </head>
