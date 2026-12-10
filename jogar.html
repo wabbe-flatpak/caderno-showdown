@@ -661,6 +661,9 @@ body.sel-aberto{overflow:hidden}
 <dialog id="dlg"><div class="card"><div id="dlgTx" style="white-space:pre-wrap"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn-liq mag" data-liq="999" onclick="dlg.close()">OK</button></div></div></dialog>
 
 <script src="liquido.js?v=2" defer></script>
+<script>/* botões da Arena no mesmo vidro da tela inicial (Compartilhar / Ver aqui) */
+(()=>{const marca=()=>document.querySelectorAll('main.wrap :is(.btn,.btn-liq):not(.jogar):not(.a):not([data-liq])').forEach(b=>b.setAttribute('data-liq','999'));
+let p=0;new MutationObserver(()=>{if(p)return;p=requestAnimationFrame(()=>{p=0;marca()})}).observe(document.documentElement,{childList:true,subtree:true});marca()})();</script>
 <script>window.exports={}</script>
 <script src="https://play.pokemonshowdown.com/data/pokedex.js"></script>
 <script src="https://play.pokemonshowdown.com/data/moves.js"></script>
