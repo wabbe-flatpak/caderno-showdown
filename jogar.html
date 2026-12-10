@@ -344,6 +344,43 @@ body.vb .top:hover,body.vb .top:focus-within{opacity:1;transform:none}
 .sl-ev{margin:4px 0 0;font-size:12px;color:var(--soft)}.sl-ev.ruim{color:var(--bad);font-weight:700}
 .slot.vazio{min-height:180px;display:grid;place-items:center;align-content:center;gap:6px;border:2px dashed var(--line);background:transparent;color:var(--soft);cursor:pointer}.slot.vazio .ti{font-size:30px}.slot.vazio b{color:var(--ink)}.slot.vazio:hover{border-color:var(--acc);color:var(--acc)}
 @media(max-width:520px){.slots{grid-template-columns:1fr}.sl-top{grid-template-columns:88px 1fr auto}.sl-spr{width:88px;height:88px}.sl-spr img{max-width:84px;max-height:80px}.sl-sel{grid-template-columns:1fr 1fr}.sl-sel label:last-child{grid-column:1/-1}}
+/* ===== seletor do teambuilder ===== */
+.pk{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:6px 10px;border-radius:12px;background:var(--chip);border:1px solid var(--line);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:border-color .2s,background .2s}
+.pk:hover{border-color:var(--acc)}.pk>.ti{margin-left:auto;color:var(--soft);flex:none}
+.pk-tx{display:grid;min-width:0;flex:1}.pk-tx b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pk-tx small{font-size:11.5px;color:var(--soft);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sl-esp.pk{font:800 17px/1.2 var(--tipo,Archivo);justify-content:space-between}
+.sl-item.pk{padding-left:8px}
+.sl-sel{grid-template-columns:1fr 1fr!important}.sl-sel .pk{flex-wrap:wrap;row-gap:0;align-content:center}.sl-sel .pk>small{flex-basis:100%;font-size:11px;font-weight:700;color:var(--soft)}
+.sl-sel .pk-hab{grid-column:1/-1}.sl-sel .pk-tx{flex-direction:row;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}.sl-sel .pk-tx b{overflow:visible}
+@media(max-width:520px){.sl-id{display:contents}.sl-top{row-gap:6px}.sl-spr{grid-row:1/3}.sl-tipos{grid-column:2;align-self:end}.sl-esp.pk{grid-column:2;align-self:start}.sl-del{grid-column:3;grid-row:1}.sl-item.pk{grid-column:1/-1}}.sl-sel .pk-hab .pk-tx{display:grid}
+button.mvx{display:grid;align-content:center;min-height:50px;padding:6px 10px;text-align:left;color:var(--ink);font:inherit;cursor:pointer;border-top:0;border-right:0;border-bottom:0}button.mvx>b{font-size:14px}button.mvx .mvi{padding:2px 0 0;margin:0}button.mvx.vz{border-left:2px dashed var(--line);color:var(--soft)}
+.sel-nat{display:inline-flex;gap:4px}.sel-nat i{font-style:normal;font-size:11px;font-weight:800;padding:1px 6px;border-radius:999px}.sel-nat .mais{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok)}.sel-nat .menos{background:color-mix(in srgb,var(--bad) 22%,transparent);color:var(--bad)}
+#seletor{position:fixed;inset:0;z-index:80}#seletor[hidden]{display:none}
+.sel-fundo{position:absolute;inset:0;background:rgb(0 0 0/.55);backdrop-filter:blur(3px);animation:esIn .25s}
+.sel-caixa{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:min(720px,86vh);display:flex;flex-direction:column;border-radius:24px;background:light-dark(#fff,#16161a);border:1px solid var(--line);box-shadow:0 30px 80px -20px rgb(0 0 0/.7);overflow:hidden;animation:selIn .28s cubic-bezier(.3,1.2,.5,1)}
+@keyframes selIn{from{opacity:0;transform:translate(-50%,-46%) scale(.97)}}
+.sel-pega{display:none}
+.sel-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}.sel-h b{font:800 18px/1.2 var(--tipo,Archivo);font-stretch:110%}
+.sel-x{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--chip);font-size:18px}
+.sel-busca{display:flex;align-items:center;gap:8px;margin:4px 16px 8px;padding:0 12px;border-radius:14px;background:var(--chip);border:1px solid var(--line)}.sel-busca[hidden]{display:none}.sel-busca input{flex:1;border:0!important;background:transparent!important;min-height:44px;font-size:16px;color:var(--ink);outline:0}
+.sel-chips{display:flex;gap:6px;padding:0 16px 8px;flex-wrap:wrap}.sel-chips[hidden]{display:none}.sel-chip{padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;border:1.5px solid var(--line);color:var(--soft)}.sel-chip.on{border-color:var(--ink);color:var(--ink);background:var(--chip)}
+.sel-lista{overflow:auto;padding:4px 8px 12px;overscroll-behavior:contain;flex:1}
+.sel-op{display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;border-radius:14px;text-align:left;color:var(--ink);font:inherit;min-height:54px}
+.sel-op:hover,.sel-op:focus-visible{background:var(--chip)}.sel-op.on{background:color-mix(in srgb,var(--acc) 16%,transparent);box-shadow:inset 3px 0 0 var(--acc)}
+.sel-tx{display:grid;gap:2px;min-width:0;flex:1}.sel-tx b{font-size:15px}.sel-tx small{font-size:12.5px;color:var(--soft);line-height:1.35;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.sel-spr{width:48px;height:48px;object-fit:contain;image-rendering:pixelated;flex:none;margin:-6px 0}
+.sel-op .iico{transform:scale(1.4);margin:0 6px}
+.sel-mt{display:grid;gap:3px;flex:none;padding-left:8px;border-left:4px solid var(--tc)}
+.sel-ab{flex:none;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--chip);color:var(--soft);min-width:58px;text-align:center}
+.sel-tera{flex:none;width:52px;height:30px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--tc) 35%,transparent)}
+.sel-vazio{padding:20px;text-align:center;color:var(--soft)}
+body.sel-aberto{overflow:hidden}
+@media(max-width:760px){
+ .sel-caixa{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;max-height:86vh;border-radius:26px 26px 0 0;padding-bottom:env(safe-area-inset-bottom);animation:selSobe .3s cubic-bezier(.3,1.1,.5,1)}
+ @keyframes selSobe{from{transform:translateY(100%)}}
+ .sel-pega{display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:10px auto 0;padding:8px 0;background-clip:content-box;box-sizing:content-box}
+ .sel-h{padding-top:4px}.sel-op{min-height:58px}
+}
 </style>
 <link rel="stylesheet" href="tema.css?v=5">
 <script src="tema.js?v=5" defer></script>
@@ -718,17 +755,17 @@ function desenharCartas(){if(edit<0)return;const time=atual();while(time.length<
    <div class="sl-spr"><img src="${SPR}ani/${sid(s.especie)}.gif" alt="${esc(s.especie)}" onerror="this.onerror=null;this.src='${SPR}gen5/${sid(s.especie)}.png'"></div>
    <div class="sl-id">
     <div class="sl-tipos">${tp.map(tipoIco).join('')}${s.tera?`<span class="sl-tera" style="--tc:${TCOR[s.tera]||'#888'}">Tera ${esc(s.tera)}</span>`:''}</div>
-    <input class="sl-esp" list="dlEsp" data-k="especie" value="${esc(s.especie)}" placeholder="Espécie" aria-label="Espécie">
-    <label class="sl-item">${itemIco(s.item)}<input list="dlItm" data-k="item" value="${esc(s.item)}" placeholder="Item" aria-label="Item"></label>
+    <button class="pk sl-esp" data-pick="especie" aria-label="Trocar Pokémon">${esc(s.especie)}<span class="ti ti-chevron-down"></span></button>
+    <button class="pk sl-item" data-pick="item" aria-label="Trocar item">${itemIco(s.item)}<span class="pk-tx"><b>${esc(s.item||'Sem item')}</b><small>${esc(((window.DESCS||{}).items||{})[id(s.item)]||'')}</small></span><span class="ti ti-chevron-down"></span></button>
    </div>
    <button class="sl-del" data-del="${i}" title="Remover" aria-label="Remover ${esc(s.especie)}"><span class="ti ti-x"></span></button>
   </div>
   <div class="sl-sel">
-   <label><small>Habilidade</small><select data-k="hab">${[...new Set([s.hab,...habs].filter(Boolean))].map(h=>`<option ${h===s.hab?'selected':''}>${esc(h)}</option>`).join('')}</select></label>
-   <label><small>Natureza</small><select data-k="nat"><option value="">Neutra</option>${NATS.map(n=>`<option value="${n}" ${n===s.nat?'selected':''}>${n}${NATE[n]?` (+${STN[NATE[n][0]]} −${STN[NATE[n][1]]})`:''}</option>`).join('')}</select></label>
-   <label><small>Tera</small><select data-k="tera"><option value="">—</option>${TIPOS.map(n=>`<option ${n===s.tera?'selected':''}>${n}</option>`).join('')}</select></label>
+   <button class="pk pk-hab" data-pick="hab"><small>Habilidade</small><span class="pk-tx"><b>${esc(s.hab||'Escolher')}</b><small>${esc(((window.DESCS||{}).abilities||{})[id(s.hab)]||'')}</small></span><span class="ti ti-chevron-down"></span></button>
+   <button class="pk" data-pick="nat"><small>Natureza</small><span class="pk-tx"><b>${esc(s.nat||'Neutra')}</b>${NATE[s.nat]?`<span class="sel-nat"><i class="mais">+${STN[NATE[s.nat][0]]}</i><i class="menos">−${STN[NATE[s.nat][1]]}</i></span>`:''}</span><span class="ti ti-chevron-down"></span></button>
+   <button class="pk" data-pick="tera"><small>Tera</small><span class="pk-tx">${s.tera?`<img class="tico" src="${SPR}types/${s.tera}.png" alt="${esc(s.tera)}">`:'<b>—</b>'}</span><span class="ti ti-chevron-down"></span></button>
   </div>
-  <div class="sl-mv">${[0,1,2,3].map(j=>{const m=MOV[id(s.golpes[j]||'')];return `<label class="mvx" style="--tc:${m?TCOR[m.type]:'transparent'}"><input list="dlMov" data-g="${j}" value="${esc(s.golpes[j]||'')}" placeholder="Golpe ${j+1}" aria-label="Golpe ${j+1}">${m?`<span class="mvi">${tipoIco(m.type)}<img class="tico" src="${SPR}categories/${m.category}.png" alt="${m.category}" title="${m.category}">${m.basePower?`<b>${m.basePower}</b>`:''}</span>`:''}</label>`}).join('')}</div>
+  <div class="sl-mv">${[0,1,2,3].map(j=>{const m=MOV[id(s.golpes[j]||'')];return `<button class="mvx ${m?'':'vz'}" data-pick="g${j}" style="--tc:${m?TCOR[m.type]:'transparent'}"><b>${m?esc(m.name):esc(s.golpes[j]||'+ Golpe '+(j+1))}</b>${m?`<span class="mvi">${tipoIco(m.type)}<img class="tico" src="${SPR}categories/${m.category}.png" alt="${m.category}" title="${m.category}">${m.basePower?`<b>${m.basePower}</b>`:''}</span>`:''}</button>`}).join('')}</div>
   <div class="sl-st">${ST.map(k=>{const v=stat(k);return `<div class="st ${ne[0]===k?'mais':ne[1]===k?'menos':''}"><span class="stn">${STN[k]}${ne[0]===k?'+':ne[1]===k?'−':''}</span><span class="stb"><i style="width:${Math.min(100,v/mx*100)}%"></i></span><b>${v}</b><input type="number" min="0" max="252" step="4" data-ev="${k}" value="${s.evs[k]||0}" aria-label="EVs de ${STN[k]}"></div>`}).join('')}
    <p class="sl-ev ${tot>508?'ruim':''}">Nível ${L} · EVs ${tot}/508${tot<508?` · sobram ${508-tot}`:''}${ST.some(k=>s.ivs[k]!=null&&s.ivs[k]!==31)?' · IVs: '+ST.filter(k=>s.ivs[k]!=null&&s.ivs[k]!==31).map(k=>s.ivs[k]+' '+STN[k]).join(' / '):''}</p></div>
   </div>`}).join('')}
@@ -858,5 +895,6 @@ porHash();addEventListener('hashchange',porHash);
 <script src="arena-sd.js?v=5"></script>
 <script src="arena-plus.js?v=4"></script>
 <script src="espera.js?v=2"></script>
+<script src="seletor.js?v=1"></script>
 </body>
 </html>
