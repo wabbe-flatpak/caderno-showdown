@@ -337,13 +337,19 @@ body.vb .top:hover,body.vb .top:focus-within{opacity:1;transform:none}
 .mvx{position:relative;display:grid;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 30%,transparent),transparent 80%);border-left:4px solid var(--tc)}
 .mvx input{background:transparent!important;border:0!important;font-weight:700;padding-right:4px}.mvi{display:flex;align-items:center;gap:4px;padding:0 8px 6px;margin-top:-4px;font-size:11px}.mvi b{margin-left:auto;color:var(--soft)}
 .sl-st{display:grid;gap:4px;padding:10px 12px 12px}
-.st{display:grid;grid-template-columns:38px 1fr 34px 62px;align-items:center;gap:8px;font-size:12.5px}
+.st{display:grid;grid-template-columns:38px 1fr 34px 54px 44px;align-items:center;gap:8px;font-size:12.5px}
 .stn{font-weight:800;color:var(--soft)}.st.mais .stn{color:var(--ok)}.st.menos .stn{color:var(--bad)}
 .stb{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.stb i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--c1),var(--c2))}
 .st b{text-align:right;font-variant-numeric:tabular-nums}.st input{min-height:30px!important;padding:3px 6px!important;text-align:center;font-size:13px!important}
 .sl-ev{margin:4px 0 0;font-size:12px;color:var(--soft)}.sl-ev.ruim{color:var(--bad);font-weight:700}
 .slot.vazio{min-height:180px;display:grid;place-items:center;align-content:center;gap:6px;border:2px dashed var(--line);background:transparent;color:var(--soft);cursor:pointer}.slot.vazio .ti{font-size:30px}.slot.vazio b{color:var(--ink)}.slot.vazio:hover{border-color:var(--acc);color:var(--acc)}
 @media(max-width:520px){.slots{grid-template-columns:1fr}.sl-top{grid-template-columns:88px 1fr auto}.sl-spr{width:88px;height:88px}.sl-spr img{max-width:84px;max-height:80px}.sl-sel{grid-template-columns:1fr 1fr}.sl-sel label:last-child{grid-column:1/-1}}
+.stb{position:relative;display:flex;height:12px!important;border-radius:6px;cursor:ew-resize;touch-action:pan-y}.stb i{flex:none;border-radius:0!important}.stb i.base{border-radius:6px 0 0 6px!important}.stb i.add{background:linear-gradient(90deg,#3ddc84,#2bb673)!important;border-radius:0 6px 6px 0!important;box-shadow:0 0 8px rgb(61 220 132/.5)}
+.st input[data-ev],.st input[data-iv]{cursor:ew-resize;touch-action:pan-y;-moz-appearance:textfield}.st input::-webkit-inner-spin-button{display:none}
+.st input[data-ev]:not([value="0"]){color:#3ddc84;font-weight:800;border-color:color-mix(in srgb,#3ddc84 45%,var(--line))!important}
+.st input[data-iv]:not([value="31"]){color:var(--bad);font-weight:800}
+.st b.subiu{color:#3ddc84}.st.arrastando .stb{outline:2px solid #3ddc84;outline-offset:2px}
+.st-cab{font-size:10.5px;font-weight:700;color:var(--soft);margin-bottom:-2px}.st-cab span:nth-child(2){grid-column:2/4;opacity:.8}.st-cab span:nth-child(3),.st-cab span:nth-child(4){text-align:center}
 /* ===== seletor do teambuilder ===== */
 .pk{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:6px 10px;border-radius:12px;background:var(--chip);border:1px solid var(--line);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:border-color .2s,background .2s}
 .pk:hover{border-color:var(--acc)}.pk>.ti{margin-left:auto;color:var(--soft);flex:none}
@@ -373,7 +379,7 @@ button.mvx{display:grid;align-content:center;min-height:50px;padding:6px 10px;te
 .sel-mt{display:grid;gap:3px;flex:none;padding-left:8px;border-left:4px solid var(--tc)}
 .sel-ab{flex:none;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--chip);color:var(--soft);min-width:58px;text-align:center}
 .sel-tera{flex:none;width:52px;height:30px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--tc) 35%,transparent)}
-.sel-vazio{padding:20px;text-align:center;color:var(--soft)}
+.sel-vazio{padding:20px;text-align:center;color:var(--soft)}.sel-perto{display:flex;align-items:center;gap:6px;margin:4px 10px 6px;font-size:13px;color:var(--soft)}
 body.sel-aberto{overflow:hidden}
 @media(max-width:760px){
  .sel-caixa{left:0;right:0;top:auto;bottom:var(--kb,0px);transform:none;width:100%;max-height:calc(var(--vh,100vh) * .88);transition:bottom .15s;border-radius:26px 26px 0 0;padding-bottom:env(safe-area-inset-bottom);animation:selSobe .3s cubic-bezier(.3,1.1,.5,1)}
@@ -743,14 +749,15 @@ const NATE={Lonely:['atk','def'],Brave:['atk','spe'],Adamant:['atk','spa'],Naugh
 const SPR='https://play.pokemonshowdown.com/sprites/';
 const tipoIco=t=>`<img class="tico" src="${SPR}types/${t}.png" alt="${t}" title="${t}">`;
 const itemIco=n=>{const it=ITM[id(n)];if(!it)return '<span class="iico vazio"><span class="ti ti-backpack"></span></span>';const k=it.spritenum||0;return `<span class="iico" title="${esc(it.name)}" style="background-position:-${(k%16)*24}px -${Math.floor(k/16)*24}px"></span>`};
+function calcStat(s,k,L,ev0){const bs=(DEX[id(s.especie)]||{}).baseStats||{},ne=NATE[s.nat]||[],b=bs[k]||0,iv=s.ivs[k]??31,ev=ev0?0:+s.evs[k]||0,x=Math.floor((2*b+iv+Math.floor(ev/4))*L/100);return k==='hp'?(b===1?1:x+L+10):Math.floor((x+5)*(ne[0]===k?1.1:ne[1]===k?.9:1))}
 function desenharCartas(){if(edit<0)return;const time=atual();while(time.length<6)time.push(null);
  const L0=/vgc|champions|battlestadium/.test(TIMES[edit].formato||'')?50:100;
  $('#mCartas').innerHTML=time.map((s,i)=>{if(!s)return `<button class="slot vazio" data-add="${i}"><span class="ti ti-plus"></span><b>Adicionar Pokémon</b><small>Espaço ${i+1} de 6</small></button>`;
   const d=DEX[id(s.especie)]||{},habs=Object.values(d.abilities||{}),tp=d.types||['Normal'],L=+s.nivel||L0,ne=NATE[s.nat]||[],bs=d.baseStats||{};
   const tot=ST.reduce((a,k)=>a+(+s.evs[k]||0),0);
-  const stat=k=>{const b=bs[k]||0,iv=s.ivs[k]??31,ev=+s.evs[k]||0,x=Math.floor((2*b+iv+Math.floor(ev/4))*L/100);return k==='hp'?(b===1?1:x+L+10):Math.floor((x+5)*(ne[0]===k?1.1:ne[1]===k?.9:1))};
+  const stat=(k,ev0)=>calcStat(s,k,L,ev0);
   const mx=L===50?260:520;
-  return `<div class="slot" data-i="${i}" style="--c1:${TCOR[tp[0]]};--c2:${TCOR[tp[1]||tp[0]]}">
+  return `<div class="slot" data-i="${i}" data-l="${L}" style="--c1:${TCOR[tp[0]]};--c2:${TCOR[tp[1]||tp[0]]}">
   <div class="sl-top">
    <div class="sl-spr"><img src="${SPR}ani/${sid(s.especie)}.gif" alt="${esc(s.especie)}" onerror="this.onerror=null;this.src='${SPR}gen5/${sid(s.especie)}.png'"></div>
    <div class="sl-id">
@@ -766,11 +773,11 @@ function desenharCartas(){if(edit<0)return;const time=atual();while(time.length<
    <button class="pk" data-pick="tera"><small>Tera</small><span class="pk-tx">${s.tera?`<img class="tico" src="${SPR}types/${s.tera}.png" alt="${esc(s.tera)}">`:'<b>—</b>'}</span><span class="ti ti-chevron-down"></span></button>
   </div>
   <div class="sl-mv">${[0,1,2,3].map(j=>{const m=MOV[id(s.golpes[j]||'')];return `<button class="mvx ${m?'':'vz'}" data-pick="g${j}" style="--tc:${m?TCOR[m.type]:'transparent'}"><b>${m?esc(m.name):esc(s.golpes[j]||'+ Golpe '+(j+1))}</b>${m?`<span class="mvi">${tipoIco(m.type)}<img class="tico" src="${SPR}categories/${m.category}.png" alt="${m.category}" title="${m.category}">${m.basePower?`<b>${m.basePower}</b>`:''}</span>`:''}</button>`}).join('')}</div>
-  <div class="sl-st">${ST.map(k=>{const v=stat(k);return `<div class="st ${ne[0]===k?'mais':ne[1]===k?'menos':''}"><span class="stn">${STN[k]}${ne[0]===k?'+':ne[1]===k?'−':''}</span><span class="stb"><i style="width:${Math.min(100,v/mx*100)}%"></i></span><b>${v}</b><input type="number" min="0" max="252" step="4" data-ev="${k}" value="${s.evs[k]||0}" aria-label="EVs de ${STN[k]}"></div>`}).join('')}
+  <div class="sl-st"><div class="st st-cab"><span></span><span>Arraste para mudar</span><span>EV</span><span>IV</span></div>${ST.map(k=>{const v=stat(k);return `<div class="st ${ne[0]===k?'mais':ne[1]===k?'menos':''}"><span class="stn">${STN[k]}${ne[0]===k?'+':ne[1]===k?'−':''}</span><span class="stb" data-arr="${k}" title="Arraste para mudar os EVs"><i class="base" style="width:${Math.min(100,stat(k,1)/mx*100)}%"></i><i class="add" style="width:${Math.max(0,Math.min(100,v/mx*100)-Math.min(100,stat(k,1)/mx*100))}%"></i></span><b class="${+s.evs[k]?'subiu':''}">${v}</b><input type="number" inputmode="numeric" min="0" max="252" step="4" data-ev="${k}" value="${s.evs[k]||0}" aria-label="EVs de ${STN[k]}" title="EVs (arraste para o lado)"><input type="number" inputmode="numeric" min="0" max="31" data-iv="${k}" value="${s.ivs[k]??31}" aria-label="IVs de ${STN[k]}" title="IVs (arraste para o lado)"></div>`}).join('')}
    <p class="sl-ev ${tot>508?'ruim':''}">Nível ${L} · EVs ${tot}/508${tot<508?` · sobram ${508-tot}`:''}${ST.some(k=>s.ivs[k]!=null&&s.ivs[k]!==31)?' · IVs: '+ST.filter(k=>s.ivs[k]!=null&&s.ivs[k]!==31).map(k=>s.ivs[k]+' '+STN[k]).join(' / '):''}</p></div>
   </div>`}).join('')}
 $('#mCartas').onchange=e=>{const c=e.target.closest('.slot');if(!c||c.dataset.i==null)return;const time=atual(),s=time[+c.dataset.i],t=e.target;
- if(t.dataset.k)s[t.dataset.k]=t.value;if(t.dataset.g)s.golpes[+t.dataset.g]=t.value;if(t.dataset.ev)s.evs[t.dataset.ev]=Math.max(0,Math.min(252,+t.value||0));
+ if(t.dataset.k)s[t.dataset.k]=t.value;if(t.dataset.g)s.golpes[+t.dataset.g]=t.value;if(t.dataset.ev)s.evs[t.dataset.ev]=Math.max(0,Math.min(252,+t.value||0));if(t.dataset.iv)s.ivs[t.dataset.iv]=Math.max(0,Math.min(31,Math.round(+t.value||0)));
  if(t.dataset.k==='especie'){const d=DEX[id(t.value)];if(d){s.especie=d.name;s.hab=Object.values(d.abilities||{})[0]||''}}
  gravar(time);desenharCartas()};
 $('#mCartas').onclick=e=>{const a=e.target.closest('[data-add]'),d=e.target.closest('[data-del]');const time=atual();
@@ -895,6 +902,6 @@ porHash();addEventListener('hashchange',porHash);
 <script src="arena-sd.js?v=5"></script>
 <script src="arena-plus.js?v=4"></script>
 <script src="espera.js?v=2"></script>
-<script src="seletor.js?v=4"></script>
+<script src="seletor.js?v=5"></script>
 </body>
 </html>

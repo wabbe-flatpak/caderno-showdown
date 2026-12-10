@@ -64,14 +64,26 @@ function abre(cfg) {
 }
 function fecha() { fl.hidden = true; document.body.classList.remove('sel-aberto'); ATUAL = null; }
 let mostrados = 0;
+const okChip = (x, q, c) => !c || !x.chips || x.chips.includes(c) || (q && c !== 'dele');
+/* distância de edição (com troca de letras vizinhas), para achar o nome mesmo digitado errado */
+function dist(a, b) { const m = a.length, n = b.length, d = []; for (let i = 0; i <= m; i++) { d[i] = [i]; } for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) { d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1); } return d[m][n]; }
+function parecidos(q, base) { /* compara com o nome inteiro e com o começo do nome do mesmo tamanho do que foi digitado */
+  return base.map(x => { const n = id(x.v); return [Math.min(dist(q, n), dist(q, n.slice(0, q.length)) + 0.5), x]; })
+    .filter(([d]) => d <= Math.max(1.5, q.length / 3)).sort((a, b) => a[0] - b[0]).slice(0, 8).map(([, x]) => x); }
+let PERTO = false;
 function filtrados() { const q = id($('#selQ').value), c = ATUAL.chip;
-  return ATUAL.itens.filter(x => (!q || x.busca.includes(q)) && (!c || !x.chips || x.chips.includes(c) || (q && c !== 'dele'))); }
+  const l = ATUAL.itens.filter(x => (!q || x.busca.includes(q)) && okChip(x, q, c));
+  PERTO = false; if (l.length || q.length < 3) return l;
+  const p = parecidos(q, ATUAL.itens.filter(x => x.v && okChip(x, q, c))); PERTO = p.length > 0; return p; }
 function desenha(mais) {
   if (!ATUAL) return; const l = filtrados(), L = $('#selL');
   $('#selC').innerHTML = (ATUAL.chips || []).map(([k, t]) => `<button class="sel-chip ${k === ATUAL.chip ? 'on' : ''}" data-selc="${k}">${t}</button>`).join('');
   $('#selC').hidden = !ATUAL.chips;
   if (!mais) { mostrados = 0; L.innerHTML = ''; L.scrollTop = 0; }
   const fatia = l.slice(mostrados, mostrados + 80); mostrados += fatia.length;
+  if (!mais && PERTO) L.insertAdjacentHTML('beforeend', `<p class="sel-perto"><span class="ti ti-wand"></span>Não achei “${esc($('#selQ').value)}”. Você quis dizer:</p>`);
   L.insertAdjacentHTML('beforeend', fatia.map(x => `<button class="sel-op ${x.v === ATUAL.atual ? 'on' : ''}" role="option" data-selv="${esc(x.v)}">${x.html}</button>`).join(''));
   if (!l.length) L.innerHTML = `<p class="sel-vazio">${ATUAL.vazio || 'Nada com esse nome.'}</p>`;
 }
@@ -128,4 +140,38 @@ $('#mCartas').addEventListener('click', async e => {
     abre({titulo: `Golpe ${j + 1} de ${s.especie}`, atual: s.golpes[j] || '', chips: LS ? [['dele', 'Que ele aprende'], ['todos', 'Todos']] : null, itens: listaMov(s.especie, LS).concat([{v: '', busca: 'nenhum', chips: ['dele', 'todos'], html: '<span class="sel-tx"><b>Sem golpe</b></span>'}]),
       onPick: v => { s.golpes[j] = v; s.golpes = s.golpes.filter((g, x) => g || x < 4); grava(); }}); }
 });
+
+/* ---------- EVs e IVs: arrastar para o lado (barra ou números) ---------- */
+let arr = null;
+const mx = L => L === 50 ? 260 : 520;
+function pintaLinha(c, s, k) {
+  const L = +c.dataset.l, row = c.querySelector(`[data-ev="${k}"]`).closest('.st'), v = calcStat(s, k, L), v0 = calcStat(s, k, L, 1), M = mx(L);
+  const b0 = Math.min(100, v0 / M * 100), b1 = Math.min(100, v / M * 100);
+  row.querySelector('i.base').style.width = b0 + '%'; row.querySelector('i.add').style.width = Math.max(0, b1 - b0) + '%';
+  const b = row.querySelector('b'); b.textContent = v; b.classList.toggle('subiu', !!+s.evs[k]);
+  const e = row.querySelector('[data-ev]'), i = row.querySelector('[data-iv]');
+  e.value = s.evs[k] || 0; e.setAttribute('value', e.value); i.value = s.ivs[k] ?? 31; i.setAttribute('value', i.value);
+  const tot = ST.reduce((a, x) => a + (+s.evs[x] || 0), 0), p = c.querySelector('.sl-ev');
+  if (p) { p.classList.toggle('ruim', tot > 508); p.textContent = p.textContent.replace(/EVs \d+\/508( · sobram \d+)?/, `EVs ${tot}/508${tot < 508 ? ` · sobram ${508 - tot}` : ''}`); }
+}
+$('#mCartas').addEventListener('pointerdown', e => {
+  const t = e.target.closest('[data-arr],[data-ev],[data-iv]'); if (!t || e.button > 0) return;
+  const c = t.closest('.slot'), time = atual(), s = time[+c.dataset.i];
+  const k = t.dataset.arr || t.dataset.ev || t.dataset.iv, iv = 'iv' in t.dataset, bar = 'arr' in t.dataset;
+  const ini = iv ? (s.ivs[k] ?? 31) : (+s.evs[k] || 0), outros = ST.reduce((a, x) => a + (x === k ? 0 : +s.evs[x] || 0), 0);
+  const passo = iv ? 1 : 4, max = iv ? 31 : Math.max(0, Math.min(252, 508 - outros)), px = bar ? t.clientWidth / 63 : (iv ? 6 : 3);
+  arr = {t, c, time, s, k, iv, ini, x0: e.clientX, y0: e.clientY, passo, max, px, bar, mexeu: false, id: e.pointerId};
+});
+addEventListener('pointermove', e => {
+  if (!arr || e.pointerId !== arr.id) return; const dx = e.clientX - arr.x0;
+  if (!arr.mexeu) { if (Math.abs(dx) < 6) return; if (Math.abs(e.clientY - arr.y0) > Math.abs(dx)) { arr = null; return; }
+    arr.mexeu = true; try { arr.t.setPointerCapture(e.pointerId); } catch (x) {} arr.t.blur(); arr.t.closest('.st').classList.add('arrastando'); }
+  e.preventDefault();
+  const v = Math.max(0, Math.min(arr.max, arr.ini + Math.round(dx / arr.px) * arr.passo));
+  if (arr.iv) arr.s.ivs[arr.k] = v; else arr.s.evs[arr.k] = v;
+  pintaLinha(arr.c, arr.s, arr.k);
+}, {passive: false});
+const solta = e => { if (!arr || (e && e.pointerId !== arr.id)) return; const a = arr; arr = null;
+  if (a.mexeu) { a.t.closest('.st').classList.remove('arrastando'); gravar(a.time); desenharCartas(); } };
+addEventListener('pointerup', solta); addEventListener('pointercancel', solta);
 })();
