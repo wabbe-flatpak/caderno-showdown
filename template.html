@@ -279,7 +279,6 @@ footer{margin:40px auto 0}
 <dialog id="drp" class="dx" aria-label="Replay"><div class="sh vidro" data-liq="32"><button class="btn g sm fx" data-fecha aria-label="Fechar"><i class="ti ti-x"></i></button><div id="drp-c"></div></div></dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script>/*DOSSIE_JS*/</script>
 <script>
 {
 const D=/*DADOS*/null;
@@ -378,8 +377,6 @@ jogar(){
   <div class="row"><a class="btn a" href="${SD}" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>Abrir o Showdown</a><a class="btn g" href="https://replay.pokemonshowdown.com/" target="_blank" rel="noopener"><i class="ti ti-player-play"></i>Replays</a></div></div></div>`;
 }};
 for(const t of D.topicos)V[t.id]=()=>`<h1 style="margin-bottom:14px">${esc(t.nome)}</h1><div class="doc glass">${t.html}</div>`;
-/* Adversários: dossiê automático (replays + Arena) em cima das anotações */
-if(V.adversarios){const base=V.adversarios;V.adversarios=()=>{setTimeout(()=>window.Dossie&&Dossie.preencher(document.getElementById("dossie-auto")),0);return `<h1 style="margin-bottom:6px">Adversários</h1><p class="soft" style="margin:0 0 14px">Montado sozinho com os replays do Showdown e as batalhas da Arena: o que cada um leva, como abre e o que já mostrou.</p><div id="dossie-auto"></div><h2 style="margin:28px 0 12px">Anotações</h2>`+base().replace(/^<h1[^>]*>.*?<\/h1>/,"")}}
 
 /* ===== ao vivo: ratings e replays das duas contas (APIs públicas do Showdown) ===== */
 const CONTAS=[["walbbeerr","walbbeerr"],["youlosetoclaude","you lose to Claude"]];

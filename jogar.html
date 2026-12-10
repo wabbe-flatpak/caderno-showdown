@@ -221,6 +221,7 @@ dialog::backdrop{background:rgb(0 0 0/.35)}
  <a class="logo" href="./"><i></i>Arena</a>
  <button class="tab on" data-v="lobby"><span class="ti ti-swords"></span><span class="lb">Jogar</span></button>
  <button class="tab" data-v="times"><span class="ti ti-users-group"></span><span class="lb">Times</span></button>
+ <button class="tab" data-v="adv"><span class="ti ti-user-search"></span><span class="lb">Adversários</span></button>
  <button class="tab hide" data-v="batalha" id="tabBat"><span class="ti ti-bolt"></span><span class="lb">Batalha</span></button>
  <span data-liq-toggle></span>
  <span class="user hide" id="eu"></span>
@@ -257,6 +258,11 @@ dialog::backdrop{background:rgb(0 0 0/.35)}
 </section>
 
 <!-- ===== TIMES ===== -->
+<section id="vAdv" class="hide" style="display:grid;gap:14px">
+ <div><h2 style="margin:0 0 4px">Adversários</h2><p style="margin:0;opacity:.7">Montado sozinho com os replays do Showdown e as batalhas da Arena: o que cada um leva, como abre e o que já mostrou.</p></div>
+ <div id="dossie-auto"></div>
+</section>
+
 <section id="vTimes" class="hide" style="display:grid;gap:14px">
  <div class="card">
   <div class="row" style="justify-content:space-between"><h2 style="margin:0">Meus times</h2><div class="row"><button class="btn" id="bNovo"><span class="ti ti-plus"></span>Novo</button></div></div>
@@ -515,9 +521,9 @@ $('#bCopiar').onclick=()=>navigator.clipboard.writeText(TIMES[edit].texto).then(
 $('#bApagar').onclick=()=>{if(!confirm('Apagar "'+TIMES[edit].nome+'"?'))return;TIMES.splice(edit,1);salvarTimes();edit=-1;$('#editor').classList.add('hide');desenharTimes()};
 
 /* ---------- navegação ---------- */
-function mostrar(v){if(!EU.logado&&v!=='times'){v='login'}
- $('#vLogin').classList.toggle('hide',v!=='login');$('#vLobby').classList.toggle('hide',v!=='lobby');$('#vTimes').classList.toggle('hide',v!=='times');$('#vBatalha').classList.toggle('hide',v!=='batalha');
- $$('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));if(v==='times')desenharTimes();if(v==='lobby')desenharLobby();if(v==='batalha')desenharBatalha()}
+function mostrar(v){if(!EU.logado&&v!=='times'&&v!=='adv'){v='login'}
+ $('#vLogin').classList.toggle('hide',v!=='login');$('#vLobby').classList.toggle('hide',v!=='lobby');$('#vTimes').classList.toggle('hide',v!=='times');$('#vBatalha').classList.toggle('hide',v!=='batalha');$('#vAdv').classList.toggle('hide',v!=='adv');
+ $$('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));if(v==='times')desenharTimes();if(v==='lobby')desenharLobby();if(v==='batalha')desenharBatalha();if(v==='adv'&&window.Dossie)Dossie.preencher($('#dossie-auto'))}
 document.addEventListener('click',e=>{const t=e.target.closest('.tab,[data-go]');if(t)mostrar(t.dataset.v||t.dataset.go)});
 
 /* ---------- batalha ---------- */
