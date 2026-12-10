@@ -42,6 +42,12 @@ textarea{min-height:260px;font:13px/1.45 ui-monospace,Consolas,monospace;resize:
 .tab.on{background:var(--ink);color:var(--bg)}
 .user{font-size:13px;font-weight:700;padding:6px 11px;border-radius:999px;background:var(--accbg);color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
 .status{font-size:12px;color:var(--soft);display:flex;align-items:center;gap:6px}.dot{width:8px;height:8px;border-radius:50%;background:var(--bad)}.dot.on{background:var(--ok)}
+#vLogin{max-width:400px;margin:clamp(20px,8vh,80px) auto 0;padding:26px 24px;display:grid;gap:14px;text-align:center}
+#vLogin h2{margin:0}#vLogin .lg-ic{width:52px;height:52px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:#ffd60a;color:#121212;font-size:26px}
+#vLogin .fld{text-align:left}#vLogin input{width:100%}
+#vLogin .lg-lembra{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--soft);justify-content:flex-start;cursor:pointer}
+#vLogin #bEntrar{width:100%;justify-content:center}#vLogin .status{justify-content:center}
+#vLogin .lg-rodape{font-size:12px;color:var(--soft)}#vLogin .lg-rodape a{color:inherit;font-weight:700}
 main{padding-top:18px;display:grid;gap:14px}
 /* formatos */
 .fmts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
@@ -242,14 +248,14 @@ dialog::backdrop{background:rgb(0 0 0/.35)}
 <main class="wrap">
 <!-- ===== LOGIN ===== -->
 <section id="vLogin" class="card">
+ <div class="lg-ic"><span class="ti ti-pokeball"></span></div>
  <h2>Entrar no Showdown</h2>
- <p class="soft">A conexão de batalha é direta com o servidor do Showdown. O login passa pelo seu Worker da Cloudflare (o Showdown bloqueia login vindo de outros sites). A senha não fica salva.</p>
- <div class="grid2">
-  <label class="fld"><span>Nome</span><input id="lNome" autocomplete="username" placeholder="you lose to Claude"></label>
-  <label class="fld"><span>Senha (vazio = nome sem registro)</span><input id="lSenha" type="password" autocomplete="current-password"></label>
- </div>
- <label class="fld" style="margin-top:10px"><span>Endereço do Worker</span><input id="lWorker" placeholder="https://orbe-showdown-login.SEU-USUARIO.workers.dev"></label>
- <div class="row" style="margin-top:12px"><button class="btn-liq mag" data-liq="999" id="bEntrar"><span class="ti ti-login-2"></span>Entrar</button><span class="status"><span class="dot" id="dot"></span><span id="stx">conectando…</span></span></div>
+ <label class="fld"><span>Nome</span><input id="lNome" autocomplete="username" placeholder="you lose to Claude"></label>
+ <label class="fld"><span>Senha</span><input id="lSenha" type="password" autocomplete="current-password" placeholder="vazio = nome sem registro"></label>
+ <label class="lg-lembra"><input type="checkbox" id="lLembra" checked style="width:auto">Manter conectado por 2 dias</label>
+ <button class="btn-liq mag" data-liq="999" id="bEntrar"><span class="ti ti-login-2"></span>Entrar</button>
+ <span class="status"><span class="dot" id="dot"></span><span id="stx">conectando…</span></span>
+ <p class="lg-rodape">Não tem conta? <a href="https://play.pokemonshowdown.com/" target="_blank" rel="noopener">Registre no Showdown</a> e volte aqui.</p>
 </section>
 
 <!-- ===== LOBBY ===== -->
@@ -439,7 +445,7 @@ const enviar=(sala,msg)=>ws.readyState===1&&ws.send((sala||'')+'|'+msg);
 function receber(d){let sala='';if(d[0]==='>'){const i=d.indexOf('\n');sala=d.slice(1,i);d=d.slice(i+1)}
  const linhas=d.split('\n');if(sala.startsWith('battle-')){batalha(sala,linhas);return}
  for(const l of linhas){const p=l.split('|');switch(p[1]){
-  case 'challstr':challstr=p.slice(2).join('|');if(localStorage.getItem('orbe-nome')&&!EU.logado)$('#lNome').value=localStorage.getItem('orbe-nome');break;
+  case 'challstr':challstr=p.slice(2).join('|');if(localStorage.getItem('orbe-nome')&&!EU.logado)$('#lNome').value=localStorage.getItem('orbe-nome');autoEntrar();break;
   case 'updateuser':{const nome=p[2].trim().replace(/^[ +%@*#&~]/,''),reg=p[3]==='1';EU={nome,logado:reg&&!/^Guest /.test(nome)};
    $('#eu').textContent=nome;$('#eu').classList.toggle('hide',!EU.logado);if(EU.logado&&$('#vTimes').classList.contains('hide')&&$('#vBatalha').classList.contains('hide')){mostrar('lobby')}break}
   case 'formats':lerFormatos(p.slice(2));break;
@@ -454,15 +460,21 @@ function receber(d){let sala='';if(d[0]==='>'){const i=d.indexOf('\n');sala=d.sl
 /* ---------- login ---------- */
 const WORKER_PADRAO='https://orbe-showdown-login.walbbeerr.workers.dev';/* coloque aqui o endereço do Worker para todos os aparelhos */
 {const w=new URLSearchParams(location.search).get('worker');if(w)localStorage.setItem('orbe-worker',w)}
-$('#lWorker').value=localStorage.getItem('orbe-worker')||WORKER_PADRAO;
-$('#bEntrar').onclick=async()=>{const nome=$('#lNome').value.trim(),senha=$('#lSenha').value,w=$('#lWorker').value.trim().replace(/\/$/,'');
- if(!nome)return toast('Escreva o nome');if(!w)return toast('Falta o endereço do Worker');if(!challstr)return toast('Ainda conectando…');
- localStorage.setItem('orbe-worker',w);localStorage.setItem('orbe-nome',nome);$('#bEntrar').disabled=true;
- try{const corpo=senha?{act:'login',name:nome,pass:senha,challstr}:{act:'getassertion',userid:id(nome),challstr};
-  const r=await fetch(w,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(corpo)});let t=await r.text();
-  let assert=t;if(t[0]===']'){const j=JSON.parse(t.slice(1));if(!j.actionsuccess||!j.assertion)throw new Error(j.error||'senha errada?');assert=j.assertion}
-  if(assert.startsWith(';'))throw new Error(assert.includes(';;')?assert.split(';;')[1]:'nome registrado: precisa de senha');
-  enviar('','/trn '+nome+',0,'+assert);$('#lSenha').value=''}
+const W=()=>(localStorage.getItem('orbe-worker')||WORKER_PADRAO).replace(/\/$/,''),SESS='orbe-sessao',DIAS2=2*864e5;
+function sessao(){try{const x=JSON.parse(localStorage.getItem(SESS)||'null');if(x&&Date.now()-x.ts<DIAS2)return x}catch(e){}localStorage.removeItem(SESS);return null}
+async function entrar(nome,senha,sid,lembra){
+ const corpo=senha?{act:'login',name:nome,pass:senha,challstr}:{act:'getassertion',userid:id(nome),challstr};if(sid&&!senha)corpo.sid=sid;
+ const r=await fetch(W(),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(corpo)});let t=await r.text();
+ let assert=t;if(t[0]===']'){const j=JSON.parse(t.slice(1));if(!j.actionsuccess||!j.assertion)throw new Error(j.error||'senha errada?');assert=j.assertion}
+ if(assert.startsWith(';'))throw new Error(assert.includes(';;')?assert.split(';;')[1]:'nome registrado: precisa de senha');
+ enviar('','/trn '+nome+',0,'+assert);
+ const novoSid=r.headers.get('X-Sid')||sid||'';if(lembra&&(novoSid||!senha))localStorage.setItem(SESS,JSON.stringify({nome,sid:novoSid,ts:Date.now()}));else localStorage.removeItem(SESS)}
+async function autoEntrar(){const x=sessao();if(!x||EU.logado)return;$('#stx').textContent='entrando como '+x.nome+'…';
+ try{await entrar(x.nome,'',x.sid,true)}catch(e){localStorage.removeItem(SESS);$('#stx').textContent='conectado';aviso('Sessão expirou: entre de novo.')}}
+$('#bEntrar').onclick=async()=>{const nome=$('#lNome').value.trim(),senha=$('#lSenha').value;
+ if(!nome)return toast('Escreva o nome');if(!challstr)return toast('Ainda conectando…');
+ localStorage.setItem('orbe-nome',nome);$('#bEntrar').disabled=true;
+ try{await entrar(nome,senha,'',$('#lLembra').checked);$('#lSenha').value=''}
  catch(e){aviso('Login falhou: '+e.message)}finally{$('#bEntrar').disabled=false}};
 
 /* ---------- formatos ---------- */
