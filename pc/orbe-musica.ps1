@@ -41,13 +41,18 @@ while ($http.IsListening) {
         $fim = $tl.EndTime.TotalSeconds
         if ($fim -gt 0 -and $pos -gt $fim) { $pos = $fim }
         $o = @{ ok = $true; tem = $true; titulo = $p.Title; artista = $p.Artist; album = $p.AlbumTitle; app = $s.SourceAppUserModelId
-                tocando = $tocando; pos = [math]::Round($pos, 1); fim = [math]::Round($fim, 1); capa = $false }
+                tocando = $tocando; pos = [math]::Round($pos, 1); fim = [math]::Round($fim, 1); capa = $false
+                aleatorio = [bool]$pb.IsShuffleActive; repetir = "$($pb.AutoRepeatMode)"; pulaPos = [bool]$pb.Controls.IsPlaybackPositionEnabled }
       }
       Responde $ctx ([Text.Encoding]::UTF8.GetBytes(($o | ConvertTo-Json -Compress))) 'application/json; charset=utf-8'
     }
     elseif ($rota -eq '/cmd' -and $s) {
       $a = $ctx.Request.QueryString['a']
-      $op = switch ($a) { 'toggle' { $s.TryTogglePlayPauseAsync() } 'next' { $s.TrySkipNextAsync() } 'prev' { $s.TrySkipPreviousAsync() } default { $null } }
+      $op = switch ($a) { 'toggle' { $s.TryTogglePlayPauseAsync() } 'next' { $s.TrySkipNextAsync() } 'prev' { $s.TrySkipPreviousAsync() }
+        'shuffle' { $s.TryChangeShuffleActiveAsync(-not [bool]$s.GetPlaybackInfo().IsShuffleActive) }
+        'repeat' { $m = "$($s.GetPlaybackInfo().AutoRepeatMode)"; $prox = if ($m -eq 'None' -or -not $m) { 2 } elseif ($m -eq 'List') { 1 } else { 0 }; $s.TryChangeAutoRepeatModeAsync($prox) }
+        'seek' { $s.TryChangePlaybackPositionAsync([long]([double]$ctx.Request.QueryString['t'] * 10000000)) }
+        default { $null } }
       $ok = if ($op) { Await $op ([bool]) } else { $false }
       Responde $ctx ([Text.Encoding]::UTF8.GetBytes("{`"ok`":$("$ok".ToLower())}")) 'application/json'
     }

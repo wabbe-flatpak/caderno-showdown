@@ -574,25 +574,36 @@ body.tb-aberto{overflow:hidden}
  .lb-split:hover::after,.lb-split.on::after{background:#ffd60a}
  .lb-col .lb-chat{height:var(--chH,520px)}
 }
-/* ===== player de música: bolha de vidro (mesma lente do HUD) que dá pra arrastar pra qualquer canto ===== */
-.mp{position:fixed;z-index:70;width:300px;padding:10px 12px 12px;border-radius:24px;display:grid;gap:8px;touch-action:none;user-select:none;color:var(--ink)}
-.mp.min{width:auto;padding:8px 10px}.mp.min .mp-ctl,.mp.min .mp-bar{display:none}
-.mp-cab{display:flex;align-items:center;gap:8px;cursor:grab;min-width:0}.mp.arrasta .mp-cab{cursor:grabbing}
-.mp-disco{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#ffd60a 0 22%,#121212 24% 100%);box-shadow:inset 0 0 0 1px rgb(255 255 255/.25)}
-.mp.toca .mp-disco{animation:mpGira 3s linear infinite}@keyframes mpGira{to{transform:rotate(1turn)}}
-.mp-tx{flex:1;min-width:0;display:grid;line-height:1.2}.mp-tx b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mp-tx small{font-size:11px;color:var(--soft)}
-.mp.min .mp-tx{max-width:150px}
-.mp button{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:rgb(255 255 255/.08);border:1px solid rgb(255 255 255/.16);color:var(--ink);cursor:pointer;font-size:16px}
-.mp button:hover{background:rgb(255 255 255/.18)}.mp .mp-play{width:40px;height:40px;background:#ffd60a;color:#121212;border-color:#ffd60a;font-size:19px}
-.mp-ctl{display:flex;align-items:center;gap:6px}.mp-ctl input[type=range]{flex:1;min-width:0;accent-color:#ffd60a}
-.mp-bar{height:4px;border-radius:3px;background:rgb(255 255 255/.14);overflow:hidden}.mp-bar i{display:block;height:100%;width:0;background:#ffd60a;border-radius:3px;transition:width .5s linear}
-.mp-t{margin-left:auto;color:var(--soft);font-size:11px;font-variant-numeric:tabular-nums}
-.mp.off .mp-ctl,.mp.off .mp-bar,.mp.off .mp-play{display:none}.mp[hidden]{display:none}
-/* mesmo vidro do HUD: escuro bem transparente, aro claro, reflexo em cima; a lente forte entorta o que encosta */
-.mp.vidro{background:linear-gradient(180deg,rgb(30 30 34/.3),rgb(10 10 12/.44))!important;border:1px solid rgb(255 255 255/.34)!important;color:#f6f3e6;--soft:rgb(246 243 230/.66);--ink:#f6f3e6;
- box-shadow:inset 0 1px 0 rgb(255 255 255/.35),inset 0 -6px 14px rgb(255 255 255/.06),0 18px 40px -18px rgb(0 0 0/.7)!important;will-change:transform;transform-origin:50% 50%}
-.mp.vidro::before{content:"";position:absolute;inset:1px 18px auto;height:42%;border-radius:999px;background:linear-gradient(rgb(255 255 255/.2),transparent);pointer-events:none}
-.mp button{background:rgb(255 255 255/.1);border-color:rgb(255 255 255/.22);color:#f6f3e6}
+/* ===== player de música: cartão de vidro líquido (lente do HUD), capa à esquerda, arrastável ===== */
+.mp{position:fixed;z-index:70;width:440px;max-width:calc(100vw - 16px);padding:14px;border-radius:30px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;touch-action:none;user-select:none;cursor:grab;color:#f6f3e6;--soft:rgb(246 243 230/.7)}
+.mp.arrasta{cursor:grabbing}.mp[hidden]{display:none}
+.mp.vidro{background:linear-gradient(160deg,rgb(255 255 255/.10),rgb(20 20 26/.30) 45%,rgb(8 8 12/.42))!important;border:1px solid rgb(255 255 255/.28)!important;
+ box-shadow:inset 0 1px 0 rgb(255 255 255/.45),inset 0 -10px 24px rgb(255 255 255/.05),0 24px 50px -20px rgb(0 0 0/.75)!important;will-change:transform;transform-origin:50% 50%}
+/* aro iridescente, como luz quebrando na borda do vidro */
+.mp.vidro::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;opacity:.55;
+ background:conic-gradient(from 200deg,rgb(255 255 255/.0),rgb(120 200 255/.7),rgb(255 120 220/.55),rgb(255 230 120/.6),rgb(255 255 255/.0) 40%,rgb(255 255 255/.0) 60%,rgb(140 255 200/.5),rgb(255 255 255/.0));
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.mp-capa{width:112px;height:112px;border-radius:20px;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#ffe45c,#d39b00 45%,#3a2a00);box-shadow:0 10px 24px -10px rgb(0 0 0/.7),inset 0 0 0 1px rgb(255 255 255/.18)}
+.mp-capa img{width:100%;height:100%;object-fit:cover;display:block}.mp-capa .ti{font-size:44px;color:#121212}
+.mp-info{display:grid;gap:6px;min-width:0}
+.mp-n{font:800 21px/1.15 Sora,Manrope,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-a{font-size:15px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-2px}
+.mp-tempo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;font-size:13px;font-variant-numeric:tabular-nums;margin-top:4px}
+.mp-bar{position:relative;height:6px;border-radius:4px;background:rgb(255 255 255/.28);cursor:pointer}
+.mp-bar::before{content:"";position:absolute;inset:-8px 0}
+.mp-bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:4px;background:#fff}
+.mp-bar b{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgb(0 0 0/.4);left:0}
+.mp-ctl{display:flex;align-items:center;justify-content:space-between;margin-top:2px}
+.mp button{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:none;border:0;color:#fff;cursor:pointer;font-size:22px;padding:0;transition:transform .2s,background .2s}
+.mp button:hover{background:rgb(255 255 255/.12)}.mp button:active{transform:scale(.88)}
+.mp .mp-play{width:48px;height:48px;font-size:34px}.mp .mp-lado{font-size:20px;opacity:.85}.mp .mp-lado.on{color:#ffd60a;opacity:1}
+.mp .mp-min{position:absolute;top:6px;right:8px;width:24px;height:24px;font-size:14px;opacity:0}.mp:hover .mp-min{opacity:.7}
+/* recolhido: só capa pequena, nome e play */
+.mp.min{width:300px;grid-template-columns:auto minmax(0,1fr) auto;padding:8px 10px;gap:10px;border-radius:22px}
+.mp.min .mp-capa{width:44px;height:44px;border-radius:12px}.mp.min .mp-capa .ti{font-size:22px}
+.mp.min .mp-tempo,.mp.min .mp-ctl{display:none}.mp.min .mp-n{font-size:14px}.mp.min .mp-a{font-size:12px}
+.mp .mp-mini{display:none}.mp.min .mp-mini{display:grid}
+.mp.off .mp-tempo,.mp.off .mp-ctl,.mp.off .mp-mini{display:none!important}
 /* canto inferior direito livre em todas as abas da Arena */
 @media(min-width:761px){body.tem-mp main.wrap{padding-bottom:calc(var(--mpH,96px) + 32px)}
  body.tem-mp #vBatalha .colDir{max-height:calc(100vh - 116px - var(--mpH,96px))}}
@@ -1051,47 +1062,62 @@ $('#vivoAtt').onclick=vivoPede;setInterval(()=>{if(!$('#vLobby').classList.conta
  let tq;new ResizeObserver(()=>{if(!P.chat.style.height)return;clearTimeout(tq);tq=setTimeout(()=>{const h=Math.round(P.chat.getBoundingClientRect().height);S.style.setProperty('--chH',h+'px');P.chat.style.height='';salva({chH:h})},400)}).observe(P.chat);
 })();
 /* ---------- player de música: mostra e controla o que está tocando no PC (Spotify, YouTube Music, navegador…)
-   via o programinha pc/orbe-musica.ps1, que responde em http://localhost:8791. Arrastável; a posição fica salva. ---------- */
+   via o programinha pc/orbe-musica.ps1 (http://localhost:8791). Capa pela busca pública do iTunes. Arrastável; posição salva. ---------- */
 (()=>{const API='http://localhost:8791',fone=matchMedia('(pointer:coarse)').matches;
- const el=document.createElement('div');el.className='mp vidro'+(localStorage.getItem('orbe-mp-min')==='1'?' min':'');el.id='musica';el.dataset.liq='24';el.dataset.liqForte='';el.setAttribute('role','region');el.setAttribute('aria-label','Música tocando no PC');el.hidden=true;
- el.innerHTML=`<div class="mp-cab" title="Arraste para mover"><span class="mp-disco" aria-hidden="true"></span><span class="mp-tx"><b id="mpN">Música do PC</b><small id="mpS">procurando…</small></span><button class="mp-play" data-mp="toggle" aria-label="Tocar ou pausar"><span class="ti ti-player-play-filled"></span></button><button data-mp="min" aria-label="Recolher player"><span class="ti ti-minus"></span></button></div>
- <div class="mp-bar"><i id="mpBar"></i></div>
- <div class="mp-ctl"><button data-mp="prev" aria-label="Anterior"><span class="ti ti-player-skip-back-filled"></span></button><button data-mp="next" aria-label="Próxima"><span class="ti ti-player-skip-forward-filled"></span></button><small id="mpT" class="mp-t"></small></div>`;
+ const el=document.createElement('div');el.className='mp vidro'+(localStorage.getItem('orbe-mp-min')==='1'?' min':'');el.id='musica';el.dataset.liq='30';el.dataset.liqForte='';el.setAttribute('role','region');el.setAttribute('aria-label','Música tocando no PC');el.hidden=true;
+ el.innerHTML=`<div class="mp-capa" id="mpCapa"><span class="ti ti-music"></span></div>
+ <div class="mp-info"><div class="mp-n" id="mpN">Música do PC</div><div class="mp-a" id="mpS">procurando…</div>
+  <div class="mp-tempo"><span id="mpP">0:00</span><div class="mp-bar" id="mpBar" role="slider" aria-label="Posição da música" tabindex="0"><i></i><b></b></div><span id="mpF">0:00</span></div>
+  <div class="mp-ctl"><button class="mp-lado" data-mp="shuffle" aria-label="Aleatório"><span class="ti ti-arrows-shuffle"></span></button><button data-mp="prev" aria-label="Anterior"><span class="ti ti-player-track-prev-filled"></span></button><button class="mp-play" data-mp="toggle" aria-label="Tocar ou pausar"><span class="ti ti-player-play-filled"></span></button><button data-mp="next" aria-label="Próxima"><span class="ti ti-player-track-next-filled"></span></button><button class="mp-lado" data-mp="repeat" aria-label="Repetir"><span class="ti ti-repeat"></span></button></div></div>
+ <button class="mp-play mp-mini" data-mp="toggle" aria-label="Tocar ou pausar"><span class="ti ti-player-play-filled"></span></button>
+ <button class="mp-min" data-mp="min" aria-label="Recolher ou abrir o player"><span class="ti ti-minus"></span></button>`;
  document.body.append(el);
  const q=s=>el.querySelector(s),mmss=x=>{x=Math.max(0,Math.floor(x||0));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
  const appNome=a=>{a=String(a||'');if(/spotify/i.test(a))return 'Spotify';if(/brave/i.test(a))return 'Brave';if(/chrome/i.test(a))return 'Chrome';if(/msedge|edge/i.test(a))return 'Edge';if(/firefox/i.test(a))return 'Firefox';if(/zune|music/i.test(a))return 'Música';return a.split(/[!_]/)[0].replace(/\.exe$/i,'')};
- let on=false,ult=null,t0=0;
+ /* capa: procura a música no iTunes (só título e artista); guarda o resultado */
+ const CAPAS=(()=>{try{return JSON.parse(localStorage.getItem('orbe-mp-capas'))||{}}catch(e){return {}}})();let capaDe='';
+ async function capa(j){const k=(j.titulo||'')+'|'+(j.artista||'');if(k===capaDe)return;capaDe=k;const C=q('#mpCapa');
+  const poe=u=>{if(capaDe!==k)return;C.innerHTML=u?`<img src="${u}" alt="" referrerpolicy="no-referrer">`:'<span class="ti ti-music"></span>'};
+  if(k in CAPAS)return poe(CAPAS[k]);poe('');
+  try{const t=encodeURIComponent((j.artista||'')+' '+(j.titulo||'')),r=await fetch(`https://itunes.apple.com/search?term=${t}&entity=song&limit=1`).then(r=>r.json());
+   const u=(r.results&&r.results[0]&&r.results[0].artworkUrl100||'').replace('100x100bb','300x300bb');CAPAS[k]=u;const ks=Object.keys(CAPAS);if(ks.length>200)delete CAPAS[ks[0]];localStorage.setItem('orbe-mp-capas',JSON.stringify(CAPAS));poe(u)}catch(e){}}
+ let on=false,ult=null,t0=0,puxa=null;
  function mostra(j){ult=j;t0=performance.now();el.hidden=false;el.classList.toggle('off',!j||!j.tem);
-  if(!j){q('#mpN').textContent='Música do PC desligada';q('#mpS').textContent='Abra "Ligar Orbe Musica" (pasta pc)';el.classList.remove('toca');return}
-  if(!j.tem){q('#mpN').textContent='Nada tocando';q('#mpS').textContent='Dê play no Spotify, YouTube Music…';el.classList.remove('toca');q('#mpBar').style.width='0%';q('#mpT').textContent='';return}
-  q('#mpN').textContent=j.titulo||'Sem título';q('#mpS').textContent=[j.artista,appNome(j.app)].filter(Boolean).join(' · ');
-  el.classList.toggle('toca',j.tocando);q('[data-mp=toggle]').innerHTML=`<span class="ti ti-player-${j.tocando?'pause':'play'}-filled"></span>`;anda()}
- function anda(){const j=ult;if(!j||!j.tem)return;const pos=j.pos+(j.tocando?(performance.now()-t0)/1000:0);
-  q('#mpBar').style.width=(j.fim?Math.min(100,pos/j.fim*100):0)+'%';q('#mpT').textContent=j.fim?mmss(pos)+' / '+mmss(j.fim):''}
- setInterval(anda,500);
+  if(!j||!j.tem){q('#mpN').textContent=j?'Nada tocando':'Música do PC desligada';q('#mpS').textContent=j?'Dê play no Spotify, YouTube Music…':'Abra "Ligar Orbe Musica" (pasta pc)';capaDe='';q('#mpCapa').innerHTML='<span class="ti ti-music"></span>';return}
+  q('#mpN').textContent=j.titulo||'Sem título';q('#mpS').textContent=[j.artista,appNome(j.app)].filter(Boolean).join(' · ');capa(j);
+  el.querySelectorAll('[data-mp=toggle]').forEach(b=>b.innerHTML=`<span class="ti ti-player-${j.tocando?'pause':'play'}-filled"></span>`);
+  q('[data-mp=shuffle]').classList.toggle('on',!!j.aleatorio);const rp=q('[data-mp=repeat]');rp.classList.toggle('on',j.repetir==='List'||j.repetir==='Track');rp.innerHTML=`<span class="ti ti-${j.repetir==='Track'?'repeat-once':'repeat'}"></span>`;anda()}
+ function anda(){const j=ult;if(!j||!j.tem)return;let pos=puxa!=null?puxa:j.pos+(j.tocando?(performance.now()-t0)/1000:0);if(j.fim)pos=Math.min(pos,j.fim);
+  const pc=j.fim?pos/j.fim*100:0;q('#mpBar i').style.width=pc+'%';q('#mpBar b').style.left=pc+'%';q('#mpP').textContent=mmss(pos);q('#mpF').textContent=j.fim?mmss(j.fim):'–'}
+ setInterval(anda,250);
  async function busca(){if(document.hidden)return;try{const r=await fetch(API+'/now',{cache:'no-store'});mostra(await r.json());on=true}catch(e){on=false;if(fone&&!ult)return;mostra(null)}}
  (function laco(){busca().finally(()=>setTimeout(laco,on?1500:10000))})();
- el.addEventListener('click',async e=>{const b=e.target.closest('[data-mp]');if(!b)return;const v=b.dataset.mp;
-  if(v==='min'){el.classList.toggle('min');localStorage.setItem('orbe-mp-min',el.classList.contains('min')?'1':'0');prende();return}
-  if(!on)return;try{await fetch(API+'/cmd?a='+v,{cache:'no-store'})}catch(x){}setTimeout(busca,350)});
- /* arrastar pelo cabeçalho; posição fica salva */
+ const cmd=async a=>{if(!on)return;try{await fetch(API+'/cmd?a='+a,{cache:'no-store'})}catch(x){}setTimeout(busca,350)};
+ el.addEventListener('click',e=>{const b=e.target.closest('[data-mp]');if(!b)return;const v=b.dataset.mp;
+  if(v==='min'){el.classList.toggle('min');localStorage.setItem('orbe-mp-min',el.classList.contains('min')?'1':'0');return}cmd(v)});
+ /* barra: clicar ou arrastar a bolinha muda a posição da música */
+ const bar=q('#mpBar'),posDe=e=>{const r=bar.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*(ult&&ult.fim||0)};
+ bar.addEventListener('pointerdown',e=>{if(!ult||!ult.fim)return;e.stopPropagation();puxa=posDe(e);bar.setPointerCapture(e.pointerId);anda()});
+ bar.addEventListener('pointermove',e=>{if(puxa==null)return;puxa=posDe(e);anda()});
+ bar.addEventListener('pointerup',()=>{if(puxa==null)return;const t=puxa;puxa=null;if(ult){ult.pos=t;t0=performance.now()}cmd('seek&t='+t.toFixed(1))});
+ bar.addEventListener('keydown',e=>{if(!ult||!ult.fim)return;const d=e.key==='ArrowRight'?5:e.key==='ArrowLeft'?-5:0;if(d){e.preventDefault();const t=Math.max(0,ult.pos+(ult.tocando?(performance.now()-t0)/1000:0)+d);ult.pos=t;t0=performance.now();cmd('seek&t='+t.toFixed(1))}});
+ /* arrastar o cartão por qualquer parte que não seja botão ou barra; posição fica salva */
  const prende=()=>{if(el.hidden)return;const r=el.getBoundingClientRect();let x=parseFloat(el.style.left),y=parseFloat(el.style.top);x=Math.max(8,Math.min(innerWidth-r.width-8,x));y=Math.max(8,Math.min(innerHeight-r.height-8,y));el.style.left=x+'px';el.style.top=y+'px'};
- /* sem posição salva (ou solto perto do canto) = encaixa no canto inferior direito, que fica livre na página */
  const canto=()=>{const r=el.getBoundingClientRect();el.style.left=(innerWidth-r.width-16)+'px';el.style.top=(innerHeight-r.height-16)+'px'};
  let pos=JSON.parse(localStorage.getItem('orbe-mp-pos')||'null');const ajusta=()=>{if(!pos)canto();prende();document.body.style.setProperty('--mpH',el.offsetHeight+'px');document.body.classList.toggle('tem-mp',!el.hidden)};
- if(pos){el.style.left=pos[0]+'px';el.style.top=pos[1]+'px'}addEventListener('resize',ajusta);new ResizeObserver(ajusta).observe(el);new MutationObserver(ajusta).observe(el,{attributes:true,attributeFilter:['hidden']});
+ if(pos){el.style.left=pos[0]+'px';el.style.top=pos[1]+'px'}addEventListener('resize',ajusta);new ResizeObserver(ajusta).observe(el);new MutationObserver(ajusta).observe(el,{attributes:true,attributeFilter:['hidden','class']});
  /* gelatina: estica na direção do movimento e balança ao soltar (mola) */
- const G={x:0,y:0,vx:0,vy:0,tx:0,ty:0,px:0,py:0,on:false};
+ const G={x:0,y:0,vx:0,vy:0,tx:0,ty:0,px:0,py:0,on:false};let ar=null;
  const gel=()=>{G.vx=(G.vx+(G.tx-G.x)*.14)*.78;G.vy=(G.vy+(G.ty-G.y)*.14)*.78;G.x+=G.vx;G.y+=G.vy;G.tx*=.8;G.ty*=.8;
-  const sx=1+Math.min(.16,Math.abs(G.x))-Math.min(.08,Math.abs(G.y)*.5),sy=1+Math.min(.16,Math.abs(G.y))-Math.min(.08,Math.abs(G.x)*.5),k=G.x*G.y*.6;
+  const sx=1+Math.min(.12,Math.abs(G.x))-Math.min(.06,Math.abs(G.y)*.5),sy=1+Math.min(.12,Math.abs(G.y))-Math.min(.06,Math.abs(G.x)*.5),k=G.x*G.y*.5;
   el.style.transform=`matrix(${sx},${k},${k},${sy},0,0)`;
   if(Math.abs(G.x)+Math.abs(G.y)+Math.abs(G.vx)+Math.abs(G.vy)>.002||ar)requestAnimationFrame(gel);else{el.style.transform='';G.on=false}};
- const empurra=(dx,dy)=>{G.tx=Math.max(-.6,Math.min(.6,dx/90));G.ty=Math.max(-.6,Math.min(.6,dy/90));if(!G.on){G.on=true;requestAnimationFrame(gel)}};
- let ar=null;q('.mp-cab').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=el.getBoundingClientRect();ar={dx:e.clientX-r.left,dy:e.clientY-r.top};G.px=e.clientX;G.py=e.clientY;el.classList.add('arrasta');q('.mp-cab').setPointerCapture(e.pointerId)});
- q('.mp-cab').addEventListener('pointermove',e=>{if(!ar)return;el.style.left=(e.clientX-ar.dx)+'px';el.style.top=(e.clientY-ar.dy)+'px';prende();empurra(e.clientX-G.px,e.clientY-G.py);G.px=e.clientX;G.py=e.clientY});
+ const empurra=(dx,dy)=>{G.tx=Math.max(-.5,Math.min(.5,dx/110));G.ty=Math.max(-.5,Math.min(.5,dy/110));if(!G.on){G.on=true;requestAnimationFrame(gel)}};
+ el.addEventListener('pointerdown',e=>{if(e.target.closest('button,.mp-bar'))return;const r=el.getBoundingClientRect();ar={dx:e.clientX-r.left,dy:e.clientY-r.top};G.px=e.clientX;G.py=e.clientY;el.classList.add('arrasta');el.setPointerCapture(e.pointerId)});
+ el.addEventListener('pointermove',e=>{if(!ar)return;el.style.left=(e.clientX-ar.dx)+'px';el.style.top=(e.clientY-ar.dy)+'px';prende();empurra(e.clientX-G.px,e.clientY-G.py);G.px=e.clientX;G.py=e.clientY});
  const solta=()=>{if(!ar)return;ar=null;el.classList.remove('arrasta');G.vx-=G.x*.9;G.vy-=G.y*.9;const r=el.getBoundingClientRect();
   if(innerWidth-r.right<60&&innerHeight-r.bottom<60){pos=null;localStorage.removeItem('orbe-mp-pos');canto()}else{pos=[parseFloat(el.style.left),parseFloat(el.style.top)];localStorage.setItem('orbe-mp-pos',JSON.stringify(pos))}};
- q('.mp-cab').addEventListener('pointerup',solta);q('.mp-cab').addEventListener('pointercancel',solta);
+ el.addEventListener('pointerup',solta);el.addEventListener('pointercancel',solta);
 })();
 $('#logoArena').onclick=e=>{e.preventDefault();document.querySelector('.tab[data-v="lobby"]').click()};
 chatDesenha();
