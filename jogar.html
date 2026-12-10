@@ -289,6 +289,7 @@ dialog::backdrop{background:rgb(0 0 0/.35)}
     <div class="info"><span id="bTurno"></span><span id="bTimer"></span></div>
    </div>
    <div class="card ctr" id="ctr"></div>
+   <div class="card ds-arena hide" id="dossie"></div>
   </div>
   <div class="card">
    <div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">Registro</h3>
@@ -309,6 +310,7 @@ dialog::backdrop{background:rgb(0 0 0/.35)}
 <script src="https://play.pokemonshowdown.com/data/items.js"></script>
 <script src="https://play.pokemonshowdown.com/data/abilities.js"></script>
 <script src="https://play.pokemonshowdown.com/data/typechart.js"></script>
+<script src="dossie.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const id=s=>(''+(s||'')).toLowerCase().replace(/[^a-z0-9]+/g,'');
@@ -523,7 +525,7 @@ const FRASE={'-damage':'perdeu vida','-heal':'recuperou vida','-supereffective':
 function nomeId(ident){return (ident||'').replace(/^p\d[a-d]?: /,'')}
 function hpDe(str){if(!str)return null;const [hp,st]=str.split(' ');if(hp==='0')return {pct:0,st:'fnt',txt:'0'};const [a,b]=hp.split('/').map(Number);return {pct:b?Math.round(a/b*100):0,st:st||'',txt:b===100?a+'%':a+'/'+b}}
 function batalha(sala,linhas){let b=B[sala];if(!b){b=B[sala]={sala,eu:'',jog:{},ativos:{},log:[],req:null,turno:0,tipo:'doubles',clima:'',fim:false,escolha:[],titulo:''};salaAtiva=sala;$('#tabBat').classList.remove('hide');mostrar('batalha')}
- for(const l of linhas){const p=l.split('|'),c=p[1];if(c===undefined)continue;
+ for(const l of linhas){const p=l.split('|'),c=p[1];if(c===undefined)continue;(b.raw=b.raw||[]).push(l);
   const lg=(t,cls)=>b.log.push([t,cls||'']);
   switch(c){
    case 'init':break;case 'title':b.titulo=p[2];break;case 'gametype':b.tipo=p[2];break;
@@ -554,6 +556,9 @@ function batalha(sala,linhas){let b=B[sala];if(!b){b=B[sala]={sala,eu:'',jog:{},
    case 'c':case 'c:':{const off=c==='c:'?1:0;lg(`${p[2+off].trim()}: ${p.slice(3+off).join('|')}`,'c');break}
    case 'deinit':delete B[sala];if(salaAtiva===sala){salaAtiva='';$('#tabBat').classList.add('hide');mostrar('lobby')}return;
   }}
+ /* dossiê: o que já se sabe do adversário; ao terminar, a batalha fica anotada */
+ if(!b.dsPedido&&window.Dossie&&Object.keys(b.jog).length>1){const op=Object.values(b.jog).find(n=>id(n)!==id(EU.nome));if(op){b.dsPedido=1;Dossie.painel(op).then(h=>{b.dsHtml=h;if(sala===salaAtiva)desenharBatalha()}).catch(()=>{})}}
+ if(b.fim&&!b.dsSalvo&&window.Dossie){b.dsSalvo=1;Dossie.guardarArena(sala,b.raw.join(String.fromCharCode(10)),EU.nome)}
  if(b.log.length>400)b.log=b.log.slice(-400);if(sala===salaAtiva)desenharBatalha()}
 function cartaoMon(m,costas){if(!m)return '';const h=m.hp||{pct:100,txt:'',st:''},cl=h.pct<=20?'l':h.pct<=50?'m':'';
  return `<div class="mon ${h.st==='fnt'?'fnt':''}">${img(m.esp,costas)}<div class="hpbox"><b>${esc(m.nome)}<span>${h.txt}</span></b><div class="hp"><i class="${cl}" style="width:${h.pct}%"></i></div>${h.st&&h.st!=='fnt'||m.tera?`<div class="cond">${[h.st!=='fnt'?h.st:'',m.tera?'tera '+m.tera:''].filter(Boolean).join(' · ')}</div>`:''}</div></div>`}
@@ -563,6 +568,7 @@ function desenharBatalha(){const b=B[salaAtiva];if(!b)return;
  $('#ladoEu').innerHTML=pos.filter(x=>x.startsWith(b.eu)).map(x=>cartaoMon(b.ativos[x],true)).join('');
  if(b.prev&&!pos.length){$('#ladoOp').innerHTML=Object.entries(b.prev).filter(([k])=>k!==b.eu).map(([k,v])=>`<div class="timeline">${v.map(mini).join('')}</div>`).join('')}
  const L=$('#log'),embaixo=L.scrollHeight-L.scrollTop-L.clientHeight<40;L.innerHTML=b.log.map(([t,c])=>`<div class="${c}">${esc(t)}</div>`).join('');if(embaixo)L.scrollTop=L.scrollHeight;
+ const ds=$('#dossie');if(ds){ds.innerHTML=b.dsHtml||'';ds.classList.toggle('hide',!b.dsHtml)}
  desenharControles(b)}
 function analisar(sala){const b=B[sala];if(!b)return;const pos=Object.keys(b.ativos).sort();
  const m=k=>{const a=b.ativos[k];if(!a)return null;const d=DEX[id(a.esp)]||{};return {nome:d.name||a.esp,spe:(d.baseStats||{}).spe||0}};

@@ -1,0 +1,123 @@
+/* Dossiê de adversários: lê os replays do Showdown (e as batalhas jogadas na Arena)
+   e monta, para cada adversário, o que ele já mostrou: time, aberturas, golpes, itens, habilidades e tera.
+   Usado na aba Adversários (index) e no painel da Arena (jogar.html). */
+(() => {
+  const CONTAS = ['walbbeerr', 'youlosetoclaude'], FMT = 'gen9doublesubers';
+  const CACHE = 'orbe-dossie-v1', ARENA = 'orbe-dossie-arena';
+  const id = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const esp = s => String(s || '').split(',')[0].trim().replace(/-\*$/, '');
+  const sprId = s => esp(s).toLowerCase().replace(/[^a-z0-9-]/g, '');
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const num = s => (String(s).match(/(\d{6,})/) || [])[1] || String(s);
+  const ler = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) || v; } catch { return v; } };
+  const grava = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+  /* lê um log de batalha e devolve o que o adversário mostrou */
+  function analisa(log, t, origem, euNome) {
+    const L = String(log || '').split('\n'), jog = {}, apelido = {};
+    for (const l of L) { const p = l.split('|'); if (p[1] === 'player' && p[3]) jog[p[2]] = p[3]; }
+    const ehNosso = n => CONTAS.includes(id(n)) || (euNome && id(n) === id(euNome));
+    const eu = Object.keys(jog).find(s => ehNosso(jog[s])); if (!eu) return null;
+    const op = eu === 'p1' ? 'p2' : 'p1'; if (!jog[op]) return null;
+    const r = {op: jog[op], conta: jog[eu], t, origem, res: '?', time: [], leads: [], golpes: {}, itens: {}, habs: {}, teras: {}};
+    const add = (o, e, v) => { if (!e || !v) return; (o[e] = o[e] || []).includes(v) || o[e].push(v); };
+    const quem = ident => { const m = /^(p[12])[a-d]?: (.+)$/.exec(ident || ''); return m && m[1] === op ? apelido[m[2]] || m[2] : null; };
+    let turno = 0;
+    for (const l of L) {
+      const p = l.split('|'), c = p[1];
+      if (c === 'poke' && p[2] === op) r.time.push(esp(p[3]));
+      else if (c === 'switch' || c === 'drag' || c === 'replace' || c === 'detailschange') {
+        const m = /^(p[12])[a-d]?: (.+)$/.exec(p[2] || '');
+        if (m && m[1] === op) { apelido[m[2]] = esp(p[3]); if (!turno && c === 'switch') r.leads.push(esp(p[3])); }
+      }
+      else if (c === 'turn') turno = +p[2];
+      else if (c === 'move' && !l.includes('[from]')) add(r.golpes, quem(p[2]), p[3]);
+      else if ((c === '-item' || c === '-enditem') && !/\[from\] move: (Trick|Switcheroo|Bestow)/.test(l)) add(r.itens, quem(p[2]), p[3]);
+      else if (c === '-ability') add(r.habs, quem(p[2]), p[3]);
+      else if (c === '-terastallize') add(r.teras, quem(p[2]), p[3]);
+      else if (c === 'win') r.res = id(p[2]) === id(jog[eu]) ? 'V' : 'D';
+      const fa = /\[from\] ability: ([^|]+)\|\[of\] (p[12][a-d]?: [^|]+)/.exec(l);
+      if (fa) add(r.habs, quem(fa[2]), fa[1]);
+    }
+    return r;
+  }
+
+  /* busca os replays das duas contas; cada replay é lido uma vez e fica guardado */
+  async function carregar() {
+    const cache = ler(CACHE, {});
+    const listas = await Promise.all(CONTAS.map(c => fetch(`https://replay.pokemonshowdown.com/search.json?user=${c}&format=${FMT}`).then(r => r.ok ? r.json() : []).catch(() => [])));
+    const falta = [], vistos = new Set();
+    for (const arr of listas) for (const x of arr) { if (vistos.has(x.id)) continue; vistos.add(x.id); if (!cache[x.id]) falta.push(x); }
+    let i = 0;
+    const trab = async () => { while (i < falta.length) { const x = falta[i++];
+      try { const d = await fetch(`https://replay.pokemonshowdown.com/${x.id}.json`).then(r => r.json()); const a = analisa(d.log, x.uploadtime, 'replay:' + x.id); if (a) cache[x.id] = a; } catch {} } };
+    await Promise.all(Array.from({length: 6}, trab));
+    if (falta.length) grava(CACHE, cache);
+    return montar(cache);
+  }
+
+  /* junta replays + batalhas da Arena (sem contar a mesma batalha duas vezes) */
+  function montar(cache) {
+    const todas = new Map();
+    for (const [k, v] of Object.entries(cache || ler(CACHE, {}))) todas.set(num(k), v);
+    for (const [k, v] of Object.entries(ler(ARENA, {}))) if (!todas.has(num(k))) todas.set(num(k), v);
+    const ops = {};
+    for (const b of todas.values()) {
+      const o = ops[id(b.op)] = ops[id(b.op)] || {nome: b.op, v: 0, d: 0, ult: 0, partidas: [], mons: {}, leads: {}, golpes: {}, itens: {}, habs: {}, teras: {}};
+      o.partidas.push({t: b.t, res: b.res, conta: b.conta, origem: b.origem});
+      if (b.res === 'V') o.v++; else if (b.res === 'D') o.d++;
+      if (b.t > o.ult) { o.ult = b.t; o.nome = b.op; }
+      for (const e of new Set(b.time)) o.mons[e] = (o.mons[e] || 0) + 1;
+      if (b.leads.length) { const k = b.leads.slice(0, 2).sort().join(' + '); o.leads[k] = (o.leads[k] || 0) + 1; }
+      for (const g of ['golpes', 'itens', 'habs', 'teras']) for (const [e, vs] of Object.entries(b[g])) for (const v of vs) (o[g][e] = o[g][e] || []).includes(v) || o[g][e].push(v);
+    }
+    return ops;
+  }
+
+  /* a Arena guarda cada batalha que termina */
+  function guardarArena(sala, log, euNome) {
+    const a = analisa(log, Math.floor(Date.now() / 1000), 'arena', euNome); if (!a) return;
+    const arena = ler(ARENA, {}); arena[sala] = a; grava(ARENA, arena);
+  }
+
+  const spr = e => `<img src="https://play.pokemonshowdown.com/sprites/gen5/${sprId(e)}.png" alt="${esc(e)}" title="${esc(e)}" loading="lazy" onerror="this.style.opacity=.25">`;
+  const data = t => { const d = new Date(t * 1000); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); };
+
+  function cartao(o) {
+    const mons = Object.entries(o.mons).sort((a, b) => b[1] - a[1]);
+    const leads = Object.entries(o.leads).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const det = mons.map(([e]) => {
+      const g = o.golpes[e] || [], it = o.itens[e] || [], hb = o.habs[e] || [], te = o.teras[e] || [];
+      if (!g.length && !it.length && !hb.length && !te.length) return '';
+      const sub = [it.length ? '@ ' + it.join(' / ') : '', hb.join(' / '), te.length ? 'Tera ' + te.join(' / ') : ''].filter(Boolean);
+      return `<div class="ds-mon">${spr(e)}<div><b>${esc(e)}</b>${sub.length ? `<span>${esc(sub.join(' · '))}</span>` : ''}${g.length ? `<small>${esc(g.join(' · '))}</small>` : ''}</div></div>`;
+    }).join('');
+    const n = o.partidas.length;
+    return `<div class="ds-card" data-nome="${esc(id(o.nome))}">
+      <div class="ds-h"><b>${esc(o.nome)}</b><span class="ds-placar ${o.v >= o.d ? 'bom' : 'ruim'}">${o.v}V-${o.d}D</span></div>
+      <div class="ds-meta">${n} partida${n > 1 ? 's' : ''} · última em ${data(o.ult)}</div>
+      <div class="ds-k">Leva</div><div class="ds-time">${mons.slice(0, 12).map(([e, c]) => `<span>${spr(e)}${n > 1 ? `<i>${c}x</i>` : ''}</span>`).join('')}</div>
+      ${leads.length ? `<div class="ds-k">Abre com</div><div class="ds-leads">${leads.map(([l, c]) => `<span>${l.split(' + ').map(spr).join('')}${n > 1 ? `<i>${c}x</i>` : ''}</span>`).join('')}</div>` : ''}
+      ${det ? `<div class="ds-k">Já mostrou</div><div class="ds-det">${det}</div>` : ''}
+    </div>`;
+  }
+
+  /* aba Adversários: lista de todos, mais recentes primeiro, com busca */
+  async function preencher(el) {
+    if (!el) return;
+    el.innerHTML = '<p class="ds-carrega">Lendo os replays…</p>';
+    const ops = await carregar(), lista = Object.values(ops).sort((a, b) => b.ult - a.ult);
+    if (!lista.length) { el.innerHTML = '<p class="ds-carrega">Nenhum replay encontrado ainda.</p>'; return; }
+    el.innerHTML = `<div class="ds-topo"><input class="ds-busca" placeholder="Buscar adversário…" aria-label="Buscar adversário"><span>${lista.length} adversários</span></div><div class="ds-grade">${lista.map(cartao).join('')}</div>`;
+    el.querySelector('.ds-busca').addEventListener('input', e => { const q = id(e.target.value); el.querySelectorAll('.ds-card').forEach(c => c.hidden = q && !c.dataset.nome.includes(q)); });
+  }
+
+  /* Arena: o que se sabe do adversário desta batalha */
+  async function painel(nome) {
+    const o = (await carregar())[id(nome)];
+    if (!o) return `<div class="ds-k">Dossiê</div><p class="ds-carrega">Primeira vez contra <b>${esc(nome)}</b>. Esta batalha fica anotada.</p>`;
+    return cartao(o);
+  }
+
+  window.Dossie = {carregar, preencher, painel, guardarArena};
+})();
