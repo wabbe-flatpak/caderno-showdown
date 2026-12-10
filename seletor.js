@@ -174,4 +174,7 @@ addEventListener('pointermove', e => {
 const solta = e => { if (!arr || (e && e.pointerId !== arr.id)) return; const a = arr; arr = null;
   if (a.mexeu) { a.t.closest('.st').classList.remove('arrastando'); gravar(a.time); desenharCartas(); } };
 addEventListener('pointerup', solta); addEventListener('pointercancel', solta);
+/* brilho dos golpes segue o dedo/mouse */
+$('#mCartas').addEventListener('pointermove', e => { const m = e.target.closest('.mvx'); if (!m) return; const r = m.getBoundingClientRect();
+  m.style.setProperty('--mx', (e.clientX - r.left) + 'px'); m.style.setProperty('--my', (e.clientY - r.top) + 'px'); }, {passive: true});
 })();

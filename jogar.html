@@ -350,39 +350,39 @@ body.vb .top:hover,body.vb .top:focus-within{opacity:1;transform:none}
 .st input[data-iv]:not([value="31"]){color:var(--bad);font-weight:800}
 .st b.subiu{color:#3ddc84}.st.arrastando .stb{outline:2px solid #3ddc84;outline-offset:2px}
 .st-cab{font-size:10.5px;font-weight:700;color:var(--soft);margin-bottom:-2px}.st-cab span:nth-child(2){grid-column:2/4;opacity:.8}.st-cab span:nth-child(3),.st-cab span:nth-child(4){text-align:center}
-/* ===== vidro líquido colorido (forte). Só com o vidro ligado; "Alto desempenho" volta às áreas sólidas ===== */
-#aura{display:none}
-:root.liq #aura{display:block;position:fixed;inset:-10vmax;z-index:-1;pointer-events:none;filter:blur(60px) saturate(1.4);opacity:.5}
-#aura i{position:absolute;width:46vmax;height:46vmax;border-radius:50%;animation:auraM 26s ease-in-out infinite alternate}
-#aura i:nth-child(1){left:2%;top:4%;background:radial-gradient(circle,#ffd60a 0,transparent 62%)}
-#aura i:nth-child(2){right:0;top:18%;background:radial-gradient(circle,#ff3d9a 0,transparent 62%);animation-duration:31s;animation-delay:-8s}
-#aura i:nth-child(3){left:18%;bottom:0;background:radial-gradient(circle,#22d3ee 0,transparent 62%);animation-duration:36s;animation-delay:-15s}
-#aura i:nth-child(4){right:14%;bottom:8%;background:radial-gradient(circle,#8b5cf6 0,transparent 62%);animation-duration:29s;animation-delay:-4s}
-@keyframes auraM{0%{transform:translate(0,0) scale(1)}50%{transform:translate(8vmax,-6vmax) scale(1.18)}100%{transform:translate(-6vmax,7vmax) scale(.92)}}
-@media(prefers-reduced-motion:reduce){#aura i{animation:none}}
-:root.liq body{--lg-base:light-dark(rgb(255 255 255/.55),rgb(14 14 20/.68));--chip:light-dark(rgb(255 255 255/.42),rgb(255 255 255/.075));--line:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.14))}
-/* receita: fundo tingido translúcido + aro colorido em degradê + brilho de cima + luz interna da cor */
-:root.liq :is(.card,.slot:not(.vazio),.titem,.fmt,.sel-caixa,.bolha,dialog.rep>div){--lg:#8b5cf6;
- border:1.5px solid transparent!important;
+/* ===== teambuilder: vidro líquido colorido forte nos golpes e nas barras de EV/IV (some no "Alto desempenho") ===== */
+:root.liq #mCartas .mvx{--tc2:color-mix(in srgb,var(--tc) 60%,#fff);position:relative;isolation:isolate;overflow:hidden;border:1.5px solid transparent!important;border-radius:16px;min-height:56px;
  background:
-  linear-gradient(180deg,rgb(255 255 255/.16),transparent 38%) padding-box,
-  linear-gradient(140deg,color-mix(in srgb,var(--lg) 30%,transparent),transparent 60%,color-mix(in srgb,var(--lg) 18%,transparent)) padding-box,
-  linear-gradient(var(--lg-base),var(--lg-base)) padding-box,
-  linear-gradient(140deg,rgb(255 255 255/.85),color-mix(in srgb,var(--lg) 90%,#fff) 30%,rgb(255 255 255/.08) 55%,color-mix(in srgb,var(--lg) 70%,transparent) 85%,rgb(255 255 255/.5)) border-box!important;
- -webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);
- box-shadow:inset 0 1px 1px rgb(255 255 255/.55),inset 0 -14px 30px -18px color-mix(in srgb,var(--lg) 85%,transparent),inset 0 0 0 1px rgb(255 255 255/.04),0 24px 48px -26px color-mix(in srgb,var(--lg) 75%,#000)!important}
-:root.liq .card:nth-of-type(4n+1){--lg:#8b5cf6}:root.liq .card:nth-of-type(4n+2){--lg:#22d3ee}:root.liq .card:nth-of-type(4n+3){--lg:#ff3d9a}:root.liq .card:nth-of-type(4n){--lg:#ffb800}
-:root.liq .slot:not(.vazio){--lg:var(--c1)}:root.liq .slot .sl-top{background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 30%,transparent),color-mix(in srgb,var(--c2) 18%,transparent) 70%,transparent)}
-:root.liq .titem{--lg:#ffd60a}:root.liq .titem.on{--lg:#ffb800;outline:0;box-shadow:0 0 0 2px #ffd60a,0 12px 30px -12px #ffd60a!important}
-:root.liq .fmt:nth-child(4n+1){--lg:#ff3d9a}:root.liq .fmt:nth-child(4n+2){--lg:#22d3ee}:root.liq .fmt:nth-child(4n+3){--lg:#8b5cf6}:root.liq .fmt:nth-child(4n){--lg:#3ddc84}
-:root.liq .sel-caixa{--lg:#22d3ee}:root.liq .bolha{--lg:#ff3d9a}
-/* peças pequenas dentro dos cartões: vidro claro com aro de luz */
-:root.liq :is(.pk,.mvb,.swb,.al,.dc,.pfj,.ordem,.vel>div,.est>div,.sl-item,.slot input,.slot select,.sel-busca,.pf-t){
- background:linear-gradient(180deg,rgb(255 255 255/.13),rgb(255 255 255/.03))!important;border-color:light-dark(rgb(255 255 255/.7),rgb(255 255 255/.16))!important;
- box-shadow:inset 0 1px 0 rgb(255 255 255/.35),0 6px 16px -12px rgb(0 0 0/.5)}
-:root.liq .sl-item input{background:transparent!important;box-shadow:none}
-:root.liq .mvb:hover,:root.liq .pk:hover,:root.liq .titem:hover{filter:brightness(1.12) saturate(1.2)}
-:root.liq .sel-op:hover,:root.liq .sel-op:focus-visible{background:linear-gradient(90deg,rgb(255 255 255/.14),rgb(255 255 255/.04))}
+  linear-gradient(180deg,rgb(255 255 255/.32),rgb(255 255 255/.06) 46%,transparent 52%) padding-box,
+  radial-gradient(120% 90% at 18% 120%,color-mix(in srgb,var(--tc) 75%,transparent),transparent 70%) padding-box,
+  linear-gradient(135deg,color-mix(in srgb,var(--tc) 55%,rgb(14 14 20/.5)),color-mix(in srgb,var(--tc) 22%,rgb(14 14 20/.6))) padding-box,
+  linear-gradient(135deg,rgb(255 255 255/.95),var(--tc2) 28%,rgb(255 255 255/.12) 55%,var(--tc) 82%,rgb(255 255 255/.6)) border-box!important;
+ -webkit-backdrop-filter:blur(14px) saturate(2);backdrop-filter:blur(14px) saturate(2);
+ box-shadow:inset 0 1px 1px rgb(255 255 255/.7),inset 0 -10px 18px -10px color-mix(in srgb,var(--tc) 90%,#fff),0 10px 24px -12px color-mix(in srgb,var(--tc) 85%,#000),0 0 0 1px rgb(0 0 0/.15)!important;
+ transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .3s,filter .3s}
+:root.liq #mCartas .mvx>b{color:#fff!important;text-shadow:0 1px 2px rgb(0 0 0/.55)}
+:root.liq #mCartas .mvx .mvi b{color:rgb(255 255 255/.85)!important;text-shadow:0 1px 2px rgb(0 0 0/.5)}
+:root.liq #mCartas .mvx::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+ background:radial-gradient(160px circle at var(--mx,30%) var(--my,-20%),rgb(255 255 255/.45),transparent 60%)}
+:root.liq #mCartas .mvx:hover{transform:translateY(-2px) scale(1.02);filter:saturate(1.25) brightness(1.08)}
+:root.liq #mCartas .mvx:active{transform:scale(.97)}
+:root.liq #mCartas .mvx.vz{background:linear-gradient(180deg,rgb(255 255 255/.12),rgb(255 255 255/.03)) padding-box,linear-gradient(135deg,rgb(255 255 255/.5),rgb(255 255 255/.08),rgb(255 255 255/.4)) border-box!important;box-shadow:inset 0 1px 0 rgb(255 255 255/.3)!important;border-style:dashed!important}
+:root.liq #mCartas .mvx.vz>b{color:var(--soft)!important;text-shadow:none}
+/* barras: tubo de vidro com o status como gel brilhante; o que os EVs somam é gel verde */
+:root.liq #mCartas .stb{height:16px!important;border-radius:999px!important;padding:2px;overflow:hidden;
+ background:linear-gradient(180deg,rgb(0 0 0/.35),rgb(255 255 255/.06))!important;
+ box-shadow:inset 0 2px 4px rgb(0 0 0/.45),inset 0 -1px 0 rgb(255 255 255/.25),0 0 0 1px rgb(255 255 255/.16)}
+:root.liq #mCartas .stb i{position:relative;height:100%!important}
+:root.liq #mCartas .stb i.base{border-radius:999px 0 0 999px!important;background:linear-gradient(180deg,rgb(255 255 255/.6),rgb(255 255 255/.08) 50%,rgb(0 0 0/.12)),linear-gradient(90deg,var(--c1),var(--c2))!important;box-shadow:0 0 10px -2px var(--c1)}
+:root.liq #mCartas .stb i.add{border-radius:0 999px 999px 0!important;background:linear-gradient(180deg,rgb(255 255 255/.7),rgb(255 255 255/.1) 50%,rgb(0 0 0/.1)),linear-gradient(90deg,#3ddc84,#00f5a0)!important;box-shadow:0 0 14px #3ddc84,0 0 4px #3ddc84!important}
+:root.liq #mCartas .stb:has(i.add[style*="width:0%"],i.add[style*="width: 0%"]) i.base{border-radius:999px!important}
+:root.liq #mCartas .st.arrastando .stb{outline:0;box-shadow:inset 0 2px 4px rgb(0 0 0/.45),0 0 0 2px #3ddc84,0 0 18px #3ddc84}
+/* números de EV/IV: pílulas de vidro; verde quando tem EV, vermelho quando o IV é menor que 31 */
+:root.liq #mCartas .st input{border:1.5px solid transparent!important;border-radius:999px!important;color:var(--ink);
+ background:linear-gradient(180deg,rgb(255 255 255/.22),rgb(255 255 255/.04)) padding-box,linear-gradient(135deg,rgb(255 255 255/.7),rgb(255 255 255/.08),rgb(255 255 255/.4)) border-box!important;
+ box-shadow:inset 0 1px 0 rgb(255 255 255/.4),0 4px 10px -6px rgb(0 0 0/.6)}
+:root.liq #mCartas .st input[data-ev]:not([value="0"]){color:#eafff3!important;background:linear-gradient(180deg,rgb(255 255 255/.35),rgb(255 255 255/.05) 50%,transparent) padding-box,linear-gradient(135deg,color-mix(in srgb,#3ddc84 70%,#0e0e10),color-mix(in srgb,#00b36b 55%,#0e0e10)) padding-box,linear-gradient(135deg,#fff,#3ddc84 40%,rgb(255 255 255/.15),#00f5a0) border-box!important;box-shadow:inset 0 1px 0 rgb(255 255 255/.6),0 0 14px -2px #3ddc84!important;text-shadow:0 1px 2px rgb(0 0 0/.4)}
+:root.liq #mCartas .st input[data-iv]:not([value="31"]){color:#fff!important;background:linear-gradient(180deg,rgb(255 255 255/.3),transparent 55%) padding-box,linear-gradient(135deg,color-mix(in srgb,#ff4d6d 70%,#0e0e10),color-mix(in srgb,#c9184a 60%,#0e0e10)) padding-box,linear-gradient(135deg,#fff,#ff4d6d 40%,rgb(255 255 255/.15),#ff8fa3) border-box!important;box-shadow:inset 0 1px 0 rgb(255 255 255/.5),0 0 12px -2px #ff4d6d!important}
 /* ===== seletor do teambuilder ===== */
 .pk{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:6px 10px;border-radius:12px;background:var(--chip);border:1px solid var(--line);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:border-color .2s,background .2s}
 .pk:hover{border-color:var(--acc)}.pk>.ti{margin-left:auto;color:var(--soft);flex:none}
@@ -425,7 +425,6 @@ body.sel-aberto{overflow:hidden}
 <script src="tema.js?v=6" defer></script>
 </head>
 <body>
-<div id="aura" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <header class="top"><nav class="vidro" data-liq="999">
  <a class="logo" href="./"><i></i>Orbe Arena</a>
  <button class="tab on" data-v="lobby"><span class="ti ti-swords"></span><span class="lb">Jogar</span></button>
@@ -936,6 +935,6 @@ porHash();addEventListener('hashchange',porHash);
 <script src="arena-sd.js?v=5"></script>
 <script src="arena-plus.js?v=5"></script>
 <script src="espera.js?v=2"></script>
-<script src="seletor.js?v=5"></script>
+<script src="seletor.js?v=6"></script>
 </body>
 </html>
