@@ -57,8 +57,8 @@ html[data-t=dark] .statbar strong{color:#f6f3e6;text-shadow:#000 1px 1px 0,#000 
 <body>
 <div id="wrap"><div class="battle"></div><div class="battle-log"></div></div>
 <script>
-const tema = () => { let t = ''; try { t = localStorage.getItem('orbe-tema') || ''; } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; document.documentElement.dataset.t = t; };
-tema(); addEventListener('storage', e => { if (e.key === 'orbe-tema') tema(); }); matchMedia('(prefers-color-scheme: light)').addEventListener('change', tema);
+const tema = () => { try { const c = JSON.parse(localStorage.getItem('orbe-pers') || '{}').cor; document.documentElement.style.setProperty('--y', c || '#ffd60a'); } catch (e) {} let t = ''; try { t = localStorage.getItem('orbe-tema') || ''; } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; document.documentElement.dataset.t = t; };
+tema(); addEventListener('storage', e => { if (e.key === 'orbe-tema' || e.key === 'orbe-pers') tema(); }); matchMedia('(prefers-color-scheme: light)').addEventListener('change', tema);
 let battle = null, lado = '';
 const AUD_K = 'orbe-sd-audio';
 const audLe = () => { try { return Object.assign({mus: false, sfx: true, vol: 40}, JSON.parse(localStorage.getItem(AUD_K) || '{}')); } catch (e) { return {mus: false, sfx: true, vol: 40}; } };

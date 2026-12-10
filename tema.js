@@ -297,3 +297,96 @@
     b.style.setProperty('--py', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
   }, {passive: true});
 })();
+
+/* personalização do site (aba Personalizar): cor de destaque, fonte, texto, cantos, fundo, animações, cursor.
+   Vale para todas as páginas que carregam tema.js. A cor é trocada reescrevendo as regras de CSS já carregadas. */
+(() => {
+  const H = document.documentElement, K = 'orbe-pers';
+  const PADRAO = {cor: '#ffd60a', fonte: 'Orbe', texto: 1, cantos: 1, fundo: 'pontos', anim: 'normal', cursor: 'site'};
+  const FONTES = {Orbe: '', Unbounded: 'Unbounded:wght@600;700;800', Sora: 'Sora:wght@600;700;800', 'Space Grotesk': 'Space+Grotesk:wght@600;700', 'Press Start 2P': 'Press+Start+2P', Fraunces: 'Fraunces:wght@700;800;900', Bungee: 'Bungee'};
+  const le = () => { try { return {...PADRAO, ...JSON.parse(localStorage.getItem(K) || '{}')}; } catch (e) { return {...PADRAO}; } };
+  const hex = h => { h = h.replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+  const mix = (c, alvo, t) => c.map((v, i) => Math.round(v + (alvo[i] - v) * t));
+  const toHex = c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+  // tons do amarelo original -> tons da cor escolhida
+  const TONS = [['ffd60a', 0], ['ffd000', ['p', .04]], ['ffe45c', ['b', .35]], ['c99a00', ['p', .25]], ['fff3a6', ['b', .6]], ['fff6c2', ['b', .7]], ['fffbe0', ['b', .85]]];
+  let mapa = [];
+  const montaMapa = cor => {
+    const c = hex(cor);
+    mapa = TONS.map(([o, t]) => { const n = t === 0 ? c : mix(c, t[0] === 'b' ? [255, 255, 255] : [0, 0, 0], t[1]); return [hex(o), n]; });
+  };
+  const trocaCor = v => {
+    for (const [o, n] of mapa) {
+      const oh = toHex(o).slice(1), nh = toHex(n).slice(1);
+      v = v.replace(new RegExp('rgba?\\(\\s*' + o.join(',\\s*') + '(\\s*[,/]\\s*[\\d.%]+)?\\s*\\)', 'gi'), (m, a) => a ? `rgba(${n.join(', ')}${a.replace('/', ',')})` : `rgb(${n.join(', ')})`)
+        .replace(new RegExp('#' + oh + '\\b', 'gi'), '#' + nh).replace(new RegExp('%23' + oh, 'gi'), '%23' + nh);
+    }
+    return v;
+  };
+  const ALVO = /ffd60a|ffd000|ffe45c|c99a00|fff3a6|fff6c2|fffbe0|255,\s*214,\s*10|255,\s*208,\s*0|255,\s*228,\s*92|201,\s*154,\s*0|255,\s*243,\s*166|255,\s*246,\s*194|255,\s*251,\s*224/i;
+  const RAD = /radius$/, FONTE_RX = /Unbounded|Archivo/;
+  const orig = new WeakMap();
+  let cfg = le();
+  const transforma = (p, v) => {
+    if (cfg.cor.toLowerCase() !== PADRAO.cor) v = trocaCor(v);
+    if (cfg.fonte !== 'Orbe' && FONTE_RX.test(v)) v = v.replace(/"?(Unbounded|Archivo)"?/g, `"${cfg.fonte}"`);
+    if (cfg.cantos !== 1 && RAD.test(p)) v = v.replace(/(\d*\.?\d+)px/g, (m, n) => Math.round(n * cfg.cantos * 10) / 10 + 'px');
+    return v;
+  };
+  const walk = (rules, fn) => { for (const r of rules) { if (r.style) fn(r.style); if (r.cssRules) walk(r.cssRules, fn); } };
+  const css = () => {
+    for (const sh of document.styleSheets) {
+      let rs; try { rs = sh.cssRules; } catch (e) { continue; }
+      walk(rs, st => {
+        let m = orig.get(st);
+        if (!m) {
+          m = [];
+          for (let i = 0; i < st.length; i++) { const p = st[i], v = st.getPropertyValue(p); if (ALVO.test(v) || FONTE_RX.test(v) || (RAD.test(p) && /px/.test(v))) m.push([p, v, st.getPropertyPriority(p)]); }
+          orig.set(st, m);
+        }
+        for (const [p, v, pr] of m) { const n = transforma(p, v); if (st.getPropertyValue(p) !== n) st.setProperty(p, n, pr); }
+      });
+    }
+  };
+  // cores escritas direto no HTML/SVG (fill, stop-color, style)
+  const origA = new WeakMap(), ATTR = ['fill', 'stroke', 'stop-color', 'style'];
+  const attrs = raiz => {
+    const sel = '[fill],[stroke],[stop-color],[style]', els = raiz.querySelectorAll ? [...(raiz.matches && raiz.matches(sel) ? [raiz] : []), ...raiz.querySelectorAll(sel)] : [];
+    for (const el of els) {
+      if (el.closest('[data-pers-fixo]')) continue;
+      let m = origA.get(el);
+      if (!m) { m = []; for (const a of ATTR) { const v = el.getAttribute(a); if (v && ALVO.test(v)) m.push([a, v]); } origA.set(el, m); }
+      for (const [a, v] of m) { const n = cfg.cor.toLowerCase() !== PADRAO.cor ? trocaCor(v) : v; if (el.getAttribute(a) !== n) el.setAttribute(a, n); }
+    }
+  };
+  let tocado = false, pend = 0;
+  const fonte = f => {
+    if (!FONTES[f] || document.getElementById('pers-fonte-' + f.replace(/\W/g, ''))) return;
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.id = 'pers-fonte-' + f.replace(/\W/g, '');
+    l.href = 'https://fonts.googleapis.com/css2?family=' + FONTES[f] + '&display=swap'; document.head.append(l);
+  };
+  const aplica = () => {
+    cfg = le(); montaMapa(cfg.cor); fonte(cfg.fonte);
+    const padrao = cfg.cor.toLowerCase() === PADRAO.cor && cfg.fonte === 'Orbe' && cfg.cantos === 1;
+    if (!padrao || tocado) { css(); attrs(document); tocado = true; }
+    H.style.zoom = cfg.texto === 1 ? '' : cfg.texto;
+    H.classList.toggle('fundo-liso', cfg.fundo === 'liso');
+    H.classList.toggle('calmo', cfg.anim === 'reduzida');
+    H.classList.toggle('cur-sis', cfg.cursor === 'sistema');
+    H.style.setProperty('--pers-cor', cfg.cor);
+  };
+  const salva = o => { localStorage.setItem(K, JSON.stringify({...le(), ...o})); aplica(); dispatchEvent(new Event('orbe-pers')); };
+  const reseta = () => { localStorage.removeItem(K); aplica(); dispatchEvent(new Event('orbe-pers')); };
+  window.OrbePers = {le, salva, reseta, aplica, PADRAO, FONTES};
+  const ini = () => {
+    aplica();
+    const novos = new Set();
+    new MutationObserver(ms => { if (!tocado) return; for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) novos.add(n);
+      if (!pend) pend = requestAnimationFrame(() => { pend = 0; for (const n of novos) if (n.isConnected) attrs(n); novos.clear(); }); })
+      .observe(document.documentElement, {childList: true, subtree: true});
+    addEventListener('storage', e => { if (e.key === K) aplica(); });
+    // folhas que chegam depois (fontes, CSS de outras partes)
+    addEventListener('load', () => { if (tocado) css(); });
+  };
+  document.readyState === 'loading' ? addEventListener('DOMContentLoaded', ini) : ini();
+})();

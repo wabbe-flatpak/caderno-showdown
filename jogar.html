@@ -42,6 +42,17 @@ textarea{min-height:260px;font:13px/1.45 ui-monospace,Consolas,monospace;resize:
 .tab.on{background:var(--ink);color:var(--bg)}
 .user{font-size:13px;font-weight:700;padding:6px 11px;border-radius:999px;background:var(--accbg);color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
 .status{font-size:12px;color:var(--soft);display:flex;align-items:center;gap:6px}.dot{width:8px;height:8px;border-radius:50%;background:var(--bad)}.dot.on{background:var(--ok)}
+.user{display:inline-flex;align-items:center;gap:6px}.user img{width:22px;height:22px;object-fit:contain;image-rendering:pixelated;margin:-4px 0}
+.pf{display:grid;gap:14px;max-width:980px;margin:0 auto}
+.pf-cab{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.pf-av{width:112px;height:112px;flex:none;border-radius:24px;background:var(--chip);display:grid;place-items:center}.pf-av img{width:96px;height:96px;object-fit:contain;image-rendering:pixelated}
+.pf-cab h2{margin:0 0 4px}.pf-cab p{margin:0}.pf-cab .row{margin-top:10px}
+.pf-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;border-top:1px solid var(--line);cursor:pointer}.pf-sw small{display:block;color:var(--soft);font-size:12px;font-weight:500}.pf-sw input{width:auto;accent-color:#ffd60a;transform:scale(1.25)}
+.pf-ab{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.pf-t{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;font-weight:600;min-height:36px;background:var(--chip)}.pf-t.on{background:var(--ink);color:var(--bg)}.pf-ab input{flex:1;min-width:160px}
+.pf-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;max-height:460px;overflow:auto;padding:2px}
+.pf-grade button{display:grid;justify-items:center;gap:2px;padding:6px 2px 4px;border-radius:14px;background:var(--chip);font-size:10.5px;color:var(--soft);border:2px solid transparent}
+.pf-grade button:hover{border-color:var(--line)}.pf-grade button.on{border-color:#ffd60a;color:var(--ink)}
+.pf-grade img{width:64px;height:64px;object-fit:contain;image-rendering:pixelated}.pf-grade span{max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-sec{font-size:10px;font-weight:800;color:#121212;background:#ffd60a;border-radius:999px;padding:1px 6px}
 #vLogin{max-width:400px;margin:clamp(20px,8vh,80px) auto 0;padding:26px 24px;display:grid;gap:14px;text-align:center}
 #vLogin h2{margin:0}#vLogin .lg-ic{display:block;width:72px;height:72px;margin:0 auto}#vLogin .lg-ic .orb-logo{width:100%;height:100%;display:block;transition:transform .7s cubic-bezier(.3,1.5,.5,1)}#vLogin .lg-ic .pk-tampa{transform-origin:50px 4px;transform:none;transition-duration:.45s}#vLogin .lg-ic .pk-bt{transform:none!important}#vLogin .lg-ic .pk-luz{opacity:0;transition-delay:.12s}#vLogin .lg-ic:hover .pk-tampa,#vLogin .lg-ic:focus-visible .pk-tampa{transform:translateY(-12px) scaleY(.78);transition-duration:.6s}#vLogin .lg-ic:hover .pk-luz,#vLogin .lg-ic:focus-visible .pk-luz{opacity:1;transition-delay:0s}#vLogin .lg-ic:hover .orb-logo{transform:scale(1.08)}#vLogin h2{font-size:26px;font-weight:800;text-transform:none}#vLogin .lg-sub{margin:-8px 0 0;font-size:13px;color:var(--soft)}body.so-login header.top{display:none}
 #vLogin .fld{text-align:left}#vLogin input{width:100%}
@@ -231,8 +242,8 @@ dialog::backdrop{background:rgb(0 0 0/.35)}
 :root[data-theme=light] .mvb.tipo small{color:rgb(18 18 18/.75)!important}
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]) .mvb.tipo{background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 38%,#fff),color-mix(in srgb,var(--tc) 55%,#fff))!important;color:#121212!important;text-shadow:none!important;border:1px solid color-mix(in srgb,var(--tc) 70%,#000 10%)!important}:root:not([data-theme=dark]) .mvb.tipo small{color:rgb(18 18 18/.75)!important}}
 </style>
-<link rel="stylesheet" href="tema.css">
-<script src="tema.js" defer></script>
+<link rel="stylesheet" href="tema.css?v=4">
+<script src="tema.js?v=4" defer></script>
 </head>
 <body>
 <header class="top"><nav class="vidro" data-liq="999">
@@ -240,6 +251,7 @@ dialog::backdrop{background:rgb(0 0 0/.35)}
  <button class="tab on" data-v="lobby"><span class="ti ti-swords"></span><span class="lb">Jogar</span></button>
  <button class="tab" data-v="times"><span class="ti ti-users-group"></span><span class="lb">Times</span></button>
  <button class="tab" data-v="adv"><span class="ti ti-user-search"></span><span class="lb">Adversários</span></button>
+ <button class="tab" data-v="perfil"><span class="ti ti-user-circle"></span><span class="lb">Perfil</span></button>
  <button class="tab hide" data-v="batalha" id="tabBat"><span class="ti ti-bolt"></span><span class="lb">Batalha</span></button>
  <span data-liq-toggle></span>
  <span class="user hide" id="eu"></span>
@@ -277,6 +289,24 @@ dialog::backdrop{background:rgb(0 0 0/.35)}
 </section>
 
 <!-- ===== TIMES ===== -->
+<!-- ===== PERFIL ===== -->
+<section id="vPerfil" class="hide pf">
+ <div class="card pf-cab"><div class="pf-av"><img id="pfAv" alt=""></div><div><h2 id="pfNome"></h2><p class="soft" id="pfSub"></p>
+  <div class="row"><a class="btn" href="./#personalizar"><span class="ti ti-palette"></span>Personalizar o site</a><button class="btn" id="pfSair"><span class="ti ti-logout"></span>Sair da conta</button></div></div></div>
+ <div class="card"><h3 style="margin-top:0">Status</h3>
+  <div class="row"><input id="pfSt" maxlength="52" placeholder="Ex.: testando time novo" style="flex:1;min-width:180px"><button class="btn" id="pfStOk">Salvar</button><button class="btn" id="pfStX">Limpar</button></div>
+  <p class="note">Aparece para quem abrir seu perfil no Showdown.</p>
+  <label class="pf-sw"><span><b>Ausente</b><small>Mostra que você saiu por um tempo.</small></span><input type="checkbox" data-pf="ausente"></label>
+  <label class="pf-sw"><span><b>Bloquear desafios</b><small>Ninguém consegue te desafiar.</small></span><input type="checkbox" data-pf="bloqDes"></label>
+  <label class="pf-sw"><span><b>Bloquear mensagens privadas</b><small>Só a equipe do Showdown pode te mandar mensagem.</small></span><input type="checkbox" data-pf="bloqPM"></label>
+ </div>
+ <div class="card"><h3 style="margin-top:0">Personagem</h3>
+  <div class="pf-ab"><button class="pf-t on" data-pfa="pick">Do Showdown</button><button class="pf-t" data-pfa="sec"><span class="ti ti-lock-open"></span>Secretos</button><button class="pf-t" data-pfa="todos">Todos</button><input id="pfBusca" placeholder="Buscar (ex.: cynthia, masters, gen3)"></div>
+  <p class="note" id="pfNota"></p>
+  <div class="pf-grade" id="pfGrade"></div>
+ </div>
+</section>
+
 <section id="vAdv" class="hide" style="display:grid;gap:14px">
  <div><h2 style="margin:0 0 4px">Adversários</h2><p style="margin:0;opacity:.7">Montado sozinho com os replays do Showdown e as batalhas da Arena: o que cada um leva, como abre e o que já mostrou.</p></div>
  <div id="dossie-auto"></div>
@@ -336,6 +366,7 @@ dialog::backdrop{background:rgb(0 0 0/.35)}
 <script src="https://play.pokemonshowdown.com/data/abilities.js"></script>
 <script src="https://play.pokemonshowdown.com/data/typechart.js"></script>
 <script src="dossie.js?v=3"></script>
+<script src="avatares.js?v=1"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const id=s=>(''+(s||'')).toLowerCase().replace(/[^a-z0-9]+/g,'');
@@ -447,8 +478,9 @@ function receber(d){let sala='';if(d[0]==='>'){const i=d.indexOf('\n');sala=d.sl
  const linhas=d.split('\n');if(sala.startsWith('battle-')){batalha(sala,linhas);return}
  for(const l of linhas){const p=l.split('|');switch(p[1]){
   case 'challstr':challstr=p.slice(2).join('|');if(localStorage.getItem('orbe-nome')&&!EU.logado)$('#lNome').value=localStorage.getItem('orbe-nome');autoEntrar();break;
-  case 'updateuser':{const nome=p[2].trim().replace(/^[ +%@*#&~]/,''),reg=p[3]==='1';EU={nome,logado:reg&&!/^Guest /.test(nome)};
-   $('#eu').textContent=nome;$('#eu').classList.toggle('hide',!EU.logado);if(EU.logado&&$('#vTimes').classList.contains('hide')&&$('#vBatalha').classList.contains('hide')){mostrar('lobby')}break}
+  case 'updateuser':{const nome=p[2].trim().replace(/^[ +%@*#&~]/,''),reg=p[3]==='1',antes=EU.logado;EU={nome,logado:reg&&!/^Guest /.test(nome),avatar:(p[4]||'').replace(/^#/,'')};
+   try{EU.cfg=JSON.parse(p[5]||'{}')}catch(e){EU.cfg={}}
+   $('#eu').innerHTML=(EU.avatar?`<img src="${avUrl(EU.avatar)}" alt="">`:'')+esc(nome);if(EU.logado&&!antes)perfilAplica();if(!$('#vPerfil').classList.contains('hide'))desenharPerfil();$('#eu').classList.toggle('hide',!EU.logado);if(EU.logado&&!antes&&$('#vTimes').classList.contains('hide')&&$('#vBatalha').classList.contains('hide')){mostrar('lobby')}break}
   case 'formats':lerFormatos(p.slice(2));break;
   case 'updatesearch':{const j=JSON.parse(p[2]||'{}');buscando=!!(j.searching&&j.searching.length);for(const g in (j.games||{}))if(!B[g])enviar('','/join '+g);$('#bBuscar').innerHTML='<span class="aura"></span>'+(buscando?'<span class="ti ti-x"></span>Cancelar busca':'<span class="ti ti-search"></span>Procurar partida');$('#buscaTx').textContent=buscando?'procurando oponente…':'';break}
   case 'popup':aviso(p.slice(2).join('|').replace(/\|\|/g,'\n').replace(/<[^>]+>/g,''));break;
@@ -477,6 +509,32 @@ $('#bEntrar').onclick=async()=>{const nome=$('#lNome').value.trim(),senha=$('#lS
  localStorage.setItem('orbe-nome',nome);$('#bEntrar').disabled=true;
  try{await entrar(nome,senha,'',$('#lLembra').checked);$('#lSenha').value=''}
  catch(e){aviso('Login falhou: '+e.message)}finally{$('#bEntrar').disabled=false}};
+
+/* ---------- perfil ---------- */
+const PF_K='orbe-perfil',pfLe=()=>{try{return JSON.parse(localStorage.getItem(PF_K)||'{}')}catch(e){return{}}},pfSalva=o=>localStorage.setItem(PF_K,JSON.stringify({...pfLe(),...o}));
+const avNome=a=>/^\d+$/.test(a)&&window.AVATARES?AVATARES.pick[a-1]||a:a;
+const avUrl=a=>'https://play.pokemonshowdown.com/sprites/trainers/'+avNome(a)+'.png';
+let pfAba='pick';
+function perfilAplica(){const x=pfLe();if(x.avatar)enviar('','/avatar '+x.avatar);if(x.status)enviar('','/status '+x.status);if(x.ausente)enviar('','/away');
+ if(x.bloqDes)enviar('','/blockchallenges');if(x.bloqPM)enviar('','/blockpms')}
+function desenharPerfil(){const x=pfLe(),av=avNome(EU.avatar||x.avatar||'1');$('#pfAv').src=avUrl(av);$('#pfNome').textContent=EU.nome;
+ const sec=window.AVATARES&&AVATARES.sec.includes(av);$('#pfSub').innerHTML='Personagem: <b>'+esc(av)+'</b>'+(sec?' <span class="pf-sec">secreto</span>':'')+(x.status?' · '+esc(x.status):'');
+ if(document.activeElement!==$('#pfSt'))$('#pfSt').value=x.status||'';
+ $$('[data-pf]').forEach(c=>c.checked=!!x[c.dataset.pf]);$$('[data-pfa]').forEach(b=>b.classList.toggle('on',b.dataset.pfa===pfAba));pfGrade()}
+function pfGrade(){if(!window.AVATARES)return;const q=id($('#pfBusca').value||''),cur=avNome(EU.avatar||pfLe().avatar||''),sec=new Set(AVATARES.sec);
+ const base=pfAba==='pick'?AVATARES.pick:pfAba==='sec'?AVATARES.sec:[...AVATARES.pick,...AVATARES.sec];
+ const l=base.filter(a=>!q||id(a).includes(q));
+ $('#pfNota').textContent=pfAba==='sec'?'Personagens que o Showdown aceita, mas não mostra no seletor normal. '+l.length+' encontrados.':l.length+' personagens.';
+ $('#pfGrade').innerHTML=l.map(a=>`<button data-av="${a}" class="${a===cur?'on':''}" title="${a}${sec.has(a)?' (secreto)':''}"><img loading="lazy" src="https://play.pokemonshowdown.com/sprites/trainers/${a}.png" alt=""><span>${a}</span></button>`).join('')||'<p class="soft">Nenhum personagem com esse nome.</p>'}
+$('#pfGrade').onclick=e=>{const b=e.target.closest('[data-av]');if(!b)return;const a=b.dataset.av;pfSalva({avatar:a});enviar('','/avatar '+a);EU.avatar=a;
+ $('#eu').innerHTML=`<img src="${avUrl(a)}" alt="">`+esc(EU.nome);desenharPerfil();toast('Personagem trocado: '+a)};
+$$('[data-pfa]').forEach(b=>b.onclick=()=>{pfAba=b.dataset.pfa;desenharPerfil()});
+$('#pfBusca').oninput=()=>pfGrade();
+$('#pfStOk').onclick=()=>{const t=$('#pfSt').value.trim();pfSalva({status:t});enviar('',t?'/status '+t:'/clearstatus');desenharPerfil();toast(t?'Status salvo':'Status limpo')};
+$('#pfStX').onclick=()=>{$('#pfSt').value='';pfSalva({status:''});enviar('','/clearstatus');desenharPerfil();toast('Status limpo')};
+$$('[data-pf]').forEach(c=>c.onchange=()=>{const k=c.dataset.pf,v=c.checked;pfSalva({[k]:v});
+ enviar('',{ausente:v?'/away':'/back',bloqDes:v?'/blockchallenges':'/unblockchallenges',bloqPM:v?'/blockpms':'/unblockpms'}[k])});
+$('#pfSair').onclick=()=>{if(!confirm('Sair da conta '+EU.nome+'?'))return;localStorage.setItem(SESS,'');enviar('','/logout');EU={nome:'',logado:false};$('#eu').classList.add('hide');mostrar('login')};
 
 /* ---------- formatos ---------- */
 const DESTAQUES=[['gen9doublesubers','Doubles Ubers','ti-crown','Seu time, 2x2'],['gen9randombattle','Random Battle','ti-dice-5','Singles, time aleatório'],['gen9randomdoublesbattle','Random Doubles','ti-dice','Doubles aleatório'],['gen9freeforallrandombattle','Free-For-All Random','ti-users','4 jogadores, aleatório'],['gen9ou','OU','ti-swords','Singles com seu time'],['gen9vgc2025regi','VGC','ti-trophy','Formato oficial']];
@@ -547,8 +605,8 @@ $('#bApagar').onclick=()=>{if(!confirm('Apagar "'+TIMES[edit].nome+'"?'))return;
 
 /* ---------- navegação ---------- */
 function mostrar(v){if(!EU.logado&&v!=='times'&&v!=='adv'){v='login'}
- $('#vLogin').classList.toggle('hide',v!=='login');document.body.classList.toggle('so-login',v==='login');$('#vLobby').classList.toggle('hide',v!=='lobby');$('#vTimes').classList.toggle('hide',v!=='times');$('#vBatalha').classList.toggle('hide',v!=='batalha');$('#vAdv').classList.toggle('hide',v!=='adv');
- $$('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));if(v==='times')desenharTimes();if(v==='lobby')desenharLobby();if(v==='batalha')desenharBatalha();if(v==='adv'&&window.Dossie)Dossie.preencher($('#dossie-auto'))}
+ $('#vLogin').classList.toggle('hide',v!=='login');document.body.classList.toggle('so-login',v==='login');$('#vLobby').classList.toggle('hide',v!=='lobby');$('#vTimes').classList.toggle('hide',v!=='times');$('#vBatalha').classList.toggle('hide',v!=='batalha');$('#vAdv').classList.toggle('hide',v!=='adv');$('#vPerfil').classList.toggle('hide',v!=='perfil');
+ $$('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));if(v==='times')desenharTimes();if(v==='lobby')desenharLobby();if(v==='batalha')desenharBatalha();if(v==='perfil')desenharPerfil();if(v==='adv'&&window.Dossie)Dossie.preencher($('#dossie-auto'))}
 document.addEventListener('click',e=>{const t=e.target.closest('.tab,[data-go]');if(t)mostrar(t.dataset.v||t.dataset.go)});
 
 /* ---------- batalha ---------- */
@@ -657,6 +715,6 @@ porHash();addEventListener('hashchange',porHash);
 </script>
 <script>window.SDCena = !!document.getElementById("campo")</script>
 <script src="arena-fx.js?v=3"></script>
-<script src="arena-sd.js?v=3"></script>
+<script src="arena-sd.js?v=4"></script>
 </body>
 </html>
