@@ -831,6 +831,7 @@ dialog.dx:has(.sdr){max-width:min(1320px,97vw)}
 .ebt{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.ebt i{display:block;height:100%;border-radius:4px;background:var(--acc,#ffd60a)}.ebl b{font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
 @media(max-width:900px){.eg{grid-template-columns:1fr}}
 </style>
+<script>function arenaUrl(u){return /github\.io$|^localhost$|^127\./.test(location.hostname)?u:"https://wabbe-flatpak.github.io/caderno-showdown/"+u}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pb" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#16181d" stroke-width="6"/><path d="M4 50a46 46 0 0 1 92 0Z" fill="#e3350d" stroke="#16181d" stroke-width="6"/><path d="M26 22a30 30 0 0 1 22-10" stroke="#fff" stroke-opacity=".55" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="50" cy="50" r="15" fill="#fff" stroke="#16181d" stroke-width="6"/><circle cx="50" cy="50" r="6" fill="#fff" stroke="#16181d" stroke-width="3"/></symbol>
@@ -842,7 +843,7 @@ dialog.dx:has(.sdr){max-width:min(1320px,97vw)}
  <a class="nl" href="#inicio" data-r="inicio"><i class="ti ti-home"></i>Início</a>
  <a class="nl" href="#partidas" data-r="partidas"><i class="ti ti-trophy"></i>Partidas</a>
  <a class="nl" href="#calc" data-r="calc"><i class="ti ti-calculator"></i>Calcs</a>
- <a class="nl" href="#times" data-r="times"><i class="ti ti-pokeball"></i>Teambuilder</a>
+ <a class="nl" href="jogar.html#times"><i class="ti ti-pokeball"></i>Teambuilder</a>
  <a class="nl" href="jogar.html"><i class="ti ti-swords"></i>Arena</a>
  <div class="more"><button class="nl" id="mais-b" aria-haspopup="true" aria-expanded="false"><i class="ti ti-dots"></i>Mais</button><div class="menu vidro hide" id="mais-m"></div></div>
 </nav></header>
@@ -855,7 +856,7 @@ dialog.dx:has(.sdr){max-width:min(1320px,97vw)}
  <a href="#inicio" data-r="inicio"><i class="ti ti-home"></i>Início</a>
  <a href="#partidas" data-r="partidas"><i class="ti ti-trophy"></i>Partidas</a>
  <a href="#calc" data-r="calc"><i class="ti ti-calculator"></i>Calcs</a>
- <a href="#times" data-r="times"><i class="ti ti-pokeball"></i>Times</a>
+ <a href="jogar.html#times"><i class="ti ti-pokeball"></i>Times</a>
  <a href="jogar.html"><i class="ti ti-swords"></i>Arena</a>
  <div class="more" style="flex:1;display:flex"><button id="tmais-b" aria-haspopup="true" aria-expanded="false"><i class="ti ti-dots"></i>Mais</button><div class="menu vidro hide" id="tmais-m"></div></div>
 </nav>
@@ -961,18 +962,13 @@ partidas(){
  const opMons=[...new Set(P.flatMap(p=>p.time_op||[]))].sort();
  return `<h1 style="margin-bottom:6px">Partidas</h1><p class="note" style="margin-bottom:12px">${liveOk?"Replays das duas contas lidos agora do Showdown, mais o histórico anotado. Só aparecem partidas com replay salvo.":local?"Carregando os replays do Showdown...":"No site do GitHub esta lista se atualiza sozinha com os replays do Showdown."}${liveErr?" "+esc(liveErr):""}</p>${estatisticas()}${ameacas()}<div class="filtros">${f.map(([k,n])=>`<button data-f="${k}" class="${filtro===k?"on":""}">${n}</button>`).join("")}</div>
  <div class="fmon"><label class="note" for="fm-s">Contra o Pokémon</label><select id="fm-s"><option value="">Qualquer um</option>${opMons.map(m=>`<option${m===filtroMon?" selected":""}>${esc(m)}</option>`).join("")}</select>${filtroMon?`<span class="soft">${lista.length} partida(s)</span>`:""}</div>
- <div class="lista">${lista.map(([p,i])=>cardPt(p,i)).join("")||'<p class="soft">Nenhuma partida nesse filtro.</p>'}</div>`;
-},
-times(){
- const ts=lerTimes();
- return `<h1 style="margin-bottom:6px">Teambuilder</h1><p class="note" style="margin-bottom:14px">Seus times ficam salvos neste navegador e são os mesmos da Arena. Clique num time para editar golpes, itens e EVs.</p>
- <div class="tb-lista">${ts.map((x,k)=>{const m=monsDe(x.texto);return `<div class="tb glass"><a class="tb-a" href="jogar.html#times-${k}"><b>${esc(x.nome||"Sem nome")}</b><span class="note">${esc(fmtNome(x.formato))} · ${m.length}/6</span>${mons(m)}</a><div class="row tb-ac"><a class="btn g sm" href="jogar.html#times-${k}"><i class="ti ti-pencil"></i>Editar</a><button class="btn g sm" data-tbc="${k}"><i class="ti ti-copy"></i>Copiar</button><button class="btn g sm" data-tbx="${k}" aria-label="Apagar ${esc(x.nome||"time")}"><i class="ti ti-trash"></i></button></div></div>`}).join("")}<a class="tb glass novo" href="jogar.html#times-novo"><i class="ti ti-plus" style="font-size:26px"></i>Novo time</a></div>
- <div class="doc glass" style="margin-top:14px"><h3 style="margin-top:0"><i class="ti ti-file-import"></i> Importar do Showdown</h3><p class="note">Cole o texto exportado do Teambuilder do Showdown.</p>
- <div class="row" style="margin:8px 0"><input id="tbi-n" placeholder="Nome do time" style="flex:1;min-width:160px"><select id="tbi-f"><option value="gen9doublesubers">Doubles Ubers</option><option value="gen9championsvgc2026regmd">Champions VGC (Reg M-D)</option><option value="gen9vgc2026regi">VGC</option><option value="gen9ou">OU</option></select></div>
- <textarea id="tbi-t" rows="7" placeholder="Kyogre @ Choice Specs&#10;Ability: Drizzle&#10;..." style="width:100%"></textarea>
- <div class="row" style="margin-top:8px"><button class="btn-liq sm mag" data-liq="999" id="tbi-b"><i class="ti ti-device-floppy"></i>Salvar time</button><span class="soft" id="tbi-m"></span></div></div>
+ <div class="lista">${lista.map(([p,i])=>cardPt(p,i)).join("")||'<p class="soft">Nenhuma partida nesse filtro.</p>'}</div>
  <h2 style="margin:26px 0 12px">Histórico dos times</h2><div class="grid2">${D.times.map(t=>`<div class="tm glass"><h3>${esc(t.nome)}</h3><p class="note">${esc(t.sub)}</p>${mons(t.mons)}</div>`).join("")}</div>
  <details class="doc glass" style="margin-top:12px"><summary><b>Notas dos times</b></summary>${D.timesHtml}</details>`;
+},
+times(){
+ location.replace(arenaUrl("jogar.html#times"));
+ return `<p class="note">Abrindo os Times da Arena… <a href="${arenaUrl("jogar.html#times")}">abrir agora</a></p>`;
 },
 personalizar(){
  const P_=window.OrbePers;if(!P_){setTimeout(()=>location.hash==="#personalizar"&&go(true),80);return "<p>Carregando…</p>"}const c=P_.le();
@@ -1978,6 +1974,12 @@ $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()}
   new MutationObserver(() => { if (agendado) return; agendado = requestAnimationFrame(() => { agendado = 0; chaves(); registra() }) }).observe(document.body, { childList: true, subtree: true });
   chaves(); registra();
 })();
+</script>
+<script>
+function arenaUrl_(u){return /github\.io$|^localhost$|^127\./.test(location.hostname)?u:"https://wabbe-flatpak.github.io/caderno-showdown/"+u}
+(()=>{const fora=!/github\.io$|^localhost$|^127\./.test(location.hostname);if(!fora)return;
+ const ajusta=()=>document.querySelectorAll('a[href^="jogar.html"]').forEach(a=>{a.href=arenaUrl(a.getAttribute("href"));a.target="_blank";a.rel="noopener"});
+ ajusta();new MutationObserver(ajusta).observe(document.body,{childList:true,subtree:true})})();
 </script>
 </body>
 </html>
