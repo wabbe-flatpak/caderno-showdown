@@ -463,3 +463,14 @@ html:root[data-theme=dark],html:root.rolou[data-theme=dark]{color-scheme:dark!im
 .cfg-x,.cfg-l{background:var(--vl)}.cfg-seg{background:var(--vl)}
 .cfg-l small,.cfg-t small{color:var(--vs)}.cfg-seg button{color:var(--vs)}
 .cfg-sw{background:var(--vtr)}
+/* botões de vidro líquido: transparentes, aro de luz, refração; brilho claro que segue o mouse */
+:root.rolou :is(.btn,.btn-liq)[data-liq]:not(.jogar):not(.a){border:1px solid light-dark(rgb(255 255 255/.95),rgb(255 255 255/.24))!important;
+ background:light-dark(rgb(255 255 255/.2),rgb(255 255 255/.05))!important;color:var(--ink)!important;
+ box-shadow:inset 1.5px 1.5px 1px -.5px rgb(255 255 255/.9),inset -1px -1.5px 1px -.5px rgb(255 255 255/.4),inset 0 0 16px -6px rgb(255 255 255/.7),
+  0 0 0 .5px light-dark(rgb(0 0 0/.22),rgb(0 0 0/.5)),0 6px 16px -8px rgb(0 0 0/.35)!important}
+:root.rolou :is(.btn,.btn-liq)[data-liq]:not(.jogar):not(.a):hover{background:rgb(255 214 10/.82)!important;color:#121212!important;border-color:rgb(255 246 194/.95)!important}
+:root.rolou :is(.btn,.btn-liq)[data-liq]::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;opacity:0;transition:opacity .25s;
+ background:radial-gradient(90px circle at var(--px,50%) var(--py,50%),rgb(255 255 255/.85),rgb(255 255 255/.25) 45%,transparent 75%)!important}
+:root.rolou :is(.btn,.btn-liq)[data-liq]:hover::before{opacity:1}
+:root.rolou .btn-liq::before{background:radial-gradient(110px circle at var(--px,50%) var(--py,50%),rgb(255 255 255/.7),transparent 70%)}
+:root.lite :is(.btn,.btn-liq)[data-liq]:not(.jogar):not(.a){background:var(--btnbg)!important}

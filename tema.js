@@ -284,3 +284,16 @@
   };
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', ini) : ini();
 })();
+
+/* botões viram vidro líquido de verdade (lente que refrata o fundo) e o brilho segue o mouse */
+(() => {
+  const marca = () => document.querySelectorAll('#view :is(.btn,.btn-liq):not(.jogar):not(.a):not([data-liq])').forEach(b => b.setAttribute('data-liq', '999'));
+  let pend = 0; new MutationObserver(() => { if (pend) return; pend = requestAnimationFrame(() => { pend = 0; marca(); }); }).observe(document.documentElement, {childList: true, subtree: true});
+  setInterval(marca, 1500); marca();
+  addEventListener('pointermove', e => {
+    const b = e.target.closest && e.target.closest('.btn,.btn-liq'); if (!b) return;
+    const r = b.getBoundingClientRect();
+    b.style.setProperty('--px', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+    b.style.setProperty('--py', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+  }, {passive: true});
+})();
