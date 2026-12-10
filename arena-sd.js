@@ -1,35 +1,50 @@
 /* Arena: o campo de batalha é a cena do próprio Pokémon Showdown (sd-cena.html, num quadro isolado
    para o jQuery dele não brigar com o resto da página). Cada linha que chega do servidor vai
-   para a cena, que anima com os tempos originais. Os botões, o registro e as calculadoras continuam os da Arena. */
+   para a cena, que anima com os tempos originais. O Registro mostra o log do próprio Showdown.
+   Os botões de golpe, o chat e as calculadoras continuam os da Arena. */
 (() => {
   const campo = document.getElementById('campo'); if (!campo) return;
   const fr = document.createElement('iframe');
-  fr.className = 'sd-cena'; fr.src = 'sd-cena.html'; fr.title = 'Batalha'; fr.setAttribute('scrolling', 'no');
+  fr.className = 'sd-cena'; fr.src = 'sd-cena.html?v=3'; fr.title = 'Batalha'; fr.setAttribute('scrolling', 'no');
   campo.append(fr); campo.classList.add('sd'); window.SDCena = true;
-  /* controle de som: música, efeitos e volume (salvo; a música começa desligada) */
+  const LINHAS = {}; let pronto = false, mostrada = '', ladoAtual = '', logAntes = '', montagens = 0;
+  const sd = () => pronto && fr.contentWindow && fr.contentWindow.SD;
+
+  /* controle de som embaixo da cena: música, efeitos e volume (salvo; a música começa desligada) */
   let a = {mus: false, sfx: true, vol: 40}; try { a = Object.assign(a, JSON.parse(localStorage.getItem('orbe-sd-audio') || '{}')); } catch (e) {}
   const bar = document.createElement('div'); bar.className = 'sd-aud'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Som da batalha');
-  bar.innerHTML = `<button class="sdr-b" data-aud="mus" aria-pressed="${a.mus}" title="Música"><i class="ti ti-music${a.mus ? '' : '-off'}"></i></button><button class="sdr-b" data-aud="sfx" aria-pressed="${a.sfx}" title="Efeitos sonoros"><i class="ti ti-volume${a.sfx ? '' : '-off'}"></i></button><input type="range" min="0" max="100" value="${a.vol}" data-aud="vol" aria-label="Volume" title="Volume">`;
+  const ico = (k, v) => `<i class="ti ti-${k === 'mus' ? 'music' : 'volume'}${v ? '' : '-off'}"></i>`;
+  bar.innerHTML = `<span class="sd-aud-t">Som</span><button class="sdr-b" data-aud="mus" aria-pressed="${a.mus}" title="Música">${ico('mus', a.mus)}</button><button class="sdr-b" data-aud="sfx" aria-pressed="${a.sfx}" title="Efeitos sonoros">${ico('sfx', a.sfx)}</button><input type="range" min="0" max="100" value="${a.vol}" data-aud="vol" aria-label="Volume" title="Volume">`;
   campo.append(bar);
-  bar.addEventListener('click', e => { const b = e.target.closest('button[data-aud]'), s = sd(); if (!b || !s) return; const k = b.dataset.aud, v = b.getAttribute('aria-pressed') !== 'true'; s.audio({[k]: v}); b.setAttribute('aria-pressed', String(v)); b.innerHTML = `<i class="ti ti-${k === 'mus' ? 'music' : 'volume'}${v ? '' : '-off'}"></i>`; });
+  bar.addEventListener('click', e => { const b = e.target.closest('button[data-aud]'), s = sd(); if (!b || !s) return; const k = b.dataset.aud, v = b.getAttribute('aria-pressed') !== 'true'; s.audio({[k]: v}); b.setAttribute('aria-pressed', String(v)); b.innerHTML = ico(k, v); });
   bar.addEventListener('input', e => { const s = sd(); if (s && e.target.dataset.aud === 'vol') s.audio({vol: +e.target.value}); });
-  const LINHAS = {}; let pronto = false, mostrada = '', ladoAtual = '';
-  const sd = () => pronto && fr.contentWindow && fr.contentWindow.SD;
-  const mostra = sala => { const s = sd(); if (!s || !sala) return; mostrada = sala; ladoAtual = ''; s.nova(sala, LINHAS[sala] || []); acerta(); };
-  const acerta = () => { const b = B[salaAtiva], s = sd(); if (s && b && b.eu && b.eu !== ladoAtual) { ladoAtual = b.eu; s.lado(b.eu); } };
-  fr.addEventListener('load', () => { pronto = true; if (salaAtiva) mostra(salaAtiva); });
+
+  /* Registro: log do Showdown no lugar do log simples */
+  const logV = document.getElementById('log'), logN = document.createElement('div');
+  if (logV) { logN.className = 'log sd-log'; logN.id = 'sdlog'; logN.setAttribute('aria-live', 'polite'); logV.after(logN); logV.style.display = 'none'; }
+  setInterval(() => { const s = sd(); if (!s || !logV) return; let h = ''; try { h = s.log(); } catch (e) { return; } if (h === logAntes) return; logAntes = h;
+    const fim = logN.scrollHeight - logN.scrollTop - logN.clientHeight < 40; logN.innerHTML = h; if (fim) logN.scrollTop = logN.scrollHeight; }, 300);
+
+  /* meu lado: pelo pedido do servidor ou pelo meu nome nas linhas |player| */
+  const meuLado = sala => { const b = B[sala]; if (b && b.eu) return b.eu; const eu = nomeId(EU.nome || '');
+    for (const l of LINHAS[sala] || []) { const p = l.split('|'); if (p[1] === 'player' && p[3] && nomeId(p[3]) === eu) return p[2]; } return ''; };
+  /* monta a cena do zero já do lado certo (trocar o lado no meio da animação duplica efeitos) */
+  const mostra = sala => { const s = sd(); if (!s || !sala) return; mostrada = sala; montagens++; ladoAtual = meuLado(sala); s.lado(ladoAtual || 'p1'); s.nova(sala, LINHAS[sala] || []); logAntes = ''; };
+  const confere = () => { if (salaAtiva && mostrada === salaAtiva) { const l = meuLado(salaAtiva); if (l && l !== ladoAtual) mostra(salaAtiva); } };
+  fr.addEventListener('load', () => { pronto = true; if (salaAtiva && LINHAS[salaAtiva]) mostra(salaAtiva); });
 
   const _b = batalha;
   batalha = function (sala, linhas) {
     const L = LINHAS[sala] || (LINHAS[sala] = []), novas = [];
     for (const l of linhas) { const c = l.split('|')[1]; if (!l || c === 'request' || c === undefined) continue; L.push(l); novas.push(l); }
-    _b(sala, linhas);
+    const m0 = montagens; _b(sala, linhas);
+    if (montagens !== m0) return; // a cena acabou de ser montada com estas linhas; não repetir
     if (linhas.some(l => l.startsWith('|deinit'))) { delete LINHAS[sala]; if (mostrada === sala) mostrada = ''; return; }
     if (sala !== salaAtiva) return;
     if (mostrada !== sala) { mostra(sala); return; }
-    const s = sd(); if (s) for (const l of novas) s.add(l);
-    acerta();
+    const l = meuLado(sala); if (l && l !== ladoAtual) { mostra(sala); return; }
+    const s = sd(); if (s) for (const x of novas) s.add(x);
   };
   const _d = desenharBatalha;
-  desenharBatalha = function () { _d(); if (salaAtiva && mostrada !== salaAtiva && LINHAS[salaAtiva]) mostra(salaAtiva); acerta(); };
+  desenharBatalha = function () { _d(); if (salaAtiva && mostrada !== salaAtiva && LINHAS[salaAtiva]) mostra(salaAtiva); else confere(); };
 })();

@@ -196,7 +196,23 @@ function dano(b, eu, k, mv, alvo, tera) {
   if (!e) return {lo: 0, hi: 0, e};
   return {lo: Math.floor(Math.floor(base(Dhi) * .85) * m) / Hhi * 100, hi: base(Dlo) * m / Hlo * 100, e};
 }
+const ALVO_PT = {normal: 'um alvo ao lado', any: 'qualquer alvo', adjacentFoe: 'um oponente', allAdjacentFoes: 'os dois oponentes', allAdjacent: 'todos ao lado (inclui aliado)', self: 'ele mesmo', adjacentAlly: 'o aliado', adjacentAllyOrSelf: 'ele ou o aliado', allySide: 'o seu lado', foeSide: 'o lado do oponente', all: 'o campo todo', randomNormal: 'oponente aleatório', allies: 'você e o aliado', scripted: 'quem bateu nele'};
+let DESCM = null;
+function descsGolpes() { if (DESCM) return; DESCM = {}; fetch('https://raw.githubusercontent.com/smogon/pokemon-showdown/master/data/text/moves.ts').then(r => r.text()).then(t => {
+  for (const m of t.matchAll(/^\t(\w+): \{\n([\s\S]*?)^\t\},?$/gm)) { const d = /^\t\tshortDesc: "((?:[^"\\]|\\.)*)"/m.exec(m[2]); if (d) DESCM[m[1]] = d[1].replace(/\\"/g, '"'); } }).catch(() => {}); }
+function dicaGolpe(mv, m, alvos, tera) {
+  const tc = t => `<span class="tc" style="--tc:${COR[t] || '#888'}">${t}</span>`, fl = mv.flags || {};
+  const lin = [mv.category === 'Status' ? 'Status' : (mv.category === 'Physical' ? 'Físico' : 'Especial') + ' · Poder ' + (mv.basePower || '—'), 'Precisão ' + (mv.accuracy === true ? 'sempre acerta' : mv.accuracy + '%'), 'PP ' + (m.pp ?? '-') + '/' + (m.maxpp ?? '-')];
+  const ex = [mv.priority ? `<b>Prioridade ${mv.priority > 0 ? '+' : ''}${mv.priority}</b>` : '', fl.contact ? 'faz contato' : '', fl.sound ? 'som (passa Substitute)' : '', fl.protect ? '' : (mv.category !== 'Status' || mv.target !== 'self' ? 'passa Protect' : '')].filter(Boolean);
+  const ds = alvos.filter(([al]) => al).map(([al, r]) => { if (!r) return ''; const hp = al.hp?.pct ?? 100, lo = Math.round(r.lo), hi = Math.round(r.hi);
+    const tag = !r.e ? 'imune' : lo >= hp ? 'KO garantido' : hi >= hp ? 'pode dar KO' : Math.ceil(hp / Math.max(hi, 1)) + ' golpes p/ KO';
+    return `<div class="dg"><span>${esc(al.nome)} <small class="soft">${hp}%</small></span><b class="${lo >= hp ? 'ko' : hi >= hp ? 'tk' : ''}">${r.e ? lo + '–' + hi + '%' : '—'}</b><small>${r.e && r.e !== 1 ? r.e + 'x · ' : ''}${tag}</small></div>`; }).join('');
+  return `<div class="bh"><b>${esc(mv.name)}</b>${tc(tera && mv.type === tera ? mv.type : mv.type)}</div>
+  <p style="margin:6px 0 2px;font-weight:700">${lin.join(' · ')}</p><p class="soft" style="margin:0 0 6px">Alvo: ${ALVO_PT[m.target || mv.target] || m.target || mv.target}${ex.length ? ' · ' + ex.join(' · ') : ''}</p>
+  ${(DESCM || {})[id(mv.name)] ? `<p>${esc(DESCM[id(mv.name)])}</p>` : ''}${ds ? `<div class="dgs"><small class="soft">Dano estimado</small>${ds}</div>` : ''}`;
+}
 function anotar(b) {
+  descsGolpes();
   const r = b.req; if (!r || !r.active || r.teamPreview || r.forceSwitch) return; const i = b.escolha.length, a = r.active[i]; if (!a) return;
   const ats = r.side.pokemon.filter(m => m.active), eu = ats[i]; if (!eu || !eu.stats) return; const k = (b.eu || 'p1') + 'abcd'[i];
   const tera = $('#teraCk')?.checked ? a.canTerastallize : '';
@@ -206,6 +222,7 @@ function anotar(b) {
     const cel = alvos.map(z => { const al = b.ativos[z], r2 = dano(b, eu, k, mv, al, tera); if (!r2) return '<td class="soft">–</td>';
       const hp = al.hp?.pct ?? 100, lo = Math.round(r2.lo), hi = Math.round(r2.hi), tag = !r2.e ? 'imune' : lo >= hp ? 'KO' : hi >= hp ? 'pode KO' : '';
       return `<td class="${tag === 'KO' ? 'ko' : tag === 'pode KO' ? 'tk' : ''}">${r2.e ? `${lo}–${hi}%` : 'imune'}${r2.e && r2.e !== 1 ? ` <small>${r2.e}x</small>` : ''}${tag && tag !== 'imune' ? ` <small>${tag}</small>` : ''}</td>`; }).join('');
+    bt._tip = dicaGolpe(mv, a.moves[j], alvos.map(z => [b.ativos[z], dano(b, eu, k, mv, b.ativos[z], tera)]), tera);
     html += `<tr><th><i style="background:${COR[mv.type] || '#777'}"></i>${esc(mv.name)}</th>${cel}</tr>`; });
   b.calcHtml = `<table class="dano"><thead><tr><th>${esc(eu.details.split(',')[0])}${tera ? ' (Tera)' : ''}</th>${alvos.map(z => `<th>${esc(b.ativos[z].nome)} <small>${b.ativos[z].hp?.pct ?? 100}%</small></th>`).join('')}</tr></thead><tbody>${html}</tbody></table>`;
   const cd = $('#calcDano'); if (cd) cd.innerHTML = b.calcHtml;
@@ -235,6 +252,14 @@ function infoMon(b, k) {
   ${bst.length ? `<p><b>Boosts:</b> ${bst.map(([z, n]) => `${z} ${n > 0 ? '+' : ''}${n}`).join(', ')}</p>` : ''}
   <div class="fr">${[[4, 'Fraqueza 4x'], [2, 'Fraqueza 2x'], [.5, 'Resiste'], [.25, 'Resiste 4x'], [0, 'Imune']].filter(([m]) => mults[m]).map(([m, n]) => `<div><small>${n}</small>${mults[m].map(tchip).join('')}</div>`).join('')}</div>`;
 }
+function poeBolha(el) { bolha.hidden = false; const r = el.getBoundingClientRect(), w = bolha.offsetWidth, h = bolha.offsetHeight; // em cima do botão; sem espaço, embaixo
+  const x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)); let y = r.top - h - 10; if (y < 8) y = Math.min(innerHeight - h - 8, r.bottom + 10);
+  bolha.style.left = x + 'px'; bolha.style.top = y + 'px'; }
+document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const m = e.target.closest('#ctr .mvb'); if (m && m._tip) { bolha.dataset.k = ''; bolha.innerHTML = m._tip; poeBolha(m); } });
+document.addEventListener('pointerout', e => { const m = e.target.closest('#ctr .mvb'); if (m && !m.contains(e.relatedTarget)) bolha.hidden = true; });
+document.addEventListener('focusin', e => { const m = e.target.closest && e.target.closest('#ctr .mvb'); if (m && m._tip && m.matches(':focus-visible')) { bolha.innerHTML = m._tip; poeBolha(m); } });
+document.addEventListener('focusout', e => { if (e.target.closest && e.target.closest('#ctr .mvb')) bolha.hidden = true; });
+document.addEventListener('click', e => { if (e.target.closest('#ctr')) bolha.hidden = true; }, true);
 function mostraBolha(el) {
   const b = B[salaAtiva]; if (!b) return; descs(); bolha.dataset.k = el.dataset.k;
   if (el.dataset.esp) { b.ativos[el.dataset.k] = {nome: el.dataset.esp, esp: el.dataset.esp, lv: 100, bst: {}}; bolha.innerHTML = infoMon(b, el.dataset.k); delete b.ativos[el.dataset.k]; }
@@ -249,6 +274,7 @@ document.addEventListener('click', e => { const m = e.target.closest('#campo .mo
 
 /* ---------- botões: música, efeitos, animação ---------- */
 function botoes() {
+  if (window.SDCena) { const v = $('#fxBtns'); if (v) v.remove(); return; } // a cena do Showdown tem seu próprio som
   let g = $('#fxBtns'); const ref = $('#bTimerOn'); if (!ref) return;
   if (!g) { g = document.createElement('span'); g.id = 'fxBtns'; g.className = 'row'; g.style.gap = '6px'; ref.parentElement.prepend(g);
     g.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return;
@@ -259,5 +285,5 @@ function botoes() {
 }
 botoes();
 /* a música só pode começar depois de um toque do usuário */
-if (Som.mus) { Som.mus = false; addEventListener('pointerdown', function liga() { removeEventListener('pointerdown', liga); musica(true); }); botoes(); Som.querMusica = true; }
+if (Som.mus && !window.SDCena) { Som.mus = false; addEventListener('pointerdown', function liga() { removeEventListener('pointerdown', liga); musica(true); }); botoes(); Som.querMusica = true; }
 })();

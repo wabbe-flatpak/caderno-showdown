@@ -31,10 +31,34 @@ html,body{margin:0;padding:0;background:#000;color-scheme:dark;overflow:hidden;h
 <script src="https://play.pokemonshowdown.com/data/teambuilder-tables.js"></script>
 <script src="https://play.pokemonshowdown.com/js/battle-tooltips.js"></script>
 <script src="https://play.pokemonshowdown.com/js/battle.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Manrope:wght@600;700;800&display=swap">
+<style>
+/* Base do Showdown com detalhes do Orbe: pílulas amarelas, vidro e fontes do site.
+   Segue o tema do site: html[data-t=dark] ou [data-t=light]. */
+html{--y:#ffd60a;--vid:rgb(255 255 255/.72);--vtx:#121212;--vbd:rgb(255 255 255/.9);--lat:rgb(255 255 255/.42)}
+html[data-t=dark]{--vid:rgb(14 14 18/.74);--vtx:#f6f3e6;--vbd:rgb(255 255 255/.16);--lat:rgb(10 10 12/.55)}
+.battle{font-family:Manrope,system-ui,sans-serif}
+.battle .turn{font:800 11pt Unbounded,sans-serif;letter-spacing:.02em;border:0;border-radius:999px;padding:4px 12px;color:#121212;background:var(--y);box-shadow:0 4px 12px -4px rgb(0 0 0/.45),inset 0 1px 0 rgb(255 255 255/.7)}
+.messagebar{left:112px;right:112px;bottom:12px;border-radius:14px;padding:6px 10px 2px;background:var(--vid);color:var(--vtx);border:1px solid var(--vbd);backdrop-filter:blur(10px) saturate(1.4);-webkit-backdrop-filter:blur(10px) saturate(1.4);box-shadow:0 10px 24px -12px rgb(0 0 0/.6)}
+.messagebar strong{color:var(--vtx);font-weight:800}.messagebar small{opacity:.75}
+.leftbar,.rightbar{background:var(--lat);border-color:var(--vbd);color:var(--vtx)}
+.trainer strong{font:800 8pt Manrope,sans-serif;color:var(--vtx)}
+.statbar strong{font-family:Manrope,sans-serif;font-weight:800;color:#121212;text-shadow:#fff 1px 1px 0,#fff 1px -1px 0,#fff -1px 1px 0,#fff -1px -1px 0}
+html[data-t=dark] .statbar strong{color:#f6f3e6;text-shadow:#000 1px 1px 0,#000 1px -1px 0,#000 -1px 1px 0,#000 -1px -1px 0}
+.statbar .hpbar{border:1px solid rgb(0 0 0/.55);background:rgb(20 20 24/.75);border-radius:999px;padding:1px}
+.statbar .hpbar .hp,.statbar .hpbar .prevhp{border-radius:999px}
+.statbar .hpbar .hptext{background:#121212;color:var(--y);font-weight:800;text-shadow:none}
+.statbar .hpbar .hptextborder{border-color:#121212}
+.rstatbar .hpbar .hptext{border-radius:0 999px 999px 0}.lstatbar .hpbar .hptext{border-radius:999px 0 0 999px}
+.statbar span{border-radius:999px;font-weight:700}
+.weather em{display:inline-block;margin:22px 0 0 112px;padding:3px 10px;border-radius:12px;font:700 10.5pt Manrope,sans-serif;text-shadow:none;background:var(--vid);color:var(--vtx);border:1px solid var(--vbd);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+</style>
 </head>
 <body>
 <div id="wrap"><div class="battle"></div><div class="battle-log"></div></div>
 <script>
+const tema = () => { let t = ''; try { t = localStorage.getItem('orbe-tema') || ''; } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; document.documentElement.dataset.t = t; };
+tema(); addEventListener('storage', e => { if (e.key === 'orbe-tema') tema(); }); matchMedia('(prefers-color-scheme: light)').addEventListener('change', tema);
 let battle = null, lado = '';
 const AUD_K = 'orbe-sd-audio';
 const audLe = () => { try { return Object.assign({mus: false, sfx: true, vol: 40}, JSON.parse(localStorage.getItem(AUD_K) || '{}')); } catch (e) { return {mus: false, sfx: true, vol: 40}; } };
@@ -45,13 +69,14 @@ window.SD = {
   nova(id, linhas) {
     if (battle) { try { battle.destroy(); } catch (e) {} }
     $('.battle').empty(); $('.battle-log').empty();
-    battle = new Battle({id, $frame: $('.battle'), $logFrame: $('.battle-log'), paused: false});
+    battle = new Battle({id, $frame: $('.battle'), $logFrame: $('.battle-log'), log: (linhas || []).slice(), paused: true});
     if (lado) try { battle.setViewpoint(lado); } catch (e) {}
-    if (linhas && linhas.length) { for (const l of linhas) battle.add(l); try { battle.seekTurn(Infinity); } catch (e) {} }
+    if (linhas && linhas.length) try { battle.seekTurn(Infinity); } catch (e) {}
     audAplica(audLe()); battle.play();
   },
   add(l) { if (battle) battle.add(l); },
-  lado(s) { lado = s; if (battle) try { battle.setViewpoint(s); } catch (e) {} },
+  tema(t) { if (t === 'light' || t === 'dark') document.documentElement.dataset.t = t; else tema(); },
+  lado(s) { lado = s; },
   /* som: {mus, sfx, vol}; salvo em localStorage e aplicado em toda batalha */
   audio(a) { a = Object.assign(audLe(), a || {}); try { localStorage.setItem(AUD_K, JSON.stringify(a)); } catch (e) {} audAplica(a); return a; },
   /* replay: carrega o registro inteiro e toca do começo, como o player oficial */
