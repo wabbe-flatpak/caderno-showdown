@@ -103,7 +103,17 @@ main{padding-top:18px;display:grid;gap:14px}
 .log{max-height:340px;overflow:auto;font-size:13px;display:flex;flex-direction:column;gap:2px;padding-right:4px}
 .log .t{font-family:Sora;font-weight:700;margin-top:8px;color:var(--acc)}.log .c{color:var(--soft)}.log .r{font-weight:700}
 .bat{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start}
-@media (max-width:520px){.tab .lb{display:none}.tab.on .lb{display:inline}.user{max-width:96px}.logo{font-size:0;gap:0}}
+@media (max-width:520px){.tab .lb{display:none}.tab.on .lb{display:inline}.user{max-width:96px}}
+.tabbar{display:none}.top nav.vidro .user{color:var(--vt,#f6f3e6)!important;background:rgb(255 255 255/.12)!important;border:1px solid rgb(255 255 255/.18)}
+@media(max-width:760px){
+ .top nav .tab{display:none}.top nav{justify-content:space-between}.top nav .logo{margin-right:auto;font:800 17px/1 var(--tipo);font-stretch:115%}
+ .tabbar{display:flex;position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:30;padding:6px;border-radius:999px}
+ .tabbar a,.tabbar .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;border-radius:999px;text-decoration:none;font-size:11px;font-weight:700;min-height:54px;transition:transform .4s var(--mola)}
+ .tabbar .tab.hide{display:none}.tabbar .ti{font-size:20px}.tabbar a:active,.tabbar .tab:active{transform:scale(.9)}
+ .tabbar.vidro .tab{color:var(--vt,#f6f3e6)}
+ .tabbar.vidro .tab.on{background:linear-gradient(180deg,#ffe45c,#ffd000)!important;color:#121212!important;box-shadow:inset 0 1px 0 rgb(255 255 255/.8),inset 0 -2px 4px rgb(160 110 0/.35),0 4px 12px -4px rgb(255 200 0/.6)}
+ main.wrap{padding-bottom:96px}body.so-login .tabbar{display:none}
+}
 @media (max-width:820px){.bat{grid-template-columns:1fr}.mon{width:120px}.mon img{height:76px}.hpbox{width:118px}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:11px 20px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;z-index:60;max-width:92vw}
 dialog{border:0;padding:0;background:transparent;color:var(--ink);max-width:min(460px,calc(100% - 24px));width:100%}
@@ -253,10 +263,18 @@ dialog::backdrop{background:rgb(0 0 0/.35)}
  <button class="tab" data-v="times"><span class="ti ti-users-group"></span><span class="lb">Times</span></button>
  <button class="tab" data-v="adv"><span class="ti ti-user-search"></span><span class="lb">Adversários</span></button>
  <button class="tab" data-v="perfil"><span class="ti ti-user-circle"></span><span class="lb">Perfil</span></button>
- <button class="tab hide" data-v="batalha" id="tabBat"><span class="ti ti-bolt"></span><span class="lb">Batalha</span></button>
+ <button class="tab hide tbat" data-v="batalha" id="tabBat"><span class="ti ti-bolt"></span><span class="lb">Batalha</span></button>
  <span data-liq-toggle></span>
  <span class="user hide" id="eu"></span>
 </nav></header>
+<nav class="tabbar vidro" data-liq="999" aria-label="Navegação da Arena">
+ <a href="./"><i class="ti ti-home"></i>Início</a>
+ <button class="tab on" data-v="lobby"><i class="ti ti-swords"></i>Jogar</button>
+ <button class="tab" data-v="times"><i class="ti ti-users-group"></i>Times</button>
+ <button class="tab" data-v="adv"><i class="ti ti-user-search"></i>Rivais</button>
+ <button class="tab" data-v="perfil"><i class="ti ti-user-circle"></i>Perfil</button>
+ <button class="tab hide tbat" data-v="batalha"><i class="ti ti-bolt"></i>Batalha</button>
+</nav>
 
 <main class="wrap">
 <!-- ===== LOGIN ===== -->
@@ -624,7 +642,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('.tab,[data-go]')
 const FRASE={'-damage':'perdeu vida','-heal':'recuperou vida','-supereffective':'É super efetivo!','-resisted':'Não é muito efetivo…','-immune':'Não afeta','-crit':'Golpe crítico!','-miss':'errou','-fail':'Falhou'};
 function nomeId(ident){return (ident||'').replace(/^p\d[a-d]?: /,'')}
 function hpDe(str){if(!str)return null;const [hp,st]=str.split(' ');if(hp==='0')return {pct:0,st:'fnt',txt:'0'};const [a,b]=hp.split('/').map(Number);return {pct:b?Math.round(a/b*100):0,st:st||'',txt:b===100?a+'%':a+'/'+b}}
-function batalha(sala,linhas){let b=B[sala];if(!b){b=B[sala]={sala,eu:'',jog:{},ativos:{},log:[],req:null,turno:0,tipo:'doubles',clima:'',fim:false,escolha:[],titulo:''};salaAtiva=sala;$('#tabBat').classList.remove('hide');mostrar('batalha')}
+function batalha(sala,linhas){let b=B[sala];if(!b){b=B[sala]={sala,eu:'',jog:{},ativos:{},log:[],req:null,turno:0,tipo:'doubles',clima:'',fim:false,escolha:[],titulo:''};salaAtiva=sala;$$('.tbat').forEach(x=>x.classList.remove('hide'));mostrar('batalha')}
  for(const l of linhas){const p=l.split('|'),c=p[1];if(c===undefined)continue;(b.raw=b.raw||[]).push(l);
   const lg=(t,cls)=>b.log.push([t,cls||'']);
   switch(c){
@@ -654,7 +672,7 @@ function batalha(sala,linhas){let b=B[sala];if(!b){b=B[sala]={sala,eu:'',jog:{},
    case 'error':lg(p.slice(2).join('|'),'r');if(/Invalid choice|Can't/.test(l)){b.escolha=[]}break;
    case 'inactive':case 'inactiveoff':b.timer=p[2];break;
    case 'c':case 'c:':{const off=c==='c:'?1:0;lg(`${p[2+off].trim()}: ${p.slice(3+off).join('|')}`,'c');break}
-   case 'deinit':delete B[sala];if(salaAtiva===sala){salaAtiva='';$('#tabBat').classList.add('hide');mostrar('lobby')}return;
+   case 'deinit':delete B[sala];if(salaAtiva===sala){salaAtiva='';$$('.tbat').forEach(x=>x.classList.add('hide'));mostrar('lobby')}return;
   }}
  /* dossiê: o que já se sabe do adversário; ao terminar, a batalha fica anotada */
  if(!b.dsPedido&&window.Dossie&&Object.keys(b.jog).length>1){const op=Object.values(b.jog).find(n=>id(n)!==id(EU.nome));if(op){b.dsPedido=1;Dossie.painel(op).then(h=>{b.dsHtml=h;if(sala===salaAtiva)desenharBatalha()}).catch(()=>{})}}
@@ -712,7 +730,7 @@ function pedirAlvo(b,i,mv,tg,tera,nomeMon){const C=$('#ctr'),eu=b.eu,op=b.eu==='
  C.onclick=e=>{const a=e.target.closest('[data-al]');if(a)proximo(b,'move '+mv+' '+a.dataset.al+tera);if(e.target.closest('[data-x]'))desenharControles(b)}}
 function proximo(b,c){b.escolha.push(c);const r=b.req,n=r.forceSwitch?r.forceSwitch.length:r.active.length;if(b.escolha.length>=n)escolher(b,b.escolha.join(', '));desenharControles(b)}
 function escolher(b,c){enviar(b.sala,'/choose '+c+'|'+b.req.rqid);b.escolha=Array(99).fill('x');desenharControles(b)}
-function sair(s){enviar('','/leave '+s);delete B[s];salaAtiva=Object.keys(B)[0]||'';if(!salaAtiva){$('#tabBat').classList.add('hide');mostrar('lobby')}else desenharBatalha()}
+function sair(s){enviar('','/leave '+s);delete B[s];salaAtiva=Object.keys(B)[0]||'';if(!salaAtiva){$$('.tbat').forEach(x=>x.classList.add('hide'));mostrar('lobby')}else desenharBatalha()}
 $('#bTimerOn').onclick=()=>salaAtiva&&enviar(salaAtiva,'/timer on');
 $('#bReplay').onclick=()=>salaAtiva&&enviar(salaAtiva,'/savereplay');
 $('#bDesistir').onclick=()=>salaAtiva&&confirm('Desistir desta partida?')&&enviar(salaAtiva,'/forfeit');
