@@ -728,6 +728,23 @@ border:1px solid rgb(255 255 255/.14);box-shadow:inset 0 1px 0 rgb(255 255 255/.
 /* tema escolhido nas configurações sempre vence (mesmo se a janela de fora forçar claro/escuro) */
 html:root[data-theme=light],html:root.rolou[data-theme=light]{color-scheme:light!important}
 html:root[data-theme=dark],html:root.rolou[data-theme=dark]{color-scheme:dark!important}
+/* barra, menu da pokébola e configurações seguem o tema (claro: vidro claro com texto escuro) */
+:root{--vb1:light-dark(rgb(255 255 255/.74),rgb(30 30 34/.62));--vb2:light-dark(rgb(246 244 238/.86),rgb(10 10 12/.74));
+--vt:light-dark(#121212,#f6f3e6);--vs:light-dark(rgb(18 18 18/.62),rgb(246 243 230/.62));--vl:light-dark(rgb(0 0 0/.05),rgb(255 255 255/.05));
+--vl2:light-dark(rgb(0 0 0/.08),rgb(255 255 255/.1));--vbd:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.14));--vtr:light-dark(rgb(0 0 0/.16),rgb(255 255 255/.18))}
+:root.rolou .top nav.vidro,:root.rolou .tabbar.vidro{background:linear-gradient(180deg,var(--vb1),var(--vb2))!important;border-color:var(--vbd)!important}
+.top nav.vidro .nl,.top nav.vidro .more,.top nav.vidro .logo,.top nav.vidro .logo b,.top nav.vidro small,.tabbar.vidro a{color:var(--vt)!important}
+:root.rolou .top nav.vidro .nl:not(.on):not(.sob),:root.rolou .top nav .logo,:root.rolou .tabbar.vidro a:not(.on){color:var(--vt)!important}
+@media(min-width:761px){.top nav.vidro.passando .nl.on:not(.sob){color:var(--vt)!important}.top nav .logo{border-right-color:var(--vbd)!important}}
+.top nav.vidro .nl:hover,.top nav.vidro .more:hover{background:var(--vl2)!important}
+.pk-menu,.cfg{background:linear-gradient(180deg,var(--vb1),var(--vb2));border-color:var(--vbd);color:var(--vt)}
+.pk-menu a,.pk-menu button,.cfg-x{color:var(--vt)}
+.pk-menu a:hover,.pk-menu button:hover,.cfg-l:hover,.cfg-x:hover,.cfg-seg button:hover{background:var(--vl2)}
+.pk-menu a.on,.cfg-seg button[aria-checked=true]{color:#121212}
+.pk-menu button{border-top-color:var(--vbd)}
+.cfg-x,.cfg-l{background:var(--vl)}.cfg-seg{background:var(--vl)}
+.cfg-l small,.cfg-t small{color:var(--vs)}.cfg-seg button{color:var(--vs)}
+.cfg-sw{background:var(--vtr)}
 
 </style>
 </head>
