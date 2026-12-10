@@ -2,7 +2,7 @@
 import html, re, json, base64, pathlib, datetime
 here = pathlib.Path(__file__).resolve().parent
 base = here.parent
-topics = [("replays", "Replays", "ti-player-play"), ("como-jogar", "Como jogar", "ti-terminal-2")]
+topics = []
 
 def inline(t):
     t = html.escape(t)
@@ -59,10 +59,18 @@ times = [
   {"nome": "Claude v2", "sub": "Teste A/B: 1V-2D", "mons": ["kyogre","calyrex-shadow","zacian-crowned","incineroar","whimsicott","amoonguss"]},
   {"nome": "Claude v1", "sub": "Partidas 1-30: 22V-8D", "mons": ["kyogre","calyrex-shadow","zacian-crowned","incineroar","tornadus","amoonguss"]},
 ]
+def limpa_times(t):
+    """tira do site as notas de bastidor (reimportar, nomes no Teambuilder, referências a arquivos)"""
+    import re
+    linhas = [l for l in t.splitlines() if not l.startswith("# ") and "historico-partidas.md" not in l and "reimportar" not in l]
+    t = chr(10).join(linhas)
+    t = re.sub(r', "[^"]+"( no Teambuilder)?', "", t)
+    return t
+
 data = {
   "hoje": datetime.date.today().strftime("%d/%m/%Y"),
   "topicos": [{"id": k, "nome": n, "ico": i, "html": md((base / (k + ".md")).read_text(encoding="utf-8"))} for k, n, i in topics],
-  "timesHtml": md((base / "times.md").read_text(encoding="utf-8")),
+  "timesHtml": md(limpa_times((base / "times.md").read_text(encoding="utf-8"))),
   "partidas": partidas, "times": times, "sprites": sprites,
   "rating": {"Claude": 1232, "walbbeerr": 1329},
 }

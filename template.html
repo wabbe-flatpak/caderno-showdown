@@ -245,8 +245,7 @@ footer{margin:40px auto 0}
  <a class="nl" href="#inicio" data-r="inicio"><i class="ti ti-home"></i>Início</a>
  <a class="nl" href="#partidas" data-r="partidas"><i class="ti ti-trophy"></i>Partidas</a>
  <a class="nl" href="#calc" data-r="calc"><i class="ti ti-calculator"></i>Calcs</a>
- <a class="nl" href="#jogar" data-r="jogar"><i class="ti ti-device-gamepad-2"></i>Jogar</a>
- <a class="nl" href="jogar.html#times"><i class="ti ti-tools"></i>Teambuilder</a>
+ <a class="nl" href="jogar.html"><i class="ti ti-swords"></i>Arena</a>
  <div class="more"><button class="nl" id="mais-b" aria-haspopup="true" aria-expanded="false"><i class="ti ti-dots"></i>Mais</button><div class="menu vidro hide" id="mais-m"></div></div>
  <button class="nl gear" id="cfg-b" aria-label="Configurações" title="Configurações" aria-haspopup="dialog"><i class="ti ti-settings"></i></button>
 </nav></header>
@@ -259,8 +258,7 @@ footer{margin:40px auto 0}
  <a href="#inicio" data-r="inicio"><i class="ti ti-home"></i>Início</a>
  <a href="#partidas" data-r="partidas"><i class="ti ti-trophy"></i>Partidas</a>
  <a href="#calc" data-r="calc"><i class="ti ti-calculator"></i>Calcs</a>
- <a href="#jogar" data-r="jogar"><i class="ti ti-device-gamepad-2"></i>Jogar</a>
- <a href="jogar.html#times"><i class="ti ti-tools"></i>Times</a>
+ <a href="jogar.html"><i class="ti ti-swords"></i>Arena</a>
  <div class="more" style="flex:1;display:flex"><button id="tmais-b" aria-haspopup="true" aria-expanded="false"><i class="ti ti-dots"></i>Mais</button><div class="menu vidro hide" id="tmais-m"></div></div>
 </nav>
 
@@ -370,6 +368,7 @@ tela(){
  <div class="tv-ult"><div class="tv-ult-k">Última partida</div><div class="tp">${ult("Claude")}${ult("walbbeerr")}</div></div></section>`;
 },
 jogar(){
+ if(/github\.io$|^localhost$|^127/.test(location.hostname)){location.replace("jogar.html");return ""}
  if(local) return `<div class="row" style="justify-content:space-between;margin-bottom:12px"><h1>Jogar</h1><div class="row"><a class="btn-liq sm mag" data-liq="999" href="jogar.html"><i class="ti ti-swords"></i>Arena Orbe</a><a class="btn g sm" href="${SD}" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>Abrir em outra aba</a></div></div>
   <div class="sd glass"><iframe src="${SD}" title="Pokémon Showdown" allow="autoplay; clipboard-write"></iframe></div>`;
  return `<h1 style="margin-bottom:14px">Jogar</h1><div class="aviso glass"><div class="ico"><i class="ti ti-device-gamepad-2"></i></div><div>
@@ -377,6 +376,8 @@ jogar(){
   <p class="soft">Dentro do app do Claude a página não pode carregar outro site por dentro (é uma trava de segurança do Claude). No computador, abra o arquivo <code>Documents\\Showdown-Claude\\celular\\index.html</code>: lá o Showdown aparece aqui mesmo, nesta aba.</p>
   <div class="row"><a class="btn a" href="${SD}" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>Abrir o Showdown</a><a class="btn g" href="https://replay.pokemonshowdown.com/" target="_blank" rel="noopener"><i class="ti ti-player-play"></i>Replays</a></div></div></div>`;
 }};
+/* fora do GitHub Pages (ex.: dentro do Claude) a Arena abre no site publicado, em outra aba */
+if(!/github\.io$|^localhost$|^127/.test(location.hostname)){const ARENA="https://wabbe-flatpak.github.io/caderno-showdown/";const fixa=()=>document.querySelectorAll('a[href^="jogar.html"]').forEach(a=>{a.href=ARENA+a.getAttribute("href");a.target="_blank";a.rel="noopener"});new MutationObserver(fixa).observe(document.body,{childList:true,subtree:true});fixa()}
 for(const t of D.topicos)V[t.id]=()=>`<h1 style="margin-bottom:14px">${esc(t.nome)}</h1><div class="doc glass">${t.html}</div>`;
 
 /* ===== ao vivo: ratings e replays das duas contas (APIs públicas do Showdown) ===== */
@@ -501,7 +502,7 @@ function go(keep){
  document.documentElement.classList.toggle("modo-video",k==="tela");
  const v=$("#view");v.innerHTML=`<div class="${keep?"":"view"}">${V[k]()}</div>`;
  document.querySelectorAll("[data-r]").forEach(a=>a.classList.toggle("on",a.dataset.r===k));
- document.title=(k==="inicio"?"":(document.querySelector(`[data-r=${k}]`)?.textContent.trim()||D.topicos.find(t=>t.id===k)?.nome||(k==="tela"?"Modo vídeo":""))+" · ")+"Orbe Showdown";
+ document.title=(k==="inicio"?"":(document.querySelector(`[data-r=${k}]`)?.textContent.trim()||D.topicos.find(t=>t.id===k)?.nome||({tela:"Modo vídeo",times:"Times"}[k]||""))+" · ")+"Orbe Showdown";
  if(!keep)scrollTo({top:0});
  ligaCalc();
 }
