@@ -68,8 +68,9 @@ batalha = function (sala, linhas) {
   _bat(sala, linhas);
   const b = B[sala]; if (!b) return;
   /* batalha antiga que o servidor reabriu ao entrar: se já terminou, sai dela e não mostra */
-  if (AUTO.has(sala) && b.fim) { AUTO.delete(sala); sair(sala); return; }
-  if (nova && AUTO.has(sala)) return;
+  /* só sai se ela JÁ veio terminada ao entrar; partida jogada agora fica na tela até você sair */
+  if (nova && AUTO.has(sala)) { AUTO.delete(sala); if (b.fim) sair(sala); return; }
+  AUTO.delete(sala);
   if (nova) avisa('Partida encontrada!', Object.values(b.jog).join(' vs ') || 'A batalha vai começar.', 'achou');
   const rq = linhas.find(l => l.startsWith('|request|') && l.length > 10);
   if (rq && b.req && !b.req.wait && (document.hidden || nova)) avisa('Sua vez', (b.req.teamPreview ? 'Escolha a ordem do time' : 'Turno ' + (b.turno || 1)) + ' · ' + Object.values(b.jog).join(' vs '), 'vez');

@@ -1215,6 +1215,7 @@ function batalha(sala,linhas){let b=B[sala];if(!b){b=B[sala]={sala,eu:'',jog:{},
   }}
  /* dossiê: o que já se sabe do adversário; ao terminar, a batalha fica anotada */
  if(!b.dsPedido&&window.Dossie&&Object.keys(b.jog).length>1){const op=Object.values(b.jog).find(n=>id(n)!==id(EU.nome));if(op){b.dsPedido=1;Dossie.painel(op).then(h=>{b.dsHtml=h;if(sala===salaAtiva)desenharBatalha()}).catch(()=>{})}}
+ if(b.fim&&!b.rpSalvo){b.rpSalvo=1;enviar(sala,'/savereplay')}
  if(b.fim&&!b.dsSalvo&&window.Dossie){b.dsSalvo=1;Dossie.guardarArena(sala,b.raw.join(String.fromCharCode(10)),EU.nome)}
  if(b.log.length>400)b.log=b.log.slice(-400);if(sala===salaAtiva)desenharBatalha()}
 function cartaoMon(m,costas){if(!m)return '';const h=m.hp||{pct:100,txt:'',st:''},cl=h.pct<=20?'l':h.pct<=50?'m':'';
@@ -1232,7 +1233,7 @@ function analisar(sala){const b=B[sala];if(!b)return;const pos=Object.keys(b.ati
  localStorage.setItem('orbe-analisar',JSON.stringify({a:m(pos.find(x=>x.startsWith(b.eu))),b:m(pos.find(x=>!x.startsWith(b.eu)))}));location.href='index.html#calc'}
 const PRECISA_ALVO=new Set(['normal','any','adjacentFoe','adjacentAlly','adjacentAllyOrSelf']);
 function desenharControles(b){const C=$('#ctr'),r=b.req;
- if(b.fim){C.innerHTML=`<div class="row"><b>Fim da partida.</b><button class="btn" onclick="enviar('${b.sala}','/savereplay')"><span class="ti ti-upload"></span>Salvar replay</button><button class="btn" onclick="analisar('${b.sala}')"><span class="ti ti-calculator"></span>Analisar</button><button class="btn-liq mag" data-liq="999" onclick="sair('${b.sala}')"><span class="ti ti-arrow-back-up"></span>Voltar ao lobby</button></div>`;return}
+ if(b.fim){C.innerHTML=`<div class="row"><b>Fim da partida.</b><button class="btn-liq jogar" data-liq="999" onclick="novaPartida('${b.sala}')"><span class="ti ti-swords"></span>Procurar nova partida</button><button class="btn" onclick="revanche('${b.sala}')"><span class="ti ti-refresh"></span>Revanche</button><button class="btn" onclick="enviar('${b.sala}','/savereplay')" title="O replay já é salvo sozinho; isto salva de novo"><span class="ti ti-cloud-check"></span>Replay salvo</button><button class="btn" onclick="analisar('${b.sala}')"><span class="ti ti-calculator"></span>Analisar</button><button class="btn-liq mag" data-liq="999" onclick="sair('${b.sala}')"><span class="ti ti-arrow-back-up"></span>Voltar ao lobby</button></div>`;return}
  if(!r||r.wait){C.innerHTML='<p class="soft" style="margin:0">Aguardando o oponente…</p>';return}
  const side=r.side.pokemon;
  if(r.teamPreview){const ord=b.escolha;C.innerHTML=`<b>Escolha a ordem (os primeiros entram em campo)</b><div class="sw">${side.map((m,i)=>`<button class="swb ${ord.includes(i+1)?'on':''}" data-tp="${i+1}">${mini(m.details.split(',')[0])}${ord.includes(i+1)?ord.indexOf(i+1)+1+'. ':''}${esc(m.details.split(',')[0])}</button>`).join('')}</div><div class="row"><button class="btn-liq mag" data-liq="999" data-tpok>Confirmar</button><button class="btn" data-tpz>Limpar</button></div>`;
@@ -1269,6 +1270,10 @@ function pedirAlvo(b,i,mv,tg,tera,nomeMon){const C=$('#ctr'),eu=b.eu,op=b.eu==='
  C.onclick=e=>{const a=e.target.closest('[data-al]');if(a)proximo(b,'move '+mv+' '+a.dataset.al+tera);if(e.target.closest('[data-x]'))desenharControles(b)}}
 function proximo(b,c){b.escolha.push(c);const r=b.req,n=r.forceSwitch?r.forceSwitch.length:r.active.length;if(b.escolha.length>=n)escolher(b,b.escolha.join(', '));desenharControles(b)}
 function escolher(b,c){enviar(b.sala,'/choose '+c+'|'+b.req.rqid);b.escolha=Array(99).fill('x');desenharControles(b)}
+/* fim da partida: procurar outra no mesmo formato ou desafiar o mesmo adversário, sem sair da tela */
+function fmtDaSala(s){return (String(s).match(/^battle-([a-z0-9]+)-/)||[])[1]||fmtAtual}
+function novaPartida(s){const f=fmtDaSala(s);if(buscando){toast('Já procurando…');return}if(prepararTime(f)){enviar('','/search '+f);toast('Procurando nova partida…')}}
+function revanche(s){const b=B[s],f=fmtDaSala(s),op=b&&Object.values(b.jog).find(n=>id(n)!==id(EU.nome));if(!op)return toast('Adversário não encontrado');if(prepararTime(f)){enviar('','/challenge '+op+', '+f);toast('Revanche enviada para '+op)}}
 function sair(s){enviar('','/leave '+s);delete B[s];salaAtiva=Object.keys(B)[0]||'';if(!salaAtiva){$$('.tbat').forEach(x=>x.classList.add('hide'));mostrar('lobby')}else desenharBatalha()}
 $('#bTimerOn').onclick=()=>salaAtiva&&enviar(salaAtiva,'/timer on');
 $('#bReplay').onclick=()=>salaAtiva&&enviar(salaAtiva,'/savereplay');
@@ -1284,7 +1289,7 @@ porHash();addEventListener('hashchange',porHash);
 <script>window.SDCena = !!document.getElementById("campo")</script>
 <script src="arena-fx.js?v=4"></script>
 <script src="arena-sd.js?v=5"></script>
-<script src="arena-plus.js?v=6"></script>
+<script src="arena-plus.js?v=7"></script>
 <script src="espera.js?v=2"></script>
 <script src="seletor.js?v=10"></script>
 </body>
