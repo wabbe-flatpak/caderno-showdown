@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e0e10"><link rel="apple-touch-icon" href="icone-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>try{const t=localStorage.getItem("orbe-tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;if(localStorage.getItem("orbe-lente")==="0")document.documentElement.classList.add("sem-lente")}catch(e){}</script>
 <title>Orbe Showdown</title>
@@ -315,7 +316,7 @@ a{color:var(--ink)}
 .pt::after,.tb::after{content:"";position:absolute;z-index:-1;inset:12% 8%;border-radius:50%;background:var(--mancha,var(--lilas));filter:blur(28px);opacity:0;transform:scale(.6);transition:opacity .5s,transform .6s var(--mola,ease)}
 .pt:hover::after,.tb:hover::after{opacity:.9;transform:scale(1.05)}
 .pt:nth-child(3n+2){--mancha:var(--ceu)}.pt:nth-child(3n){--mancha:var(--menta)}.tb:nth-child(2n){--mancha:var(--rosa)}
-.res.V{background:var(--ok);color:#fff}.res.D{background:var(--bad);color:#fff}
+.res.V{background:var(--ok);color:light-dark(#fff,#121212)}.res.D{background:var(--bad);color:light-dark(#fff,#121212)}
 .vivo{background:var(--ink);color:var(--bg)}
 /* banner: amarelo, título gigante, retícula derretendo, Pokémon como objetos */
 .banner{background:transparent!important;color:var(--ink);border-radius:0;padding:clamp(18px,3vw,40px) 0 clamp(40px,6vw,80px)!important;overflow:visible;min-height:auto}
@@ -353,7 +354,7 @@ html,body{transition:background-color .6s ease,color .6s ease}
 :root{--dot:rgb(0 0 0/.07);--btnbg:rgb(255 255 255/.3)}
 body{background:radial-gradient(circle,var(--dot) 2.2px,transparent 2.6px) 0 0/26px 26px,var(--bg)}
 :root.rolou{color-scheme:light dark;
---bg:light-dark(#ffffff,#0e0e10);--ink:light-dark(#121212,#f4f1e4);--soft:light-dark(#5c5c63,#a3a3ab);--line:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.1));
+--bg:light-dark(#ffffff,#0e0e10);--ink:light-dark(#121212,#f4f1e4);--acc:light-dark(#121212,#ffd60a);--accbg:light-dark(rgb(0 0 0/.08),rgb(255 214 10/.14));--ok:light-dark(#0d7a3e,#5fd68f);--bad:light-dark(#c3264f,#ff7a9c);--warn:light-dark(#a85d00,#f0b350);--soft:light-dark(#5c5c63,#a3a3ab);--line:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.1));
 --g-body:light-dark(rgb(255 255 255/.7),rgb(38 36 42/.6));--g-shadow:light-dark(rgb(0 0 0/.14),rgb(0 0 0/.5));
 --dot:light-dark(rgb(0 0 0/.05),rgb(255 255 255/.05));--btnbg:light-dark(rgb(255 255 255/.6),rgb(255 255 255/.06));
 --chip:light-dark(rgb(0 0 0/.05),rgb(255 255 255/.08));--surf:light-dark(rgb(255 255 255/.8),rgb(24 24 28/.8))}
@@ -819,6 +820,14 @@ dialog.dx:has(.sdr){max-width:min(1320px,97vw)}
 .ps-prev .pv-chips{display:flex;gap:6px;flex-wrap:wrap}.ps-prev .pv-chip{padding:5px 11px;border-radius:999px;background:var(--pers-cor,#ffd60a);color:#121212;font-weight:800;font-size:12px}
 .ps-prev .pv-bar{height:10px;border-radius:999px;background:light-dark(rgb(0 0 0/.08),rgb(255 255 255/.1));overflow:hidden}.ps-prev .pv-bar i{display:block;height:100%;width:68%;background:var(--pers-cor,#ffd60a);border-radius:inherit}
 
+.cfg-vol{cursor:default}.cfg-vol>span{flex:none}.cfg-vol input{flex:1;accent-color:#ffd60a;min-height:0}
+
+.est{margin:0 0 14px}.est summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;cursor:pointer}.est summary b{display:flex;gap:6px;align-items:center}
+.eg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:12px}.eg h3{margin:0 0 8px;font-size:15px}
+.eb{display:grid;gap:7px}.ebl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(50px,1fr) auto;align-items:center;gap:4px 8px;font-size:13px}.ebl small{grid-column:1/-1;margin-top:-5px;color:var(--soft);font-size:11.5px}
+.ebn{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.ebn img{width:30px;height:30px;margin:-6px -2px;flex:none}
+.ebt{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.ebt i{display:block;height:100%;border-radius:4px;background:var(--acc,#ffd60a)}.ebl b{font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
+@media(max-width:900px){.eg{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -948,7 +957,7 @@ partidas(){
  const f=[["todas","Todas"],["walbbeerr","walbbeerr"],["Claude","Claude"],["V","Vitórias"],["D","Derrotas"]];
  const lista=P.map((p,i)=>[p,i]).filter(([p])=>(filtro==="todas"||p.conta===filtro||p.res===filtro)&&(!filtroMon||(p.time_op||[]).includes(filtroMon)));
  const opMons=[...new Set(P.flatMap(p=>p.time_op||[]))].sort();
- return `<h1 style="margin-bottom:6px">Partidas</h1><p class="note" style="margin-bottom:12px">${liveOk?"Replays das duas contas lidos agora do Showdown, mais o histórico anotado. Só aparecem partidas com replay salvo.":local?"Carregando os replays do Showdown...":"No site do GitHub esta lista se atualiza sozinha com os replays do Showdown."}${liveErr?" "+esc(liveErr):""}</p>${ameacas()}<div class="filtros">${f.map(([k,n])=>`<button data-f="${k}" class="${filtro===k?"on":""}">${n}</button>`).join("")}</div>
+ return `<h1 style="margin-bottom:6px">Partidas</h1><p class="note" style="margin-bottom:12px">${liveOk?"Replays das duas contas lidos agora do Showdown, mais o histórico anotado. Só aparecem partidas com replay salvo.":local?"Carregando os replays do Showdown...":"No site do GitHub esta lista se atualiza sozinha com os replays do Showdown."}${liveErr?" "+esc(liveErr):""}</p>${estatisticas()}${ameacas()}<div class="filtros">${f.map(([k,n])=>`<button data-f="${k}" class="${filtro===k?"on":""}">${n}</button>`).join("")}</div>
  <div class="fmon"><label class="note" for="fm-s">Contra o Pokémon</label><select id="fm-s"><option value="">Qualquer um</option>${opMons.map(m=>`<option${m===filtroMon?" selected":""}>${esc(m)}</option>`).join("")}</select>${filtroMon?`<span class="soft">${lista.length} partida(s)</span>`:""}</div>
  <div class="lista">${lista.map(([p,i])=>cardPt(p,i)).join("")||'<p class="soft">Nenhuma partida nesse filtro.</p>'}</div>`;
 },
@@ -1225,6 +1234,19 @@ $("#view").addEventListener("pointermove",e=>{
 $("#view").addEventListener("pointerleave",()=>{document.querySelectorAll(".gtip").forEach(t=>t.hidden=true)},true);
 
 /* ameaças: o que mais aparece nas derrotas */
+/* estatísticas: vitórias por time, por Pokémon e por rival (barras simples, % de vitória) */
+function estatisticas(){
+ const base=P.filter(p=>(p.res==="V"||p.res==="D")&&(filtro==="walbbeerr"||filtro==="Claude"?p.conta===filtro:true));if(base.length<3)return "";
+ const ts=meusTimes().concat(D.times.map(t=>({nome:t.nome,mons:t.mons})));
+ const nomeTime=eu=>{let m=null,n=0;for(const t of ts){const c=t.mons.filter(x=>eu.includes(x)).length;if(c>n){n=c;m=t.nome}}return n>=4?m:"Outros times"};
+ const soma=(fn)=>{const o={};for(const p of base)for(const k of fn(p)){const x=o[k]=o[k]||{v:0,j:0};x.j++;if(p.res==="V")x.v++}return Object.entries(o)};
+ const barras=(lista,rot,min)=>{const l=lista.filter(([,x])=>x.j>=min).sort((a,b)=>b[1].j-a[1].j).slice(0,8);if(!l.length)return '<p class="soft">Poucas partidas ainda.</p>';
+  return `<div class="eb">${l.map(([k,x])=>{const pc=Math.round(x.v/x.j*100);return `<div class="ebl" title="${esc(k)}: ${x.v} vitórias em ${x.j} partidas (${pc}%)">${rot(k)}<div class="ebt"><i style="width:${pc}%"></i></div><b>${pc}%</b><small>${x.v}V-${x.j-x.v}D</small></div>`}).join("")}</div>`};
+ const comTime=base.filter(p=>(p.time_eu||[]).length);
+ return `<details class="doc glass est" open><summary><b><i class="ti ti-chart-bar"></i> Suas estatísticas</b><span class="note">${base.length} partidas${filtro==="walbbeerr"||filtro==="Claude"?" de "+esc(filtro):""} · % de vitória</span></summary>
+ <div class="eg"><div><h3>Por time</h3>${comTime.length?barras(soma(p=>(p.time_eu||[]).length?[nomeTime(p.time_eu)]:[]),k=>`<span class="ebn">${esc(k)}</span>`,1):'<p class="soft">Aparece com os replays lidos do Showdown.</p>'}</div>
+ <div><h3>Por Pokémon</h3>${comTime.length?barras(soma(p=>p.time_eu||[]),k=>`<span class="ebn">${spr(k)||""}${esc(k)}</span>`,3):'<p class="soft">Aparece com os replays lidos do Showdown.</p>'}</div>
+ <div><h3>Por rival</h3>${barras(soma(p=>[(p.op||"").replace(/ \(\d+\)$/,"")]),k=>`<span class="ebn">${esc(k)}</span>`,2)}</div></div></details>`}
 function ameacas(){
  const c={};for(const p of P){if(!p.time_op||p.res==="?")continue;for(const m of new Set(p.time_op)){c[m]=c[m]||{j:0,d:0};c[m].j++;if(p.res==="D")c[m].d++}}
  const top=Object.entries(c).filter(([,v])=>v.d>0).sort((a,b)=>b[1].d-a[1].d||b[1].d/b[1].j-a[1].d/a[1].j).slice(0,6);
@@ -1627,11 +1649,15 @@ $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()}
       <div class="cfg-t"><b>Tema<\/b><small>Automático segue o claro/escuro do aparelho.<\/small><\/div>
       <div class="cfg-seg" role="radiogroup" aria-label="Tema"><button role="radio" data-tema="auto"><i class="ti ti-device-desktop"><\/i>Automático<\/button><button role="radio" data-tema="light"><i class="ti ti-sun"><\/i>Claro<\/button><button role="radio" data-tema="dark"><i class="ti ti-moon"><\/i>Escuro<\/button><\/div>
       ${fino ? linha('lente', 'Lente do mouse', 'O ponto de vidro no lugar do cursor e a lupa segurando Shift.') : ''}
-      ${linha('som', 'Sons dos botões', 'O “bloop” ao apertar os botões de vidro.')}`;
+      ${linha('som', 'Sons dos botões', 'O “bloop” ao apertar os botões de vidro.')}
+      ${document.getElementById('campo') ? `<div class="cfg-t"><b>Som da batalha<\/b><small>Vale para as batalhas e replays da Arena.<\/small><\/div>${linha('bmus', 'Música', 'A música do Showdown durante a batalha.')}${linha('bsfx', 'Efeitos sonoros', 'Golpes, gritos e sons da batalha.')}<label class="cfg-l cfg-vol"><span><b>Volume<\/b><\/span><input type="range" min="0" max="100" data-bvol aria-label="Volume da batalha"><\/label>` : ''}`;
     document.body.append(p);
-    const estado = { desemp: () => !(window.Liquido && Liquido.ligado()), lente: () => L.getItem('orbe-lente') !== '0', som: () => L.getItem('orbe-som') !== '0' };
+    const aud = () => Object.assign({mus: false, sfx: true, vol: 40}, (() => { try { return JSON.parse(L.getItem('orbe-sd-audio') || '{}'); } catch (e) { return {}; } })());
+    const audGrava = o => { L.setItem('orbe-sd-audio', JSON.stringify(Object.assign(aud(), o))); dispatchEvent(new Event('orbe-sd-audio')); };
+    const estado = { desemp: () => !(window.Liquido && Liquido.ligado()), lente: () => L.getItem('orbe-lente') !== '0', som: () => L.getItem('orbe-som') !== '0', bmus: () => !!aud().mus, bsfx: () => aud().sfx !== false };
     const pinta = () => {
-      p.querySelectorAll('.cfg-l').forEach(b => b.setAttribute('aria-checked', String(estado[b.dataset.k]())));
+      p.querySelectorAll('.cfg-l[data-k]').forEach(b => b.setAttribute('aria-checked', String(estado[b.dataset.k]())));
+      const vo = p.querySelector('[data-bvol]'); if (vo) vo.value = aud().vol;
       p.querySelectorAll('[data-tema]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.tema === temaAtual())));
       const ln = p.querySelector('[data-k=lente]'); if (ln) ln.classList.toggle('apagado', estado.desemp());
     };
@@ -1650,17 +1676,19 @@ $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()}
     }, true);
     p.addEventListener('click', e => {
       if (e.target.closest('.cfg-x')) return abre(false);
-      const b = e.target.closest('.cfg-l'), tm = e.target.closest('[data-tema]');
+      const b = e.target.closest('.cfg-l[data-k]'), tm = e.target.closest('[data-tema]');
       if (tm) aplicaTema(tm.dataset.tema);
       if (b) {
         const k = b.dataset.k;
         if (k === 'desemp') window.Liquido && Liquido.define(!Liquido.ligado());
         if (k === 'lente') { const on = !estado.lente(); L.setItem('orbe-lente', on ? '1' : '0'); H.classList.toggle('sem-lente', !on); }
         if (k === 'som') L.setItem('orbe-som', estado.som() ? '0' : '1');
+        if (k === 'bmus') audGrava({mus: !estado.bmus()}); if (k === 'bsfx') audGrava({sfx: !estado.bsfx()});
         dispatchEvent(new Event('orbe-cfg'));
       }
       pinta();
     });
+    p.addEventListener('input', e => { if (e.target.matches('[data-bvol]')) audGrava({vol: +e.target.value}); });
     addEventListener('keydown', e => { if (e.key === 'Escape' && !p.hidden) abre(false); });
     addEventListener('resize', () => { if (!p.hidden) posiciona(); });
     addEventListener('orbe-liquido', pinta);
@@ -1772,6 +1800,19 @@ $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()}
     addEventListener('load', () => { if (tocado) css(); });
   };
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', ini) : ini();
+})();
+
+/* Orbe como app: service worker (abre rápido e sem internet) e botão "Instalar como app" nas Configurações */
+(() => {
+  if (!('serviceWorker' in navigator) || !/github\.io$|^localhost$|^127\./.test(location.hostname)) return;
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  let pedido = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedido = e; poe(); });
+  const poe = () => { const p = document.getElementById('cfg'); if (!p || !pedido || p.querySelector('[data-instala]')) return;
+    p.insertAdjacentHTML('beforeend', '<button class="cfg-l" data-instala><span><b>Instalar como app<\/b><small>Ícone na tela inicial, abre em tela cheia e continua logado.<\/small><\/span><i class="ti ti-download" style="font-size:22px"><\/i><\/button>');
+    p.querySelector('[data-instala]').onclick = async () => { const x = pedido; pedido = null; x.prompt(); await x.userChoice.catch(() => {}); p.querySelector('[data-instala]')?.remove(); }; };
+  addEventListener('appinstalled', () => document.querySelector('[data-instala]')?.remove());
+  setTimeout(poe, 1500);
 })();
 </script>
 <script>/* Vidro líquido do Orbe: lente que refrata o fundo (mapa de deslocamento gerado por elemento),

@@ -3,7 +3,7 @@
    Usado na aba Adversários (index) e no painel da Arena (jogar.html). */
 (() => {
   const CONTAS = ['walbbeerr', 'youlosetoclaude'], FMT = 'gen9doublesubers';
-  const CACHE = 'orbe-dossie-v1', ARENA = 'orbe-dossie-arena';
+  const CACHE = 'orbe-dossie-v2', LOGS = 'orbe-arena-logs', ARENA = 'orbe-dossie-arena';
   const id = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const esp = s => String(s || '').split(',')[0].trim().replace(/-\*$/, '');
   const sprId = s => esp(s).toLowerCase().replace(/[^a-z0-9-]/g, '');
@@ -19,15 +19,17 @@
     const ehNosso = n => CONTAS.includes(id(n)) || (euNome && id(n) === id(euNome));
     const eu = Object.keys(jog).find(s => ehNosso(jog[s])); if (!eu) return null;
     const op = eu === 'p1' ? 'p2' : 'p1'; if (!jog[op]) return null;
-    const r = {op: jog[op], conta: jog[eu], t, origem, res: '?', time: [], leads: [], golpes: {}, itens: {}, habs: {}, teras: {}};
+    const r = {op: jog[op], conta: jog[eu], t, origem, res: '?', time: [], meu: [], usados: [], leads: [], golpes: {}, itens: {}, habs: {}, teras: {}};
     const add = (o, e, v) => { if (!e || !v) return; (o[e] = o[e] || []).includes(v) || o[e].push(v); };
     const quem = ident => { const m = /^(p[12])[a-d]?: (.+)$/.exec(ident || ''); return m && m[1] === op ? apelido[m[2]] || m[2] : null; };
     let turno = 0;
     for (const l of L) {
       const p = l.split('|'), c = p[1];
       if (c === 'poke' && p[2] === op) r.time.push(esp(p[3]));
+      else if (c === 'poke' && p[2] === eu) r.meu.push(esp(p[3]));
       else if (c === 'switch' || c === 'drag' || c === 'replace' || c === 'detailschange') {
         const m = /^(p[12])[a-d]?: (.+)$/.exec(p[2] || '');
+        if (m && m[1] === eu && c !== 'detailschange' && !r.usados.includes(esp(p[3]))) r.usados.push(esp(p[3]));
         if (m && m[1] === op) { apelido[m[2]] = esp(p[3]); if (!turno && c === 'switch') r.leads.push(esp(p[3])); }
       }
       else if (c === 'turn') turno = +p[2];
@@ -78,6 +80,9 @@
   function guardarArena(sala, log, euNome) {
     const a = analisa(log, Math.floor(Date.now() / 1000), 'arena', euNome); if (!a) return;
     const arena = ler(ARENA, {}); arena[sala] = a; grava(ARENA, arena);
+    /* o log inteiro fica guardado para rever na Arena (só as 15 últimas) */
+    const logs = ler(LOGS, {}); logs[sala] = {t: a.t, op: a.op, res: a.res, conta: a.conta, log};
+    const ks = Object.keys(logs).sort((x, y) => logs[y].t - logs[x].t); for (const k of ks.slice(15)) delete logs[k]; grava(LOGS, logs);
   }
 
   const spr = e => `<img src="https://play.pokemonshowdown.com/sprites/gen5/${sprId(e)}.png" alt="${esc(e)}" title="${esc(e)}" loading="lazy" onerror="this.style.opacity=.25">`;
@@ -119,5 +124,7 @@
     return cartao(o);
   }
 
-  window.Dossie = {carregar, preencher, painel, guardarArena};
+  /* todas as batalhas conhecidas (replays + Arena), sem repetir */
+  function batalhas() { const t = new Map(); for (const [k, v] of Object.entries(ler(CACHE, {}))) t.set(num(k), v); for (const [k, v] of Object.entries(ler(ARENA, {}))) if (!t.has(num(k))) t.set(num(k), v); return [...t.values()]; }
+  window.Dossie = {carregar, preencher, painel, guardarArena, batalhas, logs: () => ler(LOGS, {})};
 })();

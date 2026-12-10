@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e0e10"><link rel="apple-touch-icon" href="icone-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>try{const t=localStorage.getItem("orbe-tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;if(localStorage.getItem("orbe-lente")==="0")document.documentElement.classList.add("sem-lente")}catch(e){}</script>
 <title>Orbe Showdown</title>
@@ -233,6 +234,12 @@ footer{margin:40px auto 0}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700;color:var(--soft)}.stack td:empty{display:none}.g3{grid-template-columns:minmax(0,1fr)}.evr{grid-template-columns:minmax(0,1fr) 80px auto auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /*TEMA_CSS*/
+.est{margin:0 0 14px}.est summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;cursor:pointer}.est summary b{display:flex;gap:6px;align-items:center}
+.eg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:12px}.eg h3{margin:0 0 8px;font-size:15px}
+.eb{display:grid;gap:7px}.ebl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(50px,1fr) auto;align-items:center;gap:4px 8px;font-size:13px}.ebl small{grid-column:1/-1;margin-top:-5px;color:var(--soft);font-size:11.5px}
+.ebn{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.ebn img{width:30px;height:30px;margin:-6px -2px;flex:none}
+.ebt{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.ebt i{display:block;height:100%;border-radius:4px;background:var(--acc,#ffd60a)}.ebl b{font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
+@media(max-width:900px){.eg{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -362,7 +369,7 @@ partidas(){
  const f=[["todas","Todas"],["walbbeerr","walbbeerr"],["Claude","Claude"],["V","Vitórias"],["D","Derrotas"]];
  const lista=P.map((p,i)=>[p,i]).filter(([p])=>(filtro==="todas"||p.conta===filtro||p.res===filtro)&&(!filtroMon||(p.time_op||[]).includes(filtroMon)));
  const opMons=[...new Set(P.flatMap(p=>p.time_op||[]))].sort();
- return `<h1 style="margin-bottom:6px">Partidas</h1><p class="note" style="margin-bottom:12px">${liveOk?"Replays das duas contas lidos agora do Showdown, mais o histórico anotado. Só aparecem partidas com replay salvo.":local?"Carregando os replays do Showdown...":"No site do GitHub esta lista se atualiza sozinha com os replays do Showdown."}${liveErr?" "+esc(liveErr):""}</p>${ameacas()}<div class="filtros">${f.map(([k,n])=>`<button data-f="${k}" class="${filtro===k?"on":""}">${n}</button>`).join("")}</div>
+ return `<h1 style="margin-bottom:6px">Partidas</h1><p class="note" style="margin-bottom:12px">${liveOk?"Replays das duas contas lidos agora do Showdown, mais o histórico anotado. Só aparecem partidas com replay salvo.":local?"Carregando os replays do Showdown...":"No site do GitHub esta lista se atualiza sozinha com os replays do Showdown."}${liveErr?" "+esc(liveErr):""}</p>${estatisticas()}${ameacas()}<div class="filtros">${f.map(([k,n])=>`<button data-f="${k}" class="${filtro===k?"on":""}">${n}</button>`).join("")}</div>
  <div class="fmon"><label class="note" for="fm-s">Contra o Pokémon</label><select id="fm-s"><option value="">Qualquer um</option>${opMons.map(m=>`<option${m===filtroMon?" selected":""}>${esc(m)}</option>`).join("")}</select>${filtroMon?`<span class="soft">${lista.length} partida(s)</span>`:""}</div>
  <div class="lista">${lista.map(([p,i])=>cardPt(p,i)).join("")||'<p class="soft">Nenhuma partida nesse filtro.</p>'}</div>`;
 },
@@ -639,6 +646,19 @@ $("#view").addEventListener("pointermove",e=>{
 $("#view").addEventListener("pointerleave",()=>{document.querySelectorAll(".gtip").forEach(t=>t.hidden=true)},true);
 
 /* ameaças: o que mais aparece nas derrotas */
+/* estatísticas: vitórias por time, por Pokémon e por rival (barras simples, % de vitória) */
+function estatisticas(){
+ const base=P.filter(p=>(p.res==="V"||p.res==="D")&&(filtro==="walbbeerr"||filtro==="Claude"?p.conta===filtro:true));if(base.length<3)return "";
+ const ts=meusTimes().concat(D.times.map(t=>({nome:t.nome,mons:t.mons})));
+ const nomeTime=eu=>{let m=null,n=0;for(const t of ts){const c=t.mons.filter(x=>eu.includes(x)).length;if(c>n){n=c;m=t.nome}}return n>=4?m:"Outros times"};
+ const soma=(fn)=>{const o={};for(const p of base)for(const k of fn(p)){const x=o[k]=o[k]||{v:0,j:0};x.j++;if(p.res==="V")x.v++}return Object.entries(o)};
+ const barras=(lista,rot,min)=>{const l=lista.filter(([,x])=>x.j>=min).sort((a,b)=>b[1].j-a[1].j).slice(0,8);if(!l.length)return '<p class="soft">Poucas partidas ainda.</p>';
+  return `<div class="eb">${l.map(([k,x])=>{const pc=Math.round(x.v/x.j*100);return `<div class="ebl" title="${esc(k)}: ${x.v} vitórias em ${x.j} partidas (${pc}%)">${rot(k)}<div class="ebt"><i style="width:${pc}%"></i></div><b>${pc}%</b><small>${x.v}V-${x.j-x.v}D</small></div>`}).join("")}</div>`};
+ const comTime=base.filter(p=>(p.time_eu||[]).length);
+ return `<details class="doc glass est" open><summary><b><i class="ti ti-chart-bar"></i> Suas estatísticas</b><span class="note">${base.length} partidas${filtro==="walbbeerr"||filtro==="Claude"?" de "+esc(filtro):""} · % de vitória</span></summary>
+ <div class="eg"><div><h3>Por time</h3>${comTime.length?barras(soma(p=>(p.time_eu||[]).length?[nomeTime(p.time_eu)]:[]),k=>`<span class="ebn">${esc(k)}</span>`,1):'<p class="soft">Aparece com os replays lidos do Showdown.</p>'}</div>
+ <div><h3>Por Pokémon</h3>${comTime.length?barras(soma(p=>p.time_eu||[]),k=>`<span class="ebn">${spr(k)||""}${esc(k)}</span>`,3):'<p class="soft">Aparece com os replays lidos do Showdown.</p>'}</div>
+ <div><h3>Por rival</h3>${barras(soma(p=>[(p.op||"").replace(/ \(\d+\)$/,"")]),k=>`<span class="ebn">${esc(k)}</span>`,2)}</div></div></details>`}
 function ameacas(){
  const c={};for(const p of P){if(!p.time_op||p.res==="?")continue;for(const m of new Set(p.time_op)){c[m]=c[m]||{j:0,d:0};c[m].j++;if(p.res==="D")c[m].d++}}
  const top=Object.entries(c).filter(([,v])=>v.d>0).sort((a,b)=>b[1].d-a[1].d||b[1].d/b[1].j-a[1].d/a[1].j).slice(0,6);

@@ -15,7 +15,8 @@
   const bar = document.createElement('div'); bar.className = 'sd-aud'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Som da batalha');
   const ico = (k, v) => `<i class="ti ti-${k === 'mus' ? 'music' : 'volume'}${v ? '' : '-off'}"></i>`;
   bar.innerHTML = `<span class="sd-aud-t">Som</span><button class="sdr-b" data-aud="mus" aria-pressed="${a.mus}" title="Música">${ico('mus', a.mus)}</button><button class="sdr-b" data-aud="sfx" aria-pressed="${a.sfx}" title="Efeitos sonoros">${ico('sfx', a.sfx)}</button><input type="range" min="0" max="100" value="${a.vol}" data-aud="vol" aria-label="Volume" title="Volume">`;
-  campo.append(bar);
+  /* o som agora fica nas Configurações (engrenagem); a barra não aparece mais */
+  addEventListener('orbe-sd-audio', () => { const s = sd(); try { a = Object.assign(a, JSON.parse(localStorage.getItem('orbe-sd-audio') || '{}')); } catch (e) {} if (s) s.audio({mus: a.mus, sfx: a.sfx, vol: a.vol}); });
   bar.addEventListener('click', e => { const b = e.target.closest('button[data-aud]'), s = sd(); if (!b || !s) return; const k = b.dataset.aud, v = b.getAttribute('aria-pressed') !== 'true'; s.audio({[k]: v}); b.setAttribute('aria-pressed', String(v)); b.innerHTML = ico(k, v); });
   bar.addEventListener('input', e => { const s = sd(); if (s && e.target.dataset.aud === 'vol') s.audio({vol: +e.target.value}); });
 

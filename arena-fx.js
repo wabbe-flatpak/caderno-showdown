@@ -161,12 +161,15 @@ function velocidade(b, k) {
   const sc = id(v.item) === 'choicescarf' ? 1.5 : 1;
   return {lo: Math.floor(stat(d.baseStats.spe, L, 0, 31, 1) * f * sc), hi: Math.floor(stat(d.baseStats.spe, L, 252, 31, 1.1) * f * sc), scarf: Math.floor(stat(d.baseStats.spe, L, 252, 31, 1.1) * f * 1.5), temScarf: sc > 1};
 }
+function ordemVel(b) {
+  const x = X(b), tr = !!x.campo['Trick Room'], ks = Object.keys(b.ativos).filter(k => b.ativos[k].hp?.st !== 'fnt');
+  const vs = ks.map(k => ({k, v: velocidade(b, k), a: b.ativos[k]})).filter(o => o.v).sort((p, q) => (q.v.hi ?? q.v.lo) - (p.v.hi ?? p.v.lo));
+  if (tr) vs.reverse(); vs.tr = tr; return vs;
+}
 function painel(b) {
   let pn = $('#painelBat'); if (!pn) { pn = document.createElement('div'); pn.id = 'painelBat'; pn.className = 'card painel vidro'; pn.dataset.liq = '22';
     const card = $('#log').closest('.card'), col = document.createElement('div'); col.className = 'colDir'; card.before(col); col.append(card, pn); }
-  const x = X(b), tr = !!x.campo['Trick Room'], ks = Object.keys(b.ativos).filter(k => b.ativos[k].hp?.st !== 'fnt');
-  const vs = ks.map(k => ({k, v: velocidade(b, k), a: b.ativos[k]})).filter(o => o.v).sort((p, q) => (q.v.hi ?? q.v.lo) - (p.v.hi ?? p.v.lo));
-  if (tr) vs.reverse();
+  const x = X(b), tr = !!x.campo['Trick Room'], vs = ordemVel(b);
   const meu = b.eu || 'p1', dele = meu === 'p1' ? 'p2' : 'p1', e1 = x.est[meu], e2 = x.est[dele];
   pn.innerHTML = `<div><h3>Dano dos seus golpes</h3><div id="calcDano">${b.calcHtml || '<p class="soft" style="margin:0">Aparece na sua vez de atacar.</p>'}</div></div><div><h3>Ordem de velocidade${tr ? ' <span class="fxc trickroom">Trick Room: o mais lento age antes</span>' : ''}</h3>
    <div class="vel">${vs.map((o, i) => `<div class="${o.k.startsWith(meu) ? 'eu' : 'op'}"><span class="n">${i + 1}</span>${mini(o.a.esp)}<b>${esc(o.a.nome)}</b><span class="vv">${o.v.hi ? `${o.v.lo}–${o.v.hi}${o.v.temScarf ? ' (Scarf)' : `<small> · Scarf ${o.v.scarf}</small>`}` : o.v.lo}</span></div>`).join('') || '<p class="soft">Aparece quando a batalha começa.</p>'}</div>
@@ -222,10 +225,16 @@ function anotar(b) {
     const cel = alvos.map(z => { const al = b.ativos[z], r2 = dano(b, eu, k, mv, al, tera); if (!r2) return '<td class="soft">–</td>';
       const hp = al.hp?.pct ?? 100, lo = Math.round(r2.lo), hi = Math.round(r2.hi), tag = !r2.e ? 'imune' : lo >= hp ? 'KO' : hi >= hp ? 'pode KO' : '';
       return `<td class="${tag === 'KO' ? 'ko' : tag === 'pode KO' ? 'tk' : ''}">${r2.e ? `${lo}–${hi}%` : 'imune'}${r2.e && r2.e !== 1 ? ` <small>${r2.e}x</small>` : ''}${tag && tag !== 'imune' ? ` <small>${tag}</small>` : ''}</td>`; }).join('');
+    const curto = alvos.map(z => { const al = b.ativos[z], r2 = dano(b, eu, k, mv, al, tera); if (!r2) return ''; const hp = al.hp?.pct ?? 100, lo = Math.round(r2.lo), hi = Math.round(r2.hi);
+      return `<span class="cl ${r2.e && lo >= hp ? 'ko' : r2.e && hi >= hp ? 'tk' : ''}">${esc(al.nome.slice(0, 10))} ${r2.e ? lo + '–' + hi + '%' + (lo >= hp ? ' KO' : hi >= hp ? ' KO?' : '') : 'imune'}</span>`; }).filter(Boolean).join('');
+    bt.querySelector('.calc')?.remove(); if (curto) bt.insertAdjacentHTML('beforeend', `<span class="calc">${curto}</span>`);
     bt._tip = dicaGolpe(mv, a.moves[j], alvos.map(z => [b.ativos[z], dano(b, eu, k, mv, b.ativos[z], tera)]), tera);
     html += `<tr><th><i style="background:${COR[mv.type] || '#777'}"></i>${esc(mv.name)}</th>${cel}</tr>`; });
   b.calcHtml = `<table class="dano"><thead><tr><th>${esc(eu.details.split(',')[0])}${tera ? ' (Tera)' : ''}</th>${alvos.map(z => `<th>${esc(b.ativos[z].nome)} <small>${b.ativos[z].hp?.pct ?? 100}%</small></th>`).join('')}</tr></thead><tbody>${html}</tbody></table>`;
   const cd = $('#calcDano'); if (cd) cd.innerHTML = b.calcHtml;
+  /* ordem de velocidade resumida em cima dos golpes */
+  const vs = ordemVel(b), meu = b.eu || 'p1';
+  $('#ctr .ordem')?.remove(); if (vs.length > 1) $('#ctr').insertAdjacentHTML('afterbegin', `<div class="ordem" title="Ordem de velocidade estimada${vs.tr ? ' (Trick Room: o mais lento age antes)' : ''}"><i class="ti ti-bolt"></i>${vs.tr ? '<b class="tr">TR</b>' : ''}${vs.map(o => `<span class="${o.k.startsWith(meu) ? 'eu' : 'op'}">${mini(o.a.esp)}${esc(o.a.nome.slice(0, 10))}</span>`).join('<i class="ti ti-chevron-right"></i>')}</div>`);
 }
 document.addEventListener('change', e => { if (e.target.id === 'teraCk') { const b = B[salaAtiva]; if (b) { anotar(b); } } });
 

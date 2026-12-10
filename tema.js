@@ -244,11 +244,15 @@
       <div class="cfg-t"><b>Tema</b><small>Automático segue o claro/escuro do aparelho.</small></div>
       <div class="cfg-seg" role="radiogroup" aria-label="Tema"><button role="radio" data-tema="auto"><i class="ti ti-device-desktop"></i>Automático</button><button role="radio" data-tema="light"><i class="ti ti-sun"></i>Claro</button><button role="radio" data-tema="dark"><i class="ti ti-moon"></i>Escuro</button></div>
       ${fino ? linha('lente', 'Lente do mouse', 'O ponto de vidro no lugar do cursor e a lupa segurando Shift.') : ''}
-      ${linha('som', 'Sons dos botões', 'O “bloop” ao apertar os botões de vidro.')}`;
+      ${linha('som', 'Sons dos botões', 'O “bloop” ao apertar os botões de vidro.')}
+      ${document.getElementById('campo') ? `<div class="cfg-t"><b>Som da batalha</b><small>Vale para as batalhas e replays da Arena.</small></div>${linha('bmus', 'Música', 'A música do Showdown durante a batalha.')}${linha('bsfx', 'Efeitos sonoros', 'Golpes, gritos e sons da batalha.')}<label class="cfg-l cfg-vol"><span><b>Volume</b></span><input type="range" min="0" max="100" data-bvol aria-label="Volume da batalha"></label>` : ''}`;
     document.body.append(p);
-    const estado = { desemp: () => !(window.Liquido && Liquido.ligado()), lente: () => L.getItem('orbe-lente') !== '0', som: () => L.getItem('orbe-som') !== '0' };
+    const aud = () => Object.assign({mus: false, sfx: true, vol: 40}, (() => { try { return JSON.parse(L.getItem('orbe-sd-audio') || '{}'); } catch (e) { return {}; } })());
+    const audGrava = o => { L.setItem('orbe-sd-audio', JSON.stringify(Object.assign(aud(), o))); dispatchEvent(new Event('orbe-sd-audio')); };
+    const estado = { desemp: () => !(window.Liquido && Liquido.ligado()), lente: () => L.getItem('orbe-lente') !== '0', som: () => L.getItem('orbe-som') !== '0', bmus: () => !!aud().mus, bsfx: () => aud().sfx !== false };
     const pinta = () => {
-      p.querySelectorAll('.cfg-l').forEach(b => b.setAttribute('aria-checked', String(estado[b.dataset.k]())));
+      p.querySelectorAll('.cfg-l[data-k]').forEach(b => b.setAttribute('aria-checked', String(estado[b.dataset.k]())));
+      const vo = p.querySelector('[data-bvol]'); if (vo) vo.value = aud().vol;
       p.querySelectorAll('[data-tema]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.tema === temaAtual())));
       const ln = p.querySelector('[data-k=lente]'); if (ln) ln.classList.toggle('apagado', estado.desemp());
     };
@@ -267,17 +271,19 @@
     }, true);
     p.addEventListener('click', e => {
       if (e.target.closest('.cfg-x')) return abre(false);
-      const b = e.target.closest('.cfg-l'), tm = e.target.closest('[data-tema]');
+      const b = e.target.closest('.cfg-l[data-k]'), tm = e.target.closest('[data-tema]');
       if (tm) aplicaTema(tm.dataset.tema);
       if (b) {
         const k = b.dataset.k;
         if (k === 'desemp') window.Liquido && Liquido.define(!Liquido.ligado());
         if (k === 'lente') { const on = !estado.lente(); L.setItem('orbe-lente', on ? '1' : '0'); H.classList.toggle('sem-lente', !on); }
         if (k === 'som') L.setItem('orbe-som', estado.som() ? '0' : '1');
+        if (k === 'bmus') audGrava({mus: !estado.bmus()}); if (k === 'bsfx') audGrava({sfx: !estado.bsfx()});
         dispatchEvent(new Event('orbe-cfg'));
       }
       pinta();
     });
+    p.addEventListener('input', e => { if (e.target.matches('[data-bvol]')) audGrava({vol: +e.target.value}); });
     addEventListener('keydown', e => { if (e.key === 'Escape' && !p.hidden) abre(false); });
     addEventListener('resize', () => { if (!p.hidden) posiciona(); });
     addEventListener('orbe-liquido', pinta);
@@ -389,4 +395,17 @@
     addEventListener('load', () => { if (tocado) css(); });
   };
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', ini) : ini();
+})();
+
+/* Orbe como app: service worker (abre rápido e sem internet) e botão "Instalar como app" nas Configurações */
+(() => {
+  if (!('serviceWorker' in navigator) || !/github\.io$|^localhost$|^127\./.test(location.hostname)) return;
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  let pedido = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedido = e; poe(); });
+  const poe = () => { const p = document.getElementById('cfg'); if (!p || !pedido || p.querySelector('[data-instala]')) return;
+    p.insertAdjacentHTML('beforeend', '<button class="cfg-l" data-instala><span><b>Instalar como app</b><small>Ícone na tela inicial, abre em tela cheia e continua logado.</small></span><i class="ti ti-download" style="font-size:22px"></i></button>');
+    p.querySelector('[data-instala]').onclick = async () => { const x = pedido; pedido = null; x.prompt(); await x.userChoice.catch(() => {}); p.querySelector('[data-instala]')?.remove(); }; };
+  addEventListener('appinstalled', () => document.querySelector('[data-instala]')?.remove());
+  setTimeout(poe, 1500);
 })();

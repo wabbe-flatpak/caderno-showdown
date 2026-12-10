@@ -33,7 +33,7 @@ a{color:var(--ink)}
 .pt::after,.tb::after{content:"";position:absolute;z-index:-1;inset:12% 8%;border-radius:50%;background:var(--mancha,var(--lilas));filter:blur(28px);opacity:0;transform:scale(.6);transition:opacity .5s,transform .6s var(--mola,ease)}
 .pt:hover::after,.tb:hover::after{opacity:.9;transform:scale(1.05)}
 .pt:nth-child(3n+2){--mancha:var(--ceu)}.pt:nth-child(3n){--mancha:var(--menta)}.tb:nth-child(2n){--mancha:var(--rosa)}
-.res.V{background:var(--ok);color:#fff}.res.D{background:var(--bad);color:#fff}
+.res.V{background:var(--ok);color:light-dark(#fff,#121212)}.res.D{background:var(--bad);color:light-dark(#fff,#121212)}
 .vivo{background:var(--ink);color:var(--bg)}
 /* banner: amarelo, título gigante, retícula derretendo, Pokémon como objetos */
 .banner{background:transparent!important;color:var(--ink);border-radius:0;padding:clamp(18px,3vw,40px) 0 clamp(40px,6vw,80px)!important;overflow:visible;min-height:auto}
@@ -71,7 +71,7 @@ html,body{transition:background-color .6s ease,color .6s ease}
 :root{--dot:rgb(0 0 0/.07);--btnbg:rgb(255 255 255/.3)}
 body{background:radial-gradient(circle,var(--dot) 2.2px,transparent 2.6px) 0 0/26px 26px,var(--bg)}
 :root.rolou{color-scheme:light dark;
---bg:light-dark(#ffffff,#0e0e10);--ink:light-dark(#121212,#f4f1e4);--soft:light-dark(#5c5c63,#a3a3ab);--line:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.1));
+--bg:light-dark(#ffffff,#0e0e10);--ink:light-dark(#121212,#f4f1e4);--acc:light-dark(#121212,#ffd60a);--accbg:light-dark(rgb(0 0 0/.08),rgb(255 214 10/.14));--ok:light-dark(#0d7a3e,#5fd68f);--bad:light-dark(#c3264f,#ff7a9c);--warn:light-dark(#a85d00,#f0b350);--soft:light-dark(#5c5c63,#a3a3ab);--line:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.1));
 --g-body:light-dark(rgb(255 255 255/.7),rgb(38 36 42/.6));--g-shadow:light-dark(rgb(0 0 0/.14),rgb(0 0 0/.5));
 --dot:light-dark(rgb(0 0 0/.05),rgb(255 255 255/.05));--btnbg:light-dark(rgb(255 255 255/.6),rgb(255 255 255/.06));
 --chip:light-dark(rgb(0 0 0/.05),rgb(255 255 255/.08));--surf:light-dark(rgb(255 255 255/.8),rgb(24 24 28/.8))}
@@ -536,3 +536,5 @@ dialog.dx:has(.sdr){max-width:min(1320px,97vw)}
 .ps-prev .pv-ban h2{font-size:24px;margin:0 0 4px;color:#121212}.ps-prev .pv-ban p{margin:0;font-size:13px;opacity:.8}
 .ps-prev .pv-chips{display:flex;gap:6px;flex-wrap:wrap}.ps-prev .pv-chip{padding:5px 11px;border-radius:999px;background:var(--pers-cor,#ffd60a);color:#121212;font-weight:800;font-size:12px}
 .ps-prev .pv-bar{height:10px;border-radius:999px;background:light-dark(rgb(0 0 0/.08),rgb(255 255 255/.1));overflow:hidden}.ps-prev .pv-bar i{display:block;height:100%;width:68%;background:var(--pers-cor,#ffd60a);border-radius:inherit}
+
+.cfg-vol{cursor:default}.cfg-vol>span{flex:none}.cfg-vol input{flex:1;accent-color:#ffd60a;min-height:0}
