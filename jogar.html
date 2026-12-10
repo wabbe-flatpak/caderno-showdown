@@ -828,6 +828,7 @@ const TIPOS=['Normal','Fire','Water','Electric','Grass','Ice','Fighting','Poison
 const NATS=['Adamant','Bashful','Bold','Brave','Calm','Careful','Docile','Gentle','Hardy','Hasty','Impish','Jolly','Lax','Lonely','Mild','Modest','Naive','Naughty','Quiet','Quirky','Rash','Relaxed','Sassy','Serious','Timid'];
 const ST=['hp','atk','def','spa','spd','spe'],STN={hp:'HP',atk:'Atk',def:'Def',spa:'SpA',spd:'SpD',spe:'Spe'};
 const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)};
+let ULT_REPLAY='';
 const aviso=t=>{t=t.replace(/^\|html\|/,'').replace(/\s*Copy\s*$/,'').replace(/&amp;/g,'&');$('#dlgTx').innerHTML=esc(t).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);dlg.showModal()};
 
 /* ---------- sprites ---------- */
@@ -937,7 +938,7 @@ function receber(d){let sala='';if(d[0]==='>'){const i=d.indexOf('\n');sala=d.sl
    $('#eu').innerHTML=(EU.avatar?`<img src="${avUrl(EU.avatar)}" alt="">`:'')+esc(nome);if(EU.logado&&!antes)perfilAplica();if(!$('#vPerfil').classList.contains('hide'))desenharPerfil();$('#eu').classList.toggle('hide',!EU.logado);if(EU.logado&&!antes&&$('#vTimes').classList.contains('hide')&&$('#vBatalha').classList.contains('hide')){mostrar('lobby')}break}
   case 'formats':lerFormatos(p.slice(2));break;
   case 'updatesearch':{const j=JSON.parse(p[2]||'{}');buscando=!!(j.searching&&j.searching.length);for(const g in (j.games||{}))if(!B[g]){AUTO.add(g);enviar('','/join '+g)}$('#bBuscar').innerHTML='<span class="aura"></span>'+(buscando?'<span class="ti ti-x"></span>Cancelar busca':'<span class="ti ti-search"></span>Procurar partida');$('#buscaTx').textContent=buscando?'procurando oponente…':'';break}
-  case 'popup':aviso(p.slice(2).join('|').replace(/\|\|/g,'\n').replace(/<[^>]+>/g,''));break;
+  case 'popup':if(/replay has been (uploaded|saved)|replay\.pokemonshowdown\.com/i.test(p.slice(2).join('|'))){const u=(/https?:\/\/replay\.pokemonshowdown\.com\/[^"'\s<]+/.exec(p.slice(2).join('|'))||[])[0];if(u)ULT_REPLAY=u;break}aviso(p.slice(2).join('|').replace(/\|\|/g,'\n').replace(/<[^>]+>/g,''));break;
   case 'pm':{const m=p.slice(4).join('|');const de=p[2].trim().replace(/^[ +%@*#&~]/,'');
    if(m.startsWith('/challenge ')&&id(de)!==id(EU.nome)){DES[de]=m.slice(11).split('|')[0];desenharDesafios()}
    else if(/^\/(cancelchallenge|reject)/.test(m)||m==='/challenge'){delete DES[de];desenharDesafios()}
@@ -1356,7 +1357,7 @@ function analisar(sala){const b=B[sala];if(!b)return;const pos=Object.keys(b.ati
  localStorage.setItem('orbe-analisar',JSON.stringify({a:m(pos.find(x=>x.startsWith(b.eu))),b:m(pos.find(x=>!x.startsWith(b.eu)))}));location.href='index.html#calc'}
 const PRECISA_ALVO=new Set(['normal','any','adjacentFoe','adjacentAlly','adjacentAllyOrSelf']);
 function desenharControles(b){const C=$('#ctr'),r=b.req;
- if(b.fim){C.innerHTML=`<div class="row"><b>Fim da partida.</b><button class="btn-liq jogar" data-liq="999" onclick="novaPartida('${b.sala}')"><span class="ti ti-swords"></span>Procurar nova partida</button><button class="btn" onclick="revanche('${b.sala}')"><span class="ti ti-refresh"></span>Revanche</button><button class="btn" onclick="enviar('${b.sala}','/savereplay')" title="O replay já é salvo sozinho; isto salva de novo"><span class="ti ti-cloud-check"></span>Replay salvo</button><button class="btn" onclick="analisar('${b.sala}')"><span class="ti ti-calculator"></span>Analisar</button><button class="btn-liq mag" data-liq="999" onclick="sair('${b.sala}')"><span class="ti ti-arrow-back-up"></span>Voltar ao lobby</button></div>`;return}
+ if(b.fim){C.innerHTML=`<div class="row"><b>Fim da partida.</b><button class="btn-liq jogar" data-liq="999" onclick="novaPartida('${b.sala}')"><span class="ti ti-swords"></span>Procurar nova partida</button><button class="btn" onclick="revanche('${b.sala}')"><span class="ti ti-refresh"></span>Revanche</button><button class="btn" onclick="ULT_REPLAY?open(ULT_REPLAY,'_blank','noopener'):enviar('${b.sala}','/savereplay')" title="O replay é salvo sozinho; clique para abrir"><span class="ti ti-cloud-check"></span>Replay salvo</button><button class="btn" onclick="analisar('${b.sala}')"><span class="ti ti-calculator"></span>Analisar</button><button class="btn-liq mag" data-liq="999" onclick="sair('${b.sala}')"><span class="ti ti-arrow-back-up"></span>Voltar ao lobby</button></div>`;return}
  if(!r||r.wait){C.innerHTML='<p class="soft" style="margin:0">Aguardando o oponente…</p>';return}
  const side=r.side.pokemon;
  if(r.teamPreview){const ord=b.escolha;C.innerHTML=`<b>Escolha a ordem (os primeiros entram em campo)</b><div class="sw">${side.map((m,i)=>`<button class="swb ${ord.includes(i+1)?'on':''}" data-tp="${i+1}">${mini(m.details.split(',')[0])}${ord.includes(i+1)?ord.indexOf(i+1)+1+'. ':''}${esc(m.details.split(',')[0])}</button>`).join('')}</div><div class="row"><button class="btn-liq mag" data-liq="999" data-tpok>Confirmar</button><button class="btn" data-tpz>Limpar</button></div>`;
@@ -1416,16 +1417,45 @@ porHash();addEventListener('hashchange',porHash);
 <script>
 /* PC: a tela de batalha cabe na janela sem rolar (só a coluna da direita rola); a cena fica o maior possível, nunca menor que 640×360 (tamanho original do Showdown) */
 (()=>{const col=()=>$('#vBatalha .bat>div');
+ const RES=370;
  function cenaTam(){const fr=$('#campo .sd-cena'),c=col();const pc=innerWidth>=1100&&document.body.classList.contains('vb');
   if(!fr||!c||!pc){if(fr){fr.style.width=fr.style.height=''}document.body.classList.remove('vb-fixa');return}
   if(document.body.classList.contains('vb-fixa'))scrollTo(0,0);
-  const aud=$('#campo .sd-aud'),disp=innerHeight-c.getBoundingClientRect().top-14-$('#ctr').offsetHeight-12-(aud&&aud.offsetParent?aud.offsetHeight:0);
+  const disp=innerHeight-(c.getBoundingClientRect().top+scrollY)-14-RES-12; // RES: espaço fixo reservado aos controles; não depende do que está nos controles agora
   const w=Math.round(Math.max(640,Math.min(c.clientWidth,disp*16/9)));fr.style.width=w+'px';fr.style.height=Math.round(w*9/16)+'px';
   document.body.classList.toggle('vb-fixa',disp*16/9>=640||w*9/16<=disp+1)}
- let pend=0;const agenda=()=>{if(!pend)pend=setTimeout(()=>{pend=0;cenaTam()},30)};
- addEventListener('resize',agenda);new ResizeObserver(agenda).observe($('#ctr'));new MutationObserver(agenda).observe($('#campo'),{childList:true});
- new MutationObserver(agenda).observe(document.body,{attributes:true,attributeFilter:['class']});agenda();
- const _dcT=desenharControles;desenharControles=function(b){_dcT(b);agenda()};
+ /* recalcula só quando a janela muda de tamanho ou quando se entra na tela de batalha */
+ let pend=0,vbAnt=null;const agenda=()=>{if(!pend)pend=setTimeout(()=>{pend=0;cenaTam()},30)};
+ addEventListener('resize',agenda);new MutationObserver(()=>{if($('#campo .sd-cena')&&!$('#campo .sd-cena').style.width)agenda()}).observe($('#campo'),{childList:true});
+ new MutationObserver(()=>{const v=document.body.classList.contains('vb');if(v!==vbAnt){vbAnt=v;agenda()}}).observe(document.body,{attributes:true,attributeFilter:['class']});agenda();
+})();
+</script>
+<style>
+#swTip{position:fixed;z-index:200;width:250px;padding:10px 12px;border-radius:14px;pointer-events:none;font-size:12.5px;line-height:1.35;color:#f6f3e6;background:rgb(14 14 18/.94);border:1px solid rgb(255 255 255/.16);box-shadow:0 10px 28px -8px rgb(0 0 0/.6);backdrop-filter:blur(12px);opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
+#swTip.on{opacity:1;transform:none}
+#swTip h4{margin:0 0 2px;font-size:14px}#swTip .tp{opacity:.75;font-size:11.5px}
+#swTip .hp{height:6px;border-radius:9px;background:rgb(255 255 255/.12);margin:6px 0 2px;overflow:hidden}#swTip .hp i{display:block;height:100%;border-radius:9px}
+#swTip table{width:100%;border-collapse:collapse;margin:6px 0;font-variant-numeric:tabular-nums}#swTip td{padding:1px 0}#swTip td:nth-child(2){text-align:right;font-weight:800;width:38px}
+#swTip td.b{width:90px;padding-left:8px}#swTip td.b i{display:block;height:5px;border-radius:9px;background:var(--acc,#ffd60a)}
+#swTip ul{margin:4px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}#swTip li small{opacity:.6}
+</style>
+<script>
+/* passar o mouse num Pokémon do banco (troca ou prévia do time): mostra os status reais dele, habilidade, item, tera e golpes */
+(()=>{const tip=document.createElement('div');tip.id='swTip';tip.setAttribute('role','tooltip');document.body.append(tip);
+ const NOME={hp:'HP',atk:'Ataque',def:'Defesa',spa:'Atq. Esp.',spd:'Def. Esp.',spe:'Velocidade'};
+ const mostra=(bt,m)=>{const esp=m.details.split(',')[0],d=DEX[id(esp)]||{},c=m.condition||'',[h,mx]=c.split(' ')[0].split('/').map(Number),pct=mx?Math.round(h/mx*100):(/fnt/.test(c)?0:100);
+  const st=Object.assign({hp:mx||0},m.stats||{}),cor=pct>50?'#3ccf6e':pct>20?'#f2c230':'#e5484d';
+  tip.innerHTML=`<h4>${esc(esp)}</h4><div class="tp">${(d.types||[]).join(' / ')}${m.teraType?` · Tera ${esc(m.teraType)}`:''}</div>
+   <div class="hp"><i style="width:${pct}%;background:${cor}"></i></div><div class="tp">HP ${mx?`${h}/${mx}`:''} (${pct}%)${/ (par|brn|psn|tox|slp|frz)/.test(c)?' · '+c.split(' ')[1].toUpperCase():''}</div>
+   <table>${Object.keys(NOME).map(k=>`<tr><td>${NOME[k]}</td><td>${st[k]??'-'}</td><td class="b"><i style="width:${Math.min(100,Math.round((st[k]||0)/(k==='hp'?500:400)*100))}%"></i></td></tr>`).join('')}</table>
+   <div class="tp">${esc((ABL[m.ability||m.baseAbility]||{}).name||m.ability||m.baseAbility||'')}${m.item?' · '+esc((ITM[m.item]||{}).name||m.item):''}</div>
+   <ul>${(m.moves||[]).map(x=>{const mv=MOV[x]||{};return `<li>${esc(mv.name||x)} <small>${mv.type||''}</small></li>`}).join('')}</ul>`;
+  const r=bt.getBoundingClientRect();let x=Math.min(innerWidth-262,Math.max(8,r.left+r.width/2-125));tip.style.left=x+'px';tip.classList.add('on');
+  const hT=tip.offsetHeight;tip.style.top=(r.top-hT-8>8?r.top-hT-8:r.bottom+8)+'px'};
+ const ctr=$('#ctr');
+ ctr.addEventListener('mouseover',e=>{const bt=e.target.closest('[data-sw],[data-tp]');if(!bt){tip.classList.remove('on');return}
+  const b=B[salaAtiva],side=b&&b.req&&b.req.side&&b.req.side.pokemon,m=side&&side[+(bt.dataset.sw||bt.dataset.tp)-1];if(m)mostra(bt,m)});
+ ctr.addEventListener('mouseleave',()=>tip.classList.remove('on'));ctr.addEventListener('click',()=>tip.classList.remove('on'));
 })();
 </script>
 <script src="espera.js?v=2"></script>
