@@ -392,6 +392,49 @@ body.vb .top:hover,body.vb .top:focus-within{opacity:1;transform:none}
 .tb2 .st input[data-iv]:not([value="31"]){border-color:color-mix(in srgb,var(--bad) 70%,transparent)!important;color:var(--bad)}
 .tb2 .st.arrastando .stb{box-shadow:0 0 0 2px color-mix(in srgb,#3ddc84 60%,transparent)!important}
 @media(max-width:520px){.tb-lin{grid-template-columns:74px 1fr auto}.tb-duo{grid-template-columns:1fr}.tb2 .st{grid-template-columns:34px 1fr 32px 46px 40px;gap:6px}}
+/* ===== teambuilder: fila em vidro + bolha de vidro para editar ===== */
+#mCartas.slots{display:block}
+.tb-fila{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:12px;border-radius:24px;overflow:visible!important}
+.tb-pk{position:relative;display:grid;justify-items:center;gap:4px;padding:8px 4px 10px;border-radius:18px;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;transition:transform .35s cubic-bezier(.3,1.6,.5,1),background .25s}
+.tb-pk:hover,.tb-pk:focus-visible{background:light-dark(rgb(255 255 255/.35),rgb(255 255 255/.07));transform:translateY(-3px)}
+.tb-pk-spr{width:84px;height:76px;display:grid;place-items:end center}
+.tb-pk-spr img{max-width:96px;max-height:84px;image-rendering:pixelated;filter:drop-shadow(0 5px 4px rgb(0 0 0/.3));transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.tb-pk:hover .tb-pk-spr img{transform:scale(1.1)}
+.tb-pk>b{font-size:12.5px;font-weight:800;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-pk.vazio{color:var(--soft)}.tb-pk.vazio .ti{font-size:28px;align-self:center}.tb-pk.vazio>b{font-weight:600}
+.tb-dica{margin:8px 4px 0;font-size:12px;color:var(--soft);display:flex;gap:6px;align-items:center}
+/* resumo ao passar o mouse */
+.tb-hov{position:absolute;top:calc(100% + 6px);left:50%;z-index:30;width:250px;display:grid;gap:6px;padding:12px;border-radius:18px;text-align:left;pointer-events:none;
+ opacity:0;transform:translate(-50%,-6px) scale(.96);transform-origin:top center;transition:opacity .2s,transform .3s cubic-bezier(.3,1.5,.5,1);font-size:12.5px}
+.tb-pk:nth-child(1) .tb-hov{left:0;transform:translate(0,-6px) scale(.96);transform-origin:top left}
+.tb-pk:nth-child(6) .tb-hov{left:auto;right:0;transform:translate(0,-6px) scale(.96);transform-origin:top right}
+@media(hover:hover){.tb-pk:hover .tb-hov{opacity:1;transform:translate(-50%,0) scale(1)}.tb-pk:nth-child(1):hover .tb-hov,.tb-pk:nth-child(6):hover .tb-hov{transform:translate(0,0) scale(1)}}
+.th-l{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.th-l small{color:var(--soft);font-size:11px;min-width:66px}.th-l b{font-size:13px}
+.th-l i{font-style:normal;font-size:10.5px;font-weight:800;padding:0 5px;border-radius:999px}.th-l i.mais{color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent)}.th-l i.menos{color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,transparent)}
+.th-l .iico{transform:none;margin:-4px -2px}
+.th-mv{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;padding:6px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.th-mv span{display:flex;align-items:center;gap:5px;font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden}.th-mv span::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--tc)}
+.th-st{display:grid;gap:2px}.th-st span{display:grid;grid-template-columns:30px 1fr 30px;align-items:center;gap:6px}.th-st small{color:var(--soft);font-size:10.5px;font-weight:700}
+.th-st i{height:5px;border-radius:3px;background:var(--line);overflow:hidden}.th-st u{display:block;height:100%;background:var(--c1);border-radius:3px}.th-st b{text-align:right;font-size:11.5px;font-variant-numeric:tabular-nums}
+.th-st .mais small{color:var(--ok)}.th-st .menos small{color:var(--bad)}
+/* bolha de edição */
+.tb-veu{position:fixed;inset:0;z-index:75;display:grid;place-items:center;padding:16px;background:rgb(0 0 0/.28);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5)}
+.tb-veu.novo{animation:tbVeu .3s ease}.tb-veu.novo .tb-bolha{animation:tbBolha .45s cubic-bezier(.3,1.35,.5,1)}
+@keyframes tbVeu{from{background:rgb(0 0 0/0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}}
+@keyframes tbBolha{from{opacity:0;transform:scale(.86) translateY(14px);border-radius:60px}}
+.tb-bolha{position:relative;width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;padding:18px;border-radius:30px}
+.tb-fecha{position:absolute;top:14px;right:14px;z-index:3;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:var(--ink);background:light-dark(rgb(255 255 255/.5),rgb(255 255 255/.1));border:1px solid light-dark(rgb(255 255 255/.8),rgb(255 255 255/.18));cursor:pointer}
+.tb-bolha .slot.tb2{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;gap:12px}
+.tb-bolha .tb-x{margin-right:44px}
+.tb-bolha .tb-spr{width:84px;height:84px;border-radius:20px;background:light-dark(rgb(255 255 255/.4),rgb(255 255 255/.06));box-shadow:inset 0 1px 0 rgb(255 255 255/.3)}
+.tb-bolha .tb-spr img{max-width:80px;max-height:80px}.tb-bolha .tb-cab{grid-template-columns:84px 1fr auto}
+.tb-bolha .tb-sec{background:light-dark(rgb(255 255 255/.34),rgb(255 255 255/.05));box-shadow:inset 0 1px 0 light-dark(rgb(255 255 255/.9),rgb(255 255 255/.14)),inset 0 0 0 1px light-dark(rgb(255 255 255/.5),rgb(255 255 255/.06))}
+.tb-bolha .tb-lin:hover,.tb-bolha .mvr:hover{background:light-dark(rgb(255 255 255/.4),rgb(255 255 255/.08))}
+.tb-bolha .mvr:hover{background:color-mix(in srgb,var(--tc) 16%,transparent)}
+body.tb-aberto{overflow:hidden}
+@media(max-width:760px){.tb-fila{grid-template-columns:repeat(3,1fr);padding:8px}.tb-pk-spr{width:72px;height:66px}.tb-pk-spr img{max-width:80px;max-height:72px}.tb-hov{display:none}.tb-dica{display:none}
+ .tb-veu{place-items:end stretch;padding:0}.tb-bolha{width:100%;max-height:92dvh;border-radius:28px 28px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+ .tb-veu.novo .tb-bolha{animation:tbSobe .38s cubic-bezier(.3,1.1,.5,1)}@keyframes tbSobe{from{transform:translateY(100%)}}}
 /* ===== seletor do teambuilder ===== */
 .pk{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:6px 10px;border-radius:12px;background:var(--chip);border:1px solid var(--line);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:border-color .2s,background .2s}
 .pk:hover{border-color:var(--acc)}.pk>.ti{margin-left:auto;color:var(--soft);flex:none}
@@ -776,7 +819,7 @@ let edit=-1,modo='cartas';
 function desenharTimes(){$('#listaTimes').innerHTML=TIMES.map((t,i)=>cartaoTime(t,i,i===edit)).join('')||'<p class="soft">Nenhum time.</p>'}
 $('#listaTimes').onclick=e=>{const b=e.target.closest('.titem');if(b)abrir(+b.dataset.t)};
 $('#bNovo').onclick=()=>{TIMES.push({nome:'Time novo',formato:fmtAtual,texto:''});salvarTimes();abrir(TIMES.length-1)};
-function abrir(i){edit=i;const t=TIMES[i];$('#editor').classList.remove('hide');$('#tNome').value=t.nome;fmtSel();$('#tTexto').value=t.texto;desenharTimes();desenharCartas();trocaModo(modo)}
+function abrir(i){edit=i;tbAberto=-1;const t=TIMES[i];$('#editor').classList.remove('hide');$('#tNome').value=t.nome;fmtSel();$('#tTexto').value=t.texto;desenharTimes();desenharCartas();trocaModo(modo)}
 function atual(){return lerTexto(TIMES[edit].texto)}
 function gravar(time){TIMES[edit].texto=escrever(time);salvarTimes();$('#tTexto').value=TIMES[edit].texto;desenharTimes()}
 $('#tNome').oninput=e=>{TIMES[edit].nome=e.target.value;salvarTimes();desenharTimes()};
@@ -792,10 +835,26 @@ const SPR='https://play.pokemonshowdown.com/sprites/';
 /* ícone de tipo original do Showdown, em escala exata (2x ou 3x) com pixels nítidos */
 const tipoIco=(t,g)=>`<img class="tico${g?' tico-g':''}" src="${SPR}types/${t}.png" alt="${t}" title="${t}">`;window.tipoIco=tipoIco;
 const itemIco=n=>{const it=ITM[id(n)];if(!it)return '<span class="iico vazio"><span class="ti ti-backpack"></span></span>';const k=it.spritenum||0;return `<span class="iico" title="${esc(it.name)}" style="background-position:-${(k%16)*24}px -${Math.floor(k/16)*24}px"></span>`};
+/* Teambuilder: fila dos 6 em vidro; passar o mouse mostra o resumo, clicar abre a bolha de vidro para editar */
+let tbAberto=-1,tbNovo=false;
+function tbResumo(s,L){const d=DEX[id(s.especie)]||{},ne=NATE[s.nat]||[],M=L===50?260:520,H=window.habTxt?habTxt(s.hab):{nome:s.hab};
+ return `<span class="tb-hov vidro" aria-hidden="true">
+  <span class="th-l">${itemIco(s.item)}<b>${esc(s.item||'Sem item')}</b></span>
+  <span class="th-l"><small>Habilidade</small><b>${esc(H.nome||'—')}</b></span>
+  <span class="th-l"><small>Natureza</small><b>${esc(s.nat||'Neutra')}</b>${ne.length?`<i class="mais">+${STN[ne[0]]}</i><i class="menos">−${STN[ne[1]]}</i>`:''}</span>
+  <span class="th-mv">${[0,1,2,3].map(j=>{const m=MOV[id(s.golpes[j]||'')];return `<span style="--tc:${m?TCOR[m.type]:'var(--line)'}">${m?esc(m.name):'—'}</span>`}).join('')}</span>
+  <span class="th-st">${ST.map(k=>{const v=calcStat(s,k,L);return `<span class="${ne[0]===k?'mais':ne[1]===k?'menos':''}"><small>${STN[k]}</small><i><u style="width:${Math.min(100,v/M*100)}%"></u></i><b>${v}</b></span>`}).join('')}</span>
+ </span>`}
+function tbDesenha(time,CART,L0){
+ $('#mCartas').innerHTML=`<div class="tb-fila vidro" data-liq="26">${time.map((s,i)=>s?`<button class="tb-pk" data-abre="${i}" style="--c1:${TCOR[(DEX[id(s.especie)]||{}).types?.[0]]||'#888'}" aria-label="Editar ${esc(s.especie)}"><span class="tb-pk-spr"><img src="${SPR}ani/${sid(s.especie)}.gif" alt="" onerror="this.onerror=null;this.src='${SPR}gen5/${sid(s.especie)}.png'"></span><b>${esc(s.especie)}</b>${tbResumo(s,+s.nivel||L0)}</button>`:`<button class="tb-pk vazio" data-add="${i}" aria-label="Adicionar Pokémon"><span class="tb-pk-spr"><span class="ti ti-plus"></span></span><b>Adicionar</b></button>`).join('')}</div>
+ <p class="tb-dica"><span class="ti ti-hand-click"></span>Passe o mouse para ver o resumo e clique para editar.</p>`+
+ (tbAberto>=0&&time[tbAberto]?`<div class="tb-veu${tbNovo?' novo':''}" data-tbx><div class="tb-bolha vidro" data-liq="28" role="dialog" aria-modal="true" aria-label="Editar ${esc(time[tbAberto].especie)}"><button class="tb-fecha" data-tbx aria-label="Fechar"><span class="ti ti-x"></span></button>${CART[tbAberto]}</div></div>`:'');
+ tbNovo=false;document.body.classList.toggle('tb-aberto',tbAberto>=0&&!!time[tbAberto])}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&tbAberto>=0&&$('#seletor')?.hidden!==false){tbAberto=-1;desenharCartas()}});
 function calcStat(s,k,L,ev0){const bs=(DEX[id(s.especie)]||{}).baseStats||{},ne=NATE[s.nat]||[],b=bs[k]||0,iv=s.ivs[k]??31,ev=ev0?0:+s.evs[k]||0,x=Math.floor((2*b+iv+Math.floor(ev/4))*L/100);return k==='hp'?(b===1?1:x+L+10):Math.floor((x+5)*(ne[0]===k?1.1:ne[1]===k?.9:1))}
 function desenharCartas(){if(edit<0)return;const time=atual();while(time.length<6)time.push(null);
  const L0=/vgc|champions|battlestadium/.test(TIMES[edit].formato||'')?50:100;
- $('#mCartas').innerHTML=time.map((s,i)=>{if(!s)return `<button class="slot vazio" data-add="${i}"><span class="ti ti-plus"></span><b>Adicionar Pokémon</b><small>Espaço ${i+1} de 6</small></button>`;
+ const CART=time.map((s,i)=>{if(!s)return `<button class="slot vazio" data-add="${i}"><span class="ti ti-plus"></span><b>Adicionar Pokémon</b><small>Espaço ${i+1} de 6</small></button>`;
   const d=DEX[id(s.especie)]||{},habs=Object.values(d.abilities||{}),tp=d.types||['Normal'],L=+s.nivel||L0,ne=NATE[s.nat]||[],bs=d.baseStats||{};
   const tot=ST.reduce((a,k)=>a+(+s.evs[k]||0),0);
   const stat=(k,ev0)=>calcStat(s,k,L,ev0);
@@ -807,7 +866,7 @@ function desenharCartas(){if(edit<0)return;const time=atual();while(time.length<
    <div class="tb-spr"><img src="${SPR}ani/${sid(s.especie)}.gif" alt="${esc(s.especie)}" onerror="this.onerror=null;this.src='${SPR}gen5/${sid(s.especie)}.png'"></div>
    <div class="tb-nome"><button class="tb-esp" data-pick="especie" aria-label="Trocar Pokémon">${esc(s.especie)}<span class="ti ti-chevron-down"></span></button>
     <div class="tb-tipos">${tp.map(t=>tipoIco(t)).join('')}</div></div>
-   <button class="tb-x" data-del="${i}" title="Remover" aria-label="Remover ${esc(s.especie)}"><span class="ti ti-x"></span></button>
+   <button class="tb-x" data-del="${i}" title="Tirar do time" aria-label="Tirar ${esc(s.especie)} do time"><span class="ti ti-trash"></span></button>
   </div>
   <div class="tb-sec">
    <button class="tb-lin" data-pick="item"><small>Item</small><span class="tb-v">${itemIco(s.item)}<b>${esc(s.item||'Sem item')}</b></span><span class="tb-d">${esc(ID)}</span><span class="ti ti-chevron-right"></span></button>
@@ -824,14 +883,17 @@ function desenharCartas(){if(edit<0)return;const time=atual();while(time.length<
    <div class="st st-cab"><span></span><span>arraste a barra para mudar</span><span>EV</span><span>IV</span></div>
    ${ST.map(k=>{const v=stat(k);return `<div class="st ${ne[0]===k?'mais':ne[1]===k?'menos':''}"><span class="stn">${STN[k]}${ne[0]===k?'+':ne[1]===k?'−':''}</span><span class="stb" data-arr="${k}" title="Arraste para mudar os EVs"><i class="base" style="width:${Math.min(100,stat(k,1)/mx*100)}%"></i><i class="add" style="width:${Math.max(0,Math.min(100,v/mx*100)-Math.min(100,stat(k,1)/mx*100))}%"></i></span><b class="${+s.evs[k]?'subiu':''}">${v}</b><input type="number" inputmode="numeric" min="0" max="252" step="4" data-ev="${k}" value="${s.evs[k]||0}" aria-label="EVs de ${STN[k]}" title="EVs (arraste para o lado)"><input type="number" inputmode="numeric" min="0" max="31" data-iv="${k}" value="${s.ivs[k]??31}" aria-label="IVs de ${STN[k]}" title="IVs (arraste para o lado)"></div>`}).join('')}
   </div>
-  </div>`}).join('')}
+  </div>`});
+ tbDesenha(time,CART,L0)}
 $('#mCartas').onchange=e=>{const c=e.target.closest('.slot');if(!c||c.dataset.i==null)return;const time=atual(),s=time[+c.dataset.i],t=e.target;
  if(t.dataset.k)s[t.dataset.k]=t.value;if(t.dataset.g)s.golpes[+t.dataset.g]=t.value;if(t.dataset.ev)s.evs[t.dataset.ev]=Math.max(0,Math.min(252,+t.value||0));if(t.dataset.iv)s.ivs[t.dataset.iv]=Math.max(0,Math.min(31,Math.round(+t.value||0)));
  if(t.dataset.k==='especie'){const d=DEX[id(t.value)];if(d){s.especie=d.name;s.hab=Object.values(d.abilities||{})[0]||''}}
  gravar(time);desenharCartas()};
 $('#mCartas').onclick=e=>{const a=e.target.closest('[data-add]'),d=e.target.closest('[data-del]');const time=atual();
- if(a){time.push({nome:'',especie:'Pikachu',item:'',hab:'Static',tera:'',nat:'',evs:{},ivs:{},golpes:[],genero:'',nivel:'',shiny:false});gravar(time);desenharCartas()}
- if(d){time.splice(+d.dataset.del,1);gravar(time);desenharCartas()}};
+ const ab=e.target.closest('[data-abre]');if(ab){tbAberto=+ab.dataset.abre;tbNovo=true;desenharCartas();return}
+ const x=e.target.closest('[data-tbx]');if(x&&(x.classList.contains('tb-fecha')||e.target===x)){tbAberto=-1;desenharCartas();return}
+ if(a){tbAberto=time.length;tbNovo=true;time.push({nome:'',especie:'Pikachu',item:'',hab:'Static',tera:'',nat:'',evs:{},ivs:{},golpes:[],genero:'',nivel:'',shiny:false});gravar(time);desenharCartas()}
+ if(d){tbAberto=-1;time.splice(+d.dataset.del,1);gravar(time);desenharCartas()}};
 $('#bValidar').onclick=()=>{if(!EU.logado)return toast('Entre primeiro');const t=TIMES[edit];enviar('','/utm '+empacotar(lerTexto(t.texto)));enviar('','/vtm '+t.formato)};
 $('#bCopiar').onclick=()=>navigator.clipboard.writeText(TIMES[edit].texto).then(()=>toast('Time copiado'));
 $('#bApagar').onclick=()=>{if(!confirm('Apagar "'+TIMES[edit].nome+'"?'))return;TIMES.splice(edit,1);salvarTimes();edit=-1;$('#editor').classList.add('hide');desenharTimes()};
