@@ -402,6 +402,11 @@ body.vb .top:hover,body.vb .top:focus-within{opacity:1;transform:none}
 .tb-filtro{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}.tb-filtro:empty{display:none}
 .tb-filtro button{padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:800;color:var(--soft);background:var(--chip);border:1px solid var(--line);cursor:pointer}
 .tb-filtro button i{font-style:normal;opacity:.6;margin-left:2px}.tb-filtro button.on{background:#ffd60a;color:#121212;border-color:#ffd60a}
+.tb-grade{display:grid;gap:14px}.tb-grade:empty{display:none}
+.tb-tcab{display:flex;align-items:center;gap:10px;margin:0 2px 12px;min-width:0}.tb-tcab>b{font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb-cab-esp{flex:1}
+#editor.fora{display:none}
+#editor:not(.opcoes)>.grid2,#editor:not(.opcoes):not(:has(#mTexto:not(.hide)))>.row{display:none}
+.tb-time .tb-fila,#editor .tb-fila{margin:0}
 .tb-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:8px;margin-top:12px}
 .tb-ti{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 10px;border-radius:14px;background:var(--chip);border:1px solid var(--line);color:var(--ink);text-align:left;cursor:pointer;font:inherit;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 .tb-ti:hover{transform:translateY(-2px);border-color:color-mix(in srgb,#ffd60a 50%,var(--line))}.tb-ti.on{border-color:#ffd60a;box-shadow:0 0 0 1px #ffd60a}
@@ -424,7 +429,7 @@ body.vb .top:hover,body.vb .top:focus-within{opacity:1;transform:none}
 .tb-dica{margin:8px 4px 0;font-size:12px;color:var(--soft);display:flex;gap:6px;align-items:center}
 /* resumo ao passar o mouse */
 #mCartas{position:relative}
-.tb-hov{position:absolute;z-index:30;width:260px;display:grid;gap:6px;padding:14px;border-radius:20px;text-align:left;pointer-events:none;font-size:12.5px;
+.tb-hov{position:fixed;z-index:60;width:260px;display:grid;gap:6px;padding:14px;border-radius:20px;text-align:left;pointer-events:none;font-size:12.5px;
  opacity:0;transform:translateY(-8px) scale(.94);transform-origin:top center;transition:opacity .2s,transform .35s cubic-bezier(.3,1.5,.5,1)}
 .tb-hov.on{opacity:1;transform:none}
 .th-l{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.th-l small{color:var(--soft);font-size:11px;min-width:66px}.th-l b{font-size:13px}
@@ -632,10 +637,11 @@ body.sel-aberto{overflow:hidden}
  <div class="card tb-times">
   <div class="row" style="justify-content:space-between"><h2 style="margin:0">Times</h2><button class="btn" id="bNovo"><span class="ti ti-plus"></span>Novo</button></div>
   <div class="tb-filtro" id="tFiltro" role="group" aria-label="Filtrar por formato"></div>
-  <div class="tb-lista" id="tLista"></div>
  </div>
  <div class="tlist" id="listaTimes" style="display:none"></div>
+ <div id="tAntes" class="tb-grade"></div>
  <div class="card hide" id="editor">
+  <div class="tb-tcab" id="tCab"></div>
   <div class="grid2">
    <label class="fld"><span>Nome do time</span><input id="tNome"></label>
    <label class="fld"><span>Formato</span><select id="tFmt"></select></label>
@@ -650,6 +656,7 @@ body.sel-aberto{overflow:hidden}
   <div id="mCartas" class="slots"></div>
   <div id="mTexto" class="hide"><textarea id="tTexto" spellcheck="false"></textarea><p class="note">Cole um time no formato do Showdown. Ele é lido assim que você sai do campo.</p></div>
  </div>
+ <div id="tDepois" class="tb-grade"></div>
 </section>
 
 <!-- ===== BATALHA ===== -->
@@ -906,10 +913,19 @@ function sigla(f){let n=(fmt(f).nome||f||'').replace(/\[[^\]]*\]\s*/g,'').trim()
 let tbFiltro=localStorage.getItem('orbe-filtro-times')||'';
 function tbListaDesenha(){const fs=[...new Set(TIMES.map(t=>t.formato))];if(tbFiltro&&!fs.includes(tbFiltro))tbFiltro='';
  $('#tFiltro').innerHTML=fs.length?`<button data-f="" class="${tbFiltro?'':'on'}">Todos <i>${TIMES.length}</i></button>`+fs.map(f=>`<button data-f="${esc(f)}" class="${tbFiltro===f?'on':''}" title="${esc(fmt(f).nome)}">${esc(sigla(f))} <i>${TIMES.filter(t=>t.formato===f).length}</i></button>`).join(''):'';
- const vis=TIMES.map((t,i)=>[t,i]).filter(([t])=>!tbFiltro||t.formato===tbFiltro);
- $('#tLista').innerHTML=vis.map(([t,i])=>`<button class="tb-ti ${i===edit?'on':''}" data-t="${i}" title="${esc(fmt(t.formato).nome)}"><span class="tb-sig">${esc(sigla(t.formato))}</span><b>${esc(t.nome)}</b><span class="tb-mini">${lerTexto(t.texto).map(m=>mini(m.especie)).join('')}</span></button>`).join('')||'<p class="soft">Nenhum time. Crie um em Novo.</p>'}
+ const vis=TIMES.map((t,i)=>[t,i]).filter(([t])=>!tbFiltro||t.formato===tbFiltro),L0=f=>/vgc|champions|battlestadium/.test(f||'')?50:100;
+ const nAl=t=>typeof alertas==='function'?alertas(lerTexto(t.texto||''),t.formato).length:0;
+ const cab=(t,i,ab)=>`<span class="tb-sig" title="${esc(fmt(t.formato).nome)}">${esc(sigla(t.formato))}</span><b>${esc(t.nome)}</b>${nAl(t)?`<span class="al-n" title="Alertas do time">${nAl(t)}</span>`:''}<span class="tb-cab-esp"></span>${ab?`<button class="btn sm tb-opc" data-opc aria-expanded="${$('#editor').classList.contains('opcoes')}"><span class="ti ti-settings"></span>Opções</button>`:`<button class="btn sm" data-edt="${i}"><span class="ti ti-pencil"></span>Abrir</button>`}`;
+ const card=([t,i])=>`<div class="card tb-time"><div class="tb-tcab">${cab(t,i)}</div>${tbFila(lerTexto(t.texto),L0(t.formato),i)}</div>`;
+ const k=vis.findIndex(([,i])=>i===edit);
+ $('#tAntes').innerHTML=(k<0?vis:vis.slice(0,k)).map(card).join('')||(vis.length?'':'<p class="soft">Nenhum time. Crie um em Novo.</p>');
+ $('#tDepois').innerHTML=k<0?'':vis.slice(k+1).map(card).join('');
+ $('#editor').classList.toggle('fora',k<0);if(TIMES[edit])$('#tCab').innerHTML=cab(TIMES[edit],edit,1)}
+document.addEventListener('click',e=>{const o=e.target.closest&&e.target.closest('[data-ot],[data-edt]');if(o){const ti=+(o.dataset.ot??o.dataset.edt),j=+(o.dataset.oj??-1);abrir(ti);if(j>=0){tbAberto=j;tbNovo=true;desenharCartas()}$('#editor').scrollIntoView({block:'nearest',behavior:'smooth'});return}
+ if(e.target.closest&&e.target.closest('[data-opc]')){$('#editor').classList.toggle('opcoes');tbListaDesenha()}});
+addEventListener('load',()=>{try{tbListaDesenha()}catch(e){}});
 $('#tFiltro').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;tbFiltro=b.dataset.f;localStorage.setItem('orbe-filtro-times',tbFiltro);tbListaDesenha()};
-$('#tLista').onclick=e=>{const b=e.target.closest('.tb-ti');if(b)abrir(+b.dataset.t)};
+
 $('#listaTimes').onclick=e=>{const b=e.target.closest('.titem');if(b)abrir(+b.dataset.t)};
 $('#bNovo').onclick=()=>{TIMES.push({nome:'Time novo',formato:fmtAtual,texto:''});salvarTimes();abrir(TIMES.length-1)};
 function abrir(i){edit=i;tbAberto=-1;const t=TIMES[i];$('#editor').classList.remove('hide');$('#tNome').value=t.nome;fmtSel();$('#tTexto').value=t.texto;desenharTimes();desenharCartas();trocaModo(modo)}
@@ -938,10 +954,10 @@ function tbResumo(s,L){const d=DEX[id(s.especie)]||{},ne=NATE[s.nat]||[],M=L===5
   <span class="th-mv">${[0,1,2,3].map(j=>{const m=MOV[id(s.golpes[j]||'')];return `<span style="--tc:${m?TCOR[m.type]:'var(--line)'}">${m?esc(m.name):'—'}</span>`}).join('')}</span>
   <span class="th-st" style="--c1:${TCOR[(d.types||[])[0]]||'#888'}">${ST.map(k=>{const v=calcStat(s,k,L);return `<span class="${ne[0]===k?'mais':ne[1]===k?'menos':''}"><small>${STN[k]}</small><i><u style="width:${Math.min(100,v/M*100)}%"></u></i><b>${v}</b></span>`}).join('')}</span>
  </template>`}
+function tbFila(time,L0,ti){return `<div class="tb-fila vidro" data-liq="26" data-liq-forte>${time.map((s,i)=>s?`<button class="tb-pk mag" ${ti==null?`data-abre="${i}"`:`data-ot="${ti}" data-oj="${i}"`} style="--c1:${TCOR[(DEX[id(s.especie)]||{}).types?.[0]]||'#888'}" aria-label="Editar ${esc(s.especie)}"><span class="tb-pk-spr"><img src="${SPR}ani/${sid(s.especie)}.gif" alt="" onerror="this.onerror=null;this.src='${SPR}gen5/${sid(s.especie)}.png'"></span><b>${esc(s.especie)}</b>${tbResumo(s,+s.nivel||L0)}</button>`:`<button class="tb-pk vazio" ${ti==null?`data-add="${i}"`:`data-ot="${ti}" data-oj="-1"`} aria-label="Adicionar Pokémon"><span class="tb-pk-spr"><span class="ti ti-plus"></span></span><b>Adicionar</b></button>`).join('')}</div>`}
 function tbDesenha(time,CART,L0){
- $('#mCartas').innerHTML=`<div class="tb-fila vidro" data-liq="26" data-liq-forte>${time.map((s,i)=>s?`<button class="tb-pk mag" data-abre="${i}" style="--c1:${TCOR[(DEX[id(s.especie)]||{}).types?.[0]]||'#888'}" aria-label="Editar ${esc(s.especie)}"><span class="tb-pk-spr"><img src="${SPR}ani/${sid(s.especie)}.gif" alt="" onerror="this.onerror=null;this.src='${SPR}gen5/${sid(s.especie)}.png'"></span><b>${esc(s.especie)}</b>${tbResumo(s,+s.nivel||L0)}</button>`:`<button class="tb-pk vazio" data-add="${i}" aria-label="Adicionar Pokémon"><span class="tb-pk-spr"><span class="ti ti-plus"></span></span><b>Adicionar</b></button>`).join('')}</div>
+ $('#mCartas').innerHTML=tbFila(time,L0)+`
  <p class="tb-dica"><span class="ti ti-hand-click"></span>Passe o mouse para ver o resumo e clique para editar.</p>`+
- `<div class="tb-hov vidro" id="tbHov" data-liq="18" data-liq-forte aria-hidden="true"></div>`+
  (tbAberto>=0&&time[tbAberto]?`<div class="tb-veu${tbNovo?' novo':''}" data-tbx></div><div class="tb-bw${tbNovo?' novo':''}"><div class="tb-bolha vidro" data-liq="28" data-liq-forte role="dialog" aria-modal="true" aria-label="Editar ${esc(time[tbAberto].especie)}"><button class="tb-fecha" data-tbx aria-label="Fechar"><span class="ti ti-x"></span></button>${CART[tbAberto]}</div></div>`:'');
  if(tbNovo)tbMola(false);tbNovo=false;document.body.classList.toggle('tb-aberto',tbAberto>=0&&!!time[tbAberto])}
 /* a bolha nasce do Pokémon clicado: começa do tamanho dele, estica com mola e o conteúdo aparece depois; fechar faz o caminho de volta */
@@ -956,10 +972,12 @@ function tbMola(volta,fim){const b=$('.tb-bolha'),o=$(`.tb-pk[data-abre="${tbAbe
  let feito=0;const acaba=()=>{if(feito++)return;fim&&fim();if(!volta)b.getAnimations().forEach(x=>x.cancel())};an.onfinish=acaba;setTimeout(acaba,(volta?380:720)+120)}
 function tbFecha(){if(tbAberto<0||$('.tb-bolha')?.dataset.saindo)return;$('.tb-bolha').dataset.saindo=1;$('.tb-veu')?.classList.add('sai');tbMola(true,()=>{tbAberto=-1;desenharCartas()})}
 /* resumo: uma bolha só, fora da fila (vidro dentro de vidro não refrata), posicionada no Pokémon do mouse */
-$('#mCartas').addEventListener('pointerover',e=>{const b=e.target.closest('.tb-pk[data-abre]'),h=$('#tbHov');if(!b||!h||e.pointerType==='touch')return;
- h.innerHTML=b.querySelector('.tb-res').innerHTML;const m=$('#mCartas').getBoundingClientRect(),r=b.getBoundingClientRect(),w=260;
- h.style.left=Math.max(0,Math.min(m.width-w,r.left-m.left+r.width/2-w/2))+'px';h.style.top=(r.bottom-m.top+8)+'px';h.classList.add('on')});
-$('#mCartas').addEventListener('pointerout',e=>{const b=e.target.closest('.tb-pk[data-abre]');if(b&&!b.contains(e.relatedTarget))$('#tbHov')?.classList.remove('on')});
+document.body.insertAdjacentHTML('beforeend','<div class="tb-hov vidro" id="tbHov" data-liq="18" data-liq-forte aria-hidden="true"></div>');
+document.addEventListener('pointerover',e=>{const b=e.target.closest&&e.target.closest('.tb-pk:not(.vazio)'),h=$('#tbHov');if(!b||!h||e.pointerType==='touch'||!b.querySelector('.tb-res'))return;
+ h.innerHTML=b.querySelector('.tb-res').innerHTML;const r=b.getBoundingClientRect(),w=260;
+ h.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';h.style.top=(r.bottom+8)+'px';h.classList.add('on')});
+addEventListener('scroll',()=>$('#tbHov')?.classList.remove('on'),{passive:true});
+document.addEventListener('pointerout',e=>{const b=e.target.closest&&e.target.closest('.tb-pk');if(b&&!b.contains(e.relatedTarget))$('#tbHov')?.classList.remove('on')});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&tbAberto>=0&&$('#seletor')?.hidden!==false)tbFecha()});
 function calcStat(s,k,L,ev0){const bs=(DEX[id(s.especie)]||{}).baseStats||{},ne=NATE[s.nat]||[],b=bs[k]||0,iv=s.ivs[k]??31,ev=ev0?0:+s.evs[k]||0,x=Math.floor((2*b+iv+Math.floor(ev/4))*L/100);return k==='hp'?(b===1?1:x+L+10):Math.floor((x+5)*(ne[0]===k?1.1:ne[1]===k?.9:1))}
 function desenharCartas(){if(edit<0)return;const time=atual();while(time.length<6)time.push(null);
