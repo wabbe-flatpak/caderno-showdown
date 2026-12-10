@@ -58,31 +58,28 @@ html[data-t=dark] .statbar strong{color:#f6f3e6;text-shadow:#000 1px 1px 0,#000 
 .battle .turn{opacity:1!important}
 .weather em{display:none!important} /* o Orbe desenha a caixa de campo própria, sempre visível */
 #oh{position:absolute;inset:0;pointer-events:none;z-index:50;font-family:Manrope,system-ui,sans-serif}
-/* campo: clima e terreno (neutros), seu lado (verde), lado do rival (vermelho) */
-#ohCampo{position:absolute;left:112px;top:42px;width:330px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:3px 4px}
-.oc{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 6px;border-radius:999px;font:800 8.5pt Manrope,sans-serif;line-height:1.25;color:#f6f3e6;
- background:rgb(14 14 18/.9);border:1px solid rgb(255 255 255/.22);box-shadow:inset 0 1px 0 rgb(255 255 255/.25);animation:ocEntra .45s cubic-bezier(.2,.9,.3,1.2) both}
-.oc small{font-weight:700;font-size:7pt;opacity:.85}.oc i{font-style:normal;font-size:7pt;font-weight:800;letter-spacing:.06em;padding:1px 5px;border-radius:999px;background:rgb(255 255 255/.18)}
-.oc.eu{background:rgb(22 120 62/.94);border-color:rgb(120 255 170/.5)}
-.oc.rival{background:rgb(150 28 36/.94);border-color:rgb(255 140 140/.5)}
-.oc.sai{animation:ocSai .35s ease both}
-@keyframes ocEntra{from{opacity:0;transform:translateX(-10px) scale(.9)}}@keyframes ocSai{to{opacity:0;transform:translateX(-8px) scale(.9)}}
-/* cartões nas laterais: rating, placar contra o rival e quantos Pokémon restam */
-.ok{position:absolute;width:88px;padding:7px 6px 6px;border-radius:14px;text-align:center;color:#f6f3e6;background:rgb(14 14 18/.82);border:1px solid rgb(255 255 255/.2);
- box-shadow:inset 0 1px 0 rgb(255 255 255/.25);transition:background .6s,transform .6s cubic-bezier(.2,.9,.3,1.2),opacity .6s}
-#ohEu{left:6px;top:14px}#ohRival{right:6px;top:176px}
-.ok small{display:block;font:800 6.5pt Manrope,sans-serif;letter-spacing:.12em;opacity:.7;text-transform:uppercase}
-.ok b{display:block;font:800 13pt Unbounded,sans-serif;line-height:1.3;font-variant-numeric:tabular-nums}
-.ok .dl{display:block;font:800 8pt Manrope,sans-serif}.ok .dl.up{color:#5dff8a}.ok .dl.dn{color:#ff7a7a}
-.ok .vs{margin-top:5px;padding-top:5px;border-top:1px solid rgb(255 255 255/.14);font:800 9pt Manrope,sans-serif}
-.ok .vs span{color:#5dff8a}.ok .vs em{font-style:normal;color:#ff7a7a}
-.pips{display:flex;justify-content:center;gap:3px;margin-top:6px}
-.pips u{width:9px;height:9px;border-radius:50%;background:#ffd60a;box-shadow:inset 0 -2px 2px rgb(0 0 0/.25);transition:transform .5s,opacity .5s,background .5s}
-.pips u.f{background:#555;opacity:.45;transform:scale(.6)}
-.ok.bate{animation:okBate .7s ease}@keyframes okBate{30%{transform:scale(.94);background:rgb(120 20 28/.9)}}
-.ok.vez{animation:okVez 1.2s ease}@keyframes okVez{40%{transform:translateY(-3px)}}
-.ok.ganhou{background:rgb(120 92 0/.92);border-color:rgb(255 214 10/.7)}.ok.perdeu{opacity:.6}
-.ok .coroa{display:none;font-size:13pt;line-height:1}.ok.ganhou .coroa{display:block;animation:ocEntra .6s both}
+/* campo: etiquetas pequenas numa linha; neutro = os dois lados, verde = seu lado, vermelho = lado do rival */
+#ohCampo{position:absolute;left:112px;top:34px;width:300px;display:flex;flex-wrap:wrap;gap:3px}
+.oc{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:999px;font:800 7.5pt Manrope,sans-serif;line-height:1.35;color:#fff;
+ background:rgb(14 14 18/.78);animation:ocEntra .4s ease both}
+.oc small{font-weight:700;font-size:6.5pt;opacity:.8}
+.oc.eu{background:rgb(22 130 66/.9)}.oc.rival{background:rgb(165 32 40/.9)}
+.oc.sai{animation:ocSai .3s ease both}
+@keyframes ocEntra{from{opacity:0;transform:translateY(-4px)}}@keyframes ocSai{to{opacity:0}}
+/* laterais: só o rating (e o placar contra o rival), em texto */
+.ok{position:absolute;width:96px;text-align:center;color:#f6f3e6;transition:opacity .6s}
+#ohEu{left:2px;top:14px}#ohRival{right:2px;top:180px}
+.ok b{display:block;font:800 12pt Unbounded,sans-serif;line-height:1.2;font-variant-numeric:tabular-nums;filter:drop-shadow(0 1px 1px rgb(0 0 0/.6));transition:color .6s}
+.ok .dl{font:800 7.5pt Manrope,sans-serif}.ok .dl.up{color:#5dff8a}.ok .dl.dn{color:#ff7a7a}
+.ok .vs{font:700 7.5pt Manrope,sans-serif;opacity:.85;filter:drop-shadow(0 1px 1px rgb(0 0 0/.6))}
+.ok.ganhou b{color:#ffd60a}.ok.perdeu{opacity:.55}
+.ok.vez{animation:okVez 1s ease}@keyframes okVez{40%{transform:translateY(-2px)}}
+.ok.bate{animation:okBate .6s ease}@keyframes okBate{40%{opacity:.4}}
+/* "Turno" só em texto: vidro branco transparente, sem fundo */
+.battle .turn{opacity:1!important;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;left:112px!important;top:8px!important;
+ font:800 15pt Unbounded,sans-serif!important;letter-spacing:.03em;color:transparent!important;
+ background-image:linear-gradient(180deg,rgb(255 255 255/1) 0%,rgb(255 255 255/.8) 46%,rgb(235 240 255/.62) 54%,rgb(255 255 255/.95) 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;
+ -webkit-text-stroke:.8px rgb(255 255 255/.95);filter:drop-shadow(0 0 1px rgb(0 0 0/.55)) drop-shadow(0 1.5px 2px rgb(0 0 0/.5))}
 </style>
 </head>
 <body>
@@ -149,31 +146,29 @@ function campo() {
   box.querySelectorAll('.oc').forEach(e => { if (!vivos.has(e.dataset.k) && !e.classList.contains('sai')) { e.classList.add('sai'); setTimeout(() => e.remove(), 380); } });
   for (const [k, cls, nome, t, tag] of itens) {
     let e = box.querySelector(`.oc[data-k="${CSS.escape(k)}"]:not(.sai)`);
-    const h = `${tag ? `<i>${tag}</i>` : ''}${esc(nome)}${t ? ` <small>${t}</small>` : ''}`;
-    if (!e) { e = document.createElement('span'); e.className = 'oc ' + cls; e.dataset.k = k; box.append(e); }
+    const h = `${esc(nome)}${t ? ` <small>${t.replace(/ turnos?$/, 't')}</small>` : ''}`;
+    if (!e) { e = document.createElement('span'); e.className = 'oc ' + cls; if (tag) e.title = tag === 'você' ? 'Seu lado' : 'Lado do rival'; e.dataset.k = k; box.append(e); }
     if (e.innerHTML !== h) e.innerHTML = h;
   }
 }
 function cartao(el, lado, rival) {
   if (!lado) { el.style.display = 'none'; return; } el.style.display = '';
-  const total = Math.max(lado.totalPokemon || 0, lado.pokemon.length, 1), caidos = lado.pokemon.filter(p => p.fainted || p.hp === 0).length;
-  const nr = novoRating[lado.name], rt = nr ? nr[1] : lado.rating;
-  const chave = [rt, caidos, total, nr && nr.join(), rival && info.vs && info.vs.v + '-' + info.vs.d, vencedor].join('|');
+  const caidos = lado.pokemon.filter(p => p.fainted || p.hp === 0).length, nr = novoRating[lado.name], rt = nr ? nr[1] : lado.rating;
   const ant = ultHud[el.id];
   if (ant && ant.caidos < caidos) { el.classList.remove('bate'); void el.offsetWidth; el.classList.add('bate'); }
   ultHud[el.id] = {caidos};
   el.classList.toggle('ganhou', !!vencedor && vencedor === lado.name); el.classList.toggle('perdeu', !!vencedor && vencedor !== lado.name);
+  const chave = [rt, nr && nr.join(), rival && info.vs && info.vs.v + '-' + info.vs.d].join('|');
   if (el.dataset.k === chave) return; el.dataset.k = chave;
-  let pips = ''; for (let i = 0; i < Math.min(total, 6); i++) pips += `<u class="${i < total - caidos ? '' : 'f'}"></u>`;
   const d = nr ? nr[1] - nr[0] : 0;
-  el.innerHTML = `<span class="coroa">👑</span><small>${rival ? 'Rival' : 'Você'} · rating</small><b>${rt ? esc(rt) : '—'}</b>${nr ? `<span class="dl ${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '+' : ''}${d}</span>` : ''}`
-    + (rival && info.vs && (info.vs.v || info.vs.d) ? `<div class="vs">Você <span>${info.vs.v}V</span> · <em>${info.vs.d}D</em></div>` : rival ? '<div class="vs" style="opacity:.7">Primeiro jogo</div>' : '')
-    + `<div class="pips">${pips}</div>`;
+  el.innerHTML = `<b>${rt ? esc(rt) : ''}</b>${nr ? `<span class="dl ${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '+' : ''}${d}</span>` : ''}`
+    + (rival && info.vs && (info.vs.v || info.vs.d) ? `<div class="vs">você ${info.vs.v}V · ${info.vs.d}D</div>` : '');
   if (nr) { const bEl = el.querySelector('b'); let v = nr[0]; const passo = () => { v += Math.sign(nr[1] - v) * Math.max(1, Math.round(Math.abs(nr[1] - v) / 6)); bEl.textContent = v; if (v !== nr[1]) setTimeout(passo, 60); }; bEl.textContent = nr[0]; setTimeout(passo, 400); }
 }
 let turnoAnt = 0;
 function hud() {
   const b = battle; if (!b) return;
+  const tn = document.querySelector('.battle .turn'); if (tn && b.turn && tn.textContent !== 'Turno ' + b.turn) tn.textContent = 'Turno ' + b.turn;
   campo(); cartao(document.getElementById('ohEu'), b.nearSide, false); cartao(document.getElementById('ohRival'), b.farSide, true);
   if (b.turn !== turnoAnt) { turnoAnt = b.turn; for (const id of ['ohEu', 'ohRival']) { const e = document.getElementById(id); e.classList.remove('vez'); void e.offsetWidth; e.classList.add('vez'); } }
 }
