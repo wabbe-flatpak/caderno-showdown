@@ -96,8 +96,8 @@ let t0 = null;
 addEventListener('touchstart', e => { if (!celular() || e.touches.length > 1) return; const t = e.touches[0], alvo = e.target;
   t0 = alvo.closest('input,textarea,select,.pf-grade,.sw,.ordem,.log,dialog,.campo,.moves') ? null : {x: t.clientX, y: t.clientY, topo: scrollY <= 0}; }, {passive: true});
 addEventListener('touchend', e => { if (!t0) return; const t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y, s = t0; t0 = null;
-  if (Math.abs(dx) > 80 && Math.abs(dy) < 45) { const abas = $$('.tabbar .tab:not(.hide)'), i = abas.findIndex(a => a.classList.contains('on')); const prox = abas[i + (dx < 0 ? 1 : -1)]; if (i >= 0 && prox) prox.click(); }
-  else if (s.topo && dy > 110 && Math.abs(dx) < 50 && !$('#vLobby').classList.contains('hide')) {
+  /* arrastar para o lado nao troca mais de aba (atrapalhava sem querer); so puxar para baixo no topo atualiza o lobby */
+  if (s.topo && dy > 110 && Math.abs(dx) < 50 && !$('#vLobby').classList.contains('hide')) {
     if (!ws || ws.readyState > 1) { conectar(); toast('Reconectando…'); } else { desenharLobby(); toast('Lobby atualizado'); } } }, {passive: true});
 
 /* ---------- 10. atalhos de teclado na batalha ---------- */
