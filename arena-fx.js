@@ -65,7 +65,7 @@ batalha = function (sala, linhas) { const f = FILAS[sala] || (FILAS[sala] = {l: 
 async function bomba(sala) {
   const f = FILAS[sala]; f.vai = true;
   while (f.l.length) {
-    const l = f.l.shift(), rapido = !ANIM || lite() || f.l.length > 60 || document.hidden || sala !== salaAtiva;
+    const l = f.l.shift(), rapido = window.SDCena || !ANIM || lite() || f.l.length > 60 || document.hidden || sala !== salaAtiva;
     const b0 = B[sala], antes = b0 ? pre(b0, l) : null;
     QUIETO = rapido; _bat(sala, [l]); QUIETO = false;
     const b = B[sala]; if (!b) continue;

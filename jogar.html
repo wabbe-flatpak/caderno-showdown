@@ -212,6 +212,10 @@ dialog::backdrop{background:rgb(0 0 0/.35)}
 .pvm:hover{transform:translateY(-3px)}.pvm img{height:auto!important;width:auto;max-height:72px;max-width:84px;image-rendering:pixelated;filter:drop-shadow(0 4px 4px rgb(0 0 0/.4))}
 .pvm span{font:700 11.5px Manrope;color:#fff;text-shadow:0 1px 3px #000;text-align:center;line-height:1.2}
 @media (max-width:820px){.pvg{grid-template-columns:repeat(3,minmax(0,1fr))}.pvm img{max-height:52px}#campo.previa{height:auto;min-height:420px}#campo.previa .lado{position:static;padding:40px 10px 10px!important}#campo.previa>div:nth-child(2){position:static;display:grid;gap:12px;padding-bottom:50px}}
+/* campo = cena do Pokémon Showdown (arena-sd.js) */
+#campo.sd{height:auto!important;min-height:0!important;padding:0!important;background:#000!important;overflow:hidden}
+#campo.sd>*:not(.sd-cena):not(.sd-aud){display:none!important}#campo.sd .sd-aud{position:absolute;right:10px;top:10px;z-index:5;background:rgb(10 10 12/.7);backdrop-filter:blur(10px);border-radius:999px;padding:4px 10px 4px 4px}#campo.sd .sd-aud .sdr-b{width:34px;height:34px;font-size:17px;color:#f6f3e6;border-color:rgb(255 255 255/.2);background:rgb(255 255 255/.06)}#campo.sd{position:relative}#campo.sd::before,#campo.sd::after{display:none!important}
+.sd-cena{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
 </style>
 <link rel="stylesheet" href="tema.css">
 <script src="tema.js" defer></script>
@@ -629,5 +633,6 @@ function porHash(){const h=location.hash.slice(1);if(!h.startsWith('times'))retu
 porHash();addEventListener('hashchange',porHash);
 </script>
 <script src="arena-fx.js"></script>
+<script src="arena-sd.js"></script>
 </body>
 </html>

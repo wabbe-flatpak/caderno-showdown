@@ -756,6 +756,32 @@ html:root[data-theme=dark],html:root.rolou[data-theme=dark]{color-scheme:dark!im
 :root.rolou :is(.btn,.btn-liq)[data-liq]:hover::before{opacity:1}
 :root.rolou .btn-liq::before{background:radial-gradient(110px circle at var(--px,50%) var(--py,50%),rgb(255 255 255/.7),transparent 70%)}
 :root.lite :is(.btn,.btn-liq)[data-liq]:not(.jogar):not(.a){background:var(--btnbg)!important}
+/* replay com a cena do Pokémon Showdown */
+#drp .sh:has(.sdr){width:min(1020px,96vw);max-width:none}
+.sdr{display:grid;gap:12px}
+.sdr-tela{border-radius:18px;overflow:hidden;background:#000;aspect-ratio:16/9;box-shadow:0 20px 40px -20px rgb(0 0 0/.6)}
+.sdr-tela iframe{display:block;width:100%;height:100%;border:0}
+.sdr-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
+.sdr-g{display:flex;gap:6px;align-items:center}
+.sdr-b{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--vbd);background:var(--vl);color:var(--ink);cursor:pointer;font-size:20px;text-decoration:none;transition:transform .2s,background .2s}
+.sdr-b:hover{background:var(--vl2);transform:scale(1.06)}
+.sdr-play{width:52px;height:52px;font-size:24px;background:linear-gradient(180deg,#ffe45c,#ffd000);color:#121212;border-color:#ffd000;box-shadow:inset 0 1px 0 rgb(255 255 255/.8),0 6px 14px -6px rgb(255 200 0/.7)}
+.sdr-play:hover{background:linear-gradient(180deg,#ffe45c,#ffd000)}
+.sdr-t{font:800 15px/1 var(--tipo,Sora),sans-serif;min-width:120px;text-align:center}
+.sdr-v{display:flex;gap:3px;padding:3px;border-radius:14px;background:var(--vl)}
+.sdr-v button{padding:8px 11px;border:0;border-radius:11px;background:none;color:var(--soft);font:700 12.5px/1 inherit;cursor:pointer}
+.sdr-v button:hover{background:var(--vl2)}.sdr-v button[aria-checked=true]{background:linear-gradient(180deg,#ffe45c,#ffd000);color:#121212}
+@media(max-width:640px){.sdr-ctl{justify-content:center}.sdr-t{order:-1;width:100%}}
+dialog.dx:has(.sdr){max-width:min(1020px,96vw)}dialog.dx:has(.sdr) .sh{overflow-x:hidden}
+.sd-aud{display:flex;align-items:center;gap:6px}
+.sd-aud input[type=range]{width:110px;accent-color:#ffd60a}
+.sd-aud .sdr-b[aria-pressed=false]{opacity:.6}
+/* teambuilder */
+.tb .tb-a{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit}
+.tb .tb-ac{gap:6px;margin-top:4px}
+.tb.novo{align-items:center;justify-content:center;min-height:150px}
+details.doc summary{cursor:pointer;padding:4px 0}
+.doc h3,.doc h2{color:light-dark(#121212,#ffd60a)!important}
 
 </style>
 </head>
@@ -769,9 +795,9 @@ html:root[data-theme=dark],html:root.rolou[data-theme=dark]{color-scheme:dark!im
  <a class="nl" href="#inicio" data-r="inicio"><i class="ti ti-home"></i>Início</a>
  <a class="nl" href="#partidas" data-r="partidas"><i class="ti ti-trophy"></i>Partidas</a>
  <a class="nl" href="#calc" data-r="calc"><i class="ti ti-calculator"></i>Calcs</a>
+ <a class="nl" href="#times" data-r="times"><i class="ti ti-pokeball"></i>Teambuilder</a>
  <a class="nl" href="jogar.html"><i class="ti ti-swords"></i>Arena</a>
  <div class="more"><button class="nl" id="mais-b" aria-haspopup="true" aria-expanded="false"><i class="ti ti-dots"></i>Mais</button><div class="menu vidro hide" id="mais-m"></div></div>
- <button class="nl gear" id="cfg-b" aria-label="Configurações" title="Configurações" aria-haspopup="dialog"><i class="ti ti-settings"></i></button>
 </nav></header>
 
 <main class="wrap" id="view" aria-live="polite"></main>
@@ -782,6 +808,7 @@ html:root[data-theme=dark],html:root.rolou[data-theme=dark]{color-scheme:dark!im
  <a href="#inicio" data-r="inicio"><i class="ti ti-home"></i>Início</a>
  <a href="#partidas" data-r="partidas"><i class="ti ti-trophy"></i>Partidas</a>
  <a href="#calc" data-r="calc"><i class="ti ti-calculator"></i>Calcs</a>
+ <a href="#times" data-r="times"><i class="ti ti-pokeball"></i>Times</a>
  <a href="jogar.html"><i class="ti ti-swords"></i>Arena</a>
  <div class="more" style="flex:1;display:flex"><button id="tmais-b" aria-haspopup="true" aria-expanded="false"><i class="ti ti-dots"></i>Mais</button><div class="menu vidro hide" id="tmais-m"></div></div>
 </nav>
@@ -813,7 +840,7 @@ const spr=(n,alt)=>D.sprites[n]?`<img src="${D.sprites[n]}" alt="${esc(alt||n)}"
 document.addEventListener("error",e=>{const i=e.target;if(i.tagName!=="IMG"||i.dataset.fb)return;if(i.dataset.alt){i.src=i.dataset.alt;i.dataset.alt=""}else i.remove()},true);
 const mons=a=>`<div class="mons">${(a||[]).map(n=>spr(n)).join("")}</div>`;
 $("#hoje").textContent=D.hoje;
-const menuHtml=`<a href="#times"><i class="ti ti-pokeball"></i>Times</a><a href="#tela"><i class="ti ti-device-tv"></i>Modo vídeo</a>`+D.topicos.map(t=>`<a href="#${t.id}"><i class="ti ${t.ico}"></i>${esc(t.nome)}</a>`).join("")+`<a href="#" data-cfg><i class="ti ti-settings"></i>Configurações</a>`;
+const menuHtml=`<a href="#tela"><i class="ti ti-device-tv"></i>Modo vídeo</a>`+D.topicos.map(t=>`<a href="#${t.id}"><i class="ti ${t.ico}"></i>${esc(t.nome)}</a>`).join("")+`<a href="#" data-cfg><i class="ti ti-settings"></i>Configurações</a>`;
 $("#mais-m").innerHTML=menuHtml;$("#tmais-m").innerHTML=menuHtml;
 for(const [b,m] of [["#mais-b","#mais-m"],["#tmais-b","#tmais-m"]]){
  $(b).addEventListener("click",e=>{e.stopPropagation();const h=$(m).classList.toggle("hide");$(b).setAttribute("aria-expanded",String(!h))});
@@ -837,6 +864,15 @@ const NEON=`<svg class="neon" viewBox="0 0 1200 600" preserveAspectRatio="xMidYM
 <g style="color:#3dd8ff"><path d="M-20 120l90 40-30 30 110 50" stroke="#3dd8ff"/><path d="M1040 420a90 90 0 0 1 180 0" stroke="#3dd8ff"/><path d="M1070 420a60 60 0 0 1 120 0" stroke="#ffb13d"/><path d="M1100 420a30 30 0 0 1 60 0" stroke="#ff4fa3"/></g>
 <g style="color:#ffb13d"><path d="M-30 520c80-70 160 40 240-20s120-90 220-30" stroke="#ffb13d"/><path d="M520 640c30-90 110-110 180-80" stroke="#b9f53c"/><circle cx="640" cy="90" r="26" stroke="#b9f53c"/><path d="M1120 120l50-40 20 60" stroke="#fff"/></g></svg>`;
 document.addEventListener("error",e=>{const i=e.target;if(i.tagName==="IMG"&&i.dataset.fb){i.src=i.dataset.fb;i.dataset.fb=""}},true);
+function lerTimes(){try{return JSON.parse(localStorage.getItem("orbe-times")||"null")||[]}catch(e){return []}}
+const monsDe=tx=>(tx||"").replace(/\r/g,"").split(/\n\s*\n/).map(b=>{let l=(b.trim().split("\n")[0]||"").split(" @ ")[0].replace(/ \((M|F)\)$/,"");const m=l.match(/\(([^()]+)\)$/);return (m?m[1]:l).trim().toLowerCase().replace(/[^a-z0-9-]/g,"")}).filter(Boolean);
+const fmtNome=f=>({gen9doublesubers:"Doubles Ubers",gen9championsvgc2026regmd:"Champions VGC",gen9ou:"OU"})[f]||(f||"").replace(/^gen9/,"")||"Doubles Ubers";
+document.addEventListener("click",e=>{
+ const c=e.target.closest("[data-tbc]"),x=e.target.closest("[data-tbx]"),b=e.target.closest("#tbi-b");if(!c&&!x&&!b)return;const ts=lerTimes(),grava=()=>{localStorage.setItem("orbe-times",JSON.stringify(ts));go()};
+ if(c){navigator.clipboard.writeText(ts[+c.dataset.tbc].texto||"").then(()=>{c.innerHTML='<i class="ti ti-check"></i>Copiado'})}
+ else if(x){const k=+x.dataset.tbx;if(confirm(`Apagar "${ts[k].nome}"? Não dá pra desfazer.`)){ts.splice(k,1);grava()}}
+ else{const tx=$("#tbi-t").value.trim();if(!monsDe(tx).length){$("#tbi-m").textContent="Cole o texto de um time primeiro.";return}ts.push({nome:$("#tbi-n").value.trim()||"Time importado",formato:$("#tbi-f").value,texto:tx});grava()}
+});
 function meusTimes(){let ts=null;try{ts=JSON.parse(localStorage.getItem("orbe-times")||"null")}catch(e){}
  if(!ts||!ts.length)return [{nome:"Claude Sol Chuva",fmt:"Doubles Ubers",mons:D.times[0].mons}];
  return ts.map(x=>({nome:x.nome,fmt:(x.formato||"").replace(/^gen9/,"").replace("doublesubers","Doubles Ubers"),mons:(x.texto||"").replace(/\r/g,"").split(/\n\s*\n/).map(b=>{let l=(b.trim().split("\n")[0]||"").split(" @ ")[0].replace(/ \((M|F)\)$/,"");const m=l.match(/\(([^()]+)\)$/);return (m?m[1]:l).trim().toLowerCase().replace(/[^a-z0-9-]/g,"")}).filter(Boolean)}))}
@@ -875,8 +911,15 @@ partidas(){
  <div class="lista">${lista.map(([p,i])=>cardPt(p,i)).join("")||'<p class="soft">Nenhuma partida nesse filtro.</p>'}</div>`;
 },
 times(){
- return `<h1 style="margin-bottom:14px">Times</h1><div class="grid2">${D.times.map(t=>`<div class="tm glass"><h3>${esc(t.nome)}</h3><p class="note">${esc(t.sub)}</p>${mons(t.mons)}</div>`).join("")}</div>
- <div class="doc glass" style="margin-top:12px">${D.timesHtml}</div>`;
+ const ts=lerTimes();
+ return `<h1 style="margin-bottom:6px">Teambuilder</h1><p class="note" style="margin-bottom:14px">Seus times ficam salvos neste navegador e são os mesmos da Arena. Clique num time para editar golpes, itens e EVs.</p>
+ <div class="tb-lista">${ts.map((x,k)=>{const m=monsDe(x.texto);return `<div class="tb glass"><a class="tb-a" href="jogar.html#times-${k}"><b>${esc(x.nome||"Sem nome")}</b><span class="note">${esc(fmtNome(x.formato))} · ${m.length}/6</span>${mons(m)}</a><div class="row tb-ac"><a class="btn g sm" href="jogar.html#times-${k}"><i class="ti ti-pencil"></i>Editar</a><button class="btn g sm" data-tbc="${k}"><i class="ti ti-copy"></i>Copiar</button><button class="btn g sm" data-tbx="${k}" aria-label="Apagar ${esc(x.nome||"time")}"><i class="ti ti-trash"></i></button></div></div>`}).join("")}<a class="tb glass novo" href="jogar.html#times-novo"><i class="ti ti-plus" style="font-size:26px"></i>Novo time</a></div>
+ <div class="doc glass" style="margin-top:14px"><h3 style="margin-top:0"><i class="ti ti-file-import"></i> Importar do Showdown</h3><p class="note">Cole o texto exportado do Teambuilder do Showdown.</p>
+ <div class="row" style="margin:8px 0"><input id="tbi-n" placeholder="Nome do time" style="flex:1;min-width:160px"><select id="tbi-f"><option value="gen9doublesubers">Doubles Ubers</option><option value="gen9championsvgc2026regmd">Champions VGC (Reg M-D)</option><option value="gen9vgc2026regi">VGC</option><option value="gen9ou">OU</option></select></div>
+ <textarea id="tbi-t" rows="7" placeholder="Kyogre @ Choice Specs&#10;Ability: Drizzle&#10;..." style="width:100%"></textarea>
+ <div class="row" style="margin-top:8px"><button class="btn-liq sm mag" data-liq="999" id="tbi-b"><i class="ti ti-device-floppy"></i>Salvar time</button><span class="soft" id="tbi-m"></span></div></div>
+ <h2 style="margin:26px 0 12px">Histórico dos times</h2><div class="grid2">${D.times.map(t=>`<div class="tm glass"><h3>${esc(t.nome)}</h3><p class="note">${esc(t.sub)}</p>${mons(t.mons)}</div>`).join("")}</div>
+ <details class="doc glass" style="margin-top:12px"><summary><b>Notas dos times</b></summary>${D.timesHtml}</details>`;
 },
 tela(){
  const rc=R.youlosetoclaude,rw=R.walbbeerr,[cv,cd]=cont(P.filter(p=>p.conta==="Claude")),[wv,wd]=cont(P.filter(p=>p.conta==="walbbeerr"));
@@ -1026,7 +1069,7 @@ function go(keep){
  document.documentElement.classList.toggle("modo-video",k==="tela");
  const v=$("#view");v.innerHTML=`<div class="${keep?"":"view"}">${V[k]()}</div>`;
  document.querySelectorAll("[data-r]").forEach(a=>a.classList.toggle("on",a.dataset.r===k));
- document.title=(k==="inicio"?"":(document.querySelector(`[data-r=${k}]`)?.textContent.trim()||D.topicos.find(t=>t.id===k)?.nome||({tela:"Modo vídeo",times:"Times"}[k]||""))+" · ")+"Orbe Showdown";
+ document.title=(k==="inicio"?"":(document.querySelector(`[data-r=${k}]`)?.textContent.trim()||D.topicos.find(t=>t.id===k)?.nome||({tela:"Modo vídeo",times:"Teambuilder"}[k]||""))+" · ")+"Orbe Showdown";
  if(!keep)scrollTo({top:0});
  ligaCalc();
 }
@@ -1167,11 +1210,36 @@ function lerReplay(log){
  cur.est=snap();return {jog,turnos};
 }
 let RP=null;
+const audioHtml=()=>{let a={mus:false,sfx:true,vol:40};try{a=Object.assign(a,JSON.parse(localStorage.getItem("orbe-sd-audio")||"{}"))}catch(e){}
+ return `<div class="sd-aud" role="group" aria-label="Som da batalha"><button class="sdr-b" data-aud="mus" aria-pressed="${a.mus}" title="Música"><i class="ti ti-music${a.mus?"":"-off"}"></i></button><button class="sdr-b" data-aud="sfx" aria-pressed="${a.sfx}" title="Efeitos sonoros"><i class="ti ti-volume${a.sfx?"":"-off"}"></i></button><input type="range" min="0" max="100" value="${a.vol}" data-aud="vol" aria-label="Volume" title="Volume"></div>`};
+const audioLiga=(raiz,S)=>{raiz.addEventListener("click",e=>{const b=e.target.closest("button[data-aud]");if(!b||!S())return;const k=b.dataset.aud,v=b.getAttribute("aria-pressed")!=="true",a=S().audio({[k]:v});b.setAttribute("aria-pressed",String(v));b.innerHTML=`<i class="ti ti-${k==="mus"?"music":"volume"}${v?"":"-off"}"></i>`});
+ raiz.addEventListener("input",e=>{if(e.target.dataset.aud==="vol"&&S())S().audio({vol:+e.target.value})})};
 async function verReplay(p){
  const dl=$("#drp");$("#drp-c").innerHTML='<p class="soft">Carregando o replay…</p>';try{dl.showModal()}catch(e){dl.setAttribute("open","")}
- try{const d=await fetch(p.replay+".json").then(r=>r.json());RP={...lerReplay(d.log),i:1,play:null,p};desenhaRP()}
- catch(e){$("#drp-c").innerHTML=`<p class="soft">Não deu pra carregar aqui. <a href="${esc(p.replay)}" target="_blank" rel="noopener">Abrir no Showdown</a></p>`}
+ let d;try{d=await fetch(p.replay+".json").then(r=>r.json())}
+ catch(e){$("#drp-c").innerHTML=`<p class="soft">Não deu pra carregar aqui. <a href="${esc(p.replay)}" target="_blank" rel="noopener">Abrir no Showdown</a></p>`;return}
+ RP={...lerReplay(d.log),i:1,play:null,p};
+ const eu=p.conta==="Claude"?"youlosetoclaude":"walbbeerr",pl=[...d.log.matchAll(/\|player\|(p[12])\|([^|\n]+)/g)].find(m=>sid(m[2]).replace(/-/g,"")===eu);
+ const VEL={lenta:"Lenta",normal:"Normal",rapida:"Rápida",turbo:"Turbo"};
+ $("#drp-c").innerHTML=`<div class="sdr"><div class="sdr-tela"><iframe id="sdr-f" src="sd-cena.html" title="Replay da partida"></iframe></div>
+ <div class="sdr-ctl"><div class="sdr-g"><button class="sdr-b" data-sdr="reset" title="Do começo" aria-label="Do começo"><i class="ti ti-player-skip-back"></i></button><button class="sdr-b" data-sdr="-1" title="Turno anterior" aria-label="Turno anterior"><i class="ti ti-player-track-prev"></i></button><button class="sdr-b sdr-play" data-sdr="play" title="Pausar/tocar" aria-label="Pausar ou tocar"><i class="ti ti-player-pause"></i></button><button class="sdr-b" data-sdr="1" title="Próximo turno" aria-label="Próximo turno"><i class="ti ti-player-track-next"></i></button><button class="sdr-b" data-sdr="fim" title="Ir para o fim" aria-label="Ir para o fim"><i class="ti ti-player-skip-forward"></i></button></div>
+ <span class="sdr-t" id="sdr-t">Carregando…</span>
+ <div class="sdr-v" role="radiogroup" aria-label="Velocidade">${Object.entries(VEL).map(([k,n])=>`<button role="radio" data-sdv="${k}" aria-checked="${k==="normal"}">${n}</button>`).join("")}</div>
+ ${audioHtml()}<div class="sdr-g"><a class="sdr-b" href="${esc(p.replay)}" target="_blank" rel="noopener" title="Abrir no Showdown" aria-label="Abrir no Showdown"><i class="ti ti-external-link"></i></a></div></div></div>`;
+ const f=$("#sdr-f"),volta=()=>{if(RP&&!RP.sd)desenhaRP()},t=setTimeout(volta,10000);
+ f.addEventListener("load",()=>{try{const S=f.contentWindow.SD;S.replay(d.id||"replay",d.log.split("\n"),pl?pl[1]:"p1");RP.sd=S;clearTimeout(t);tickRP()}catch(e){clearTimeout(t);volta()}});
 }
+function tickRP(){clearInterval(RP.tk);RP.tk=setInterval(()=>{const t=$("#sdr-t");if(!t||!RP.sd){clearInterval(RP.tk);return}let e;try{e=RP.sd.estado()}catch(x){return}if(!e)return;
+ t.textContent=(e.fim?"Fim · ":"")+(e.turno?"Turno "+e.turno:"Início")+(e.total?" de "+e.total:"");$(".sdr-play").innerHTML=`<i class="ti ti-player-${e.pausado||e.fim?"play":"pause"}"></i>`},300)}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-sdr]");if(b&&RP&&RP.sd){const v=b.dataset.sdr,S=RP.sd;
+  if(v==="play"){const st=S.estado();if(st.fim){S.reset();S.play()}else st.pausado?S.play():S.pause()}
+  else if(v==="reset"){S.reset();S.play()}else if(v==="fim")S.turno(Infinity);
+  else S.passo(+v);return}
+ const sv=e.target.closest("[data-sdv]");if(sv&&RP&&RP.sd){RP.sd.velocidade(sv.dataset.sdv);document.querySelectorAll("[data-sdv]").forEach(x=>x.setAttribute("aria-checked",String(x===sv)))}
+});
+audioLiga($("#drp"),()=>RP&&RP.sd);
+$("#drp").addEventListener("close",()=>{$("#drp-c").innerHTML="";if(RP){clearInterval(RP.tk);RP.sd=null}});
 function desenhaRP(){
  const {jog,turnos,i}=RP,t=turnos[i]||turnos[0],est=t.est||{};
  const lado=s=>`<div class="rl"><span class="note">${esc(jog[s]||s)}</span><div class="ra">${Object.keys(est).filter(k=>k.startsWith(s)).sort().map(k=>`<div class="rm">${spr(sid(est[k].e))||`<b>${esc(est[k].e)}</b>`}<i><b style="width:${est[k].hp}%;background:${est[k].hp>50?"var(--ok)":est[k].hp>20?"#e0a020":"var(--bad)"}"></b></i><small>${est[k].hp}%</small></div>`).join("")}</div></div>`;

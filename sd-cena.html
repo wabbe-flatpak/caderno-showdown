@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cena de batalha (motor do Pokémon Showdown)</title>
+<!-- Cena de batalha do próprio Pokémon Showdown (mesmos arquivos do replay oficial):
+     sprites, animações, mensagens e tempos originais. A Arena (jogar.html) manda as linhas
+     do protocolo para cá por window.SD. -->
+<link rel="stylesheet" href="https://play.pokemonshowdown.com/style/font-awesome.css">
+<link rel="stylesheet" href="https://play.pokemonshowdown.com/style/battle.css">
+<style>
+html,body{margin:0;padding:0;background:transparent;overflow:hidden}
+#wrap{width:640px;height:360px;transform-origin:0 0}
+.battle{position:relative;width:640px;height:360px;margin:0!important}
+.battle-log{display:none}
+</style>
+<script>window.exports = window;</script>
+<script src="https://play.pokemonshowdown.com/js/lib/ps-polyfill.js"></script>
+<script src="https://play.pokemonshowdown.com/config/config.js"></script>
+<script src="https://play.pokemonshowdown.com/js/lib/jquery-1.11.0.min.js"></script>
+<script src="https://play.pokemonshowdown.com/js/lib/html-sanitizer-minified.js"></script>
+<script src="https://play.pokemonshowdown.com/js/battle-sound.js"></script>
+<script src="https://play.pokemonshowdown.com/js/battledata.js"></script>
+<script src="https://play.pokemonshowdown.com/data/pokedex-mini.js"></script>
+<script src="https://play.pokemonshowdown.com/data/pokedex-mini-bw.js"></script>
+<script src="https://play.pokemonshowdown.com/data/graphics.js"></script>
+<script src="https://play.pokemonshowdown.com/data/pokedex.js"></script>
+<script src="https://play.pokemonshowdown.com/data/moves.js"></script>
+<script src="https://play.pokemonshowdown.com/data/abilities.js"></script>
+<script src="https://play.pokemonshowdown.com/data/items.js"></script>
+<script src="https://play.pokemonshowdown.com/data/teambuilder-tables.js"></script>
+<script src="https://play.pokemonshowdown.com/js/battle-tooltips.js"></script>
+<script src="https://play.pokemonshowdown.com/js/battle.js"></script>
+</head>
+<body>
+<div id="wrap"><div class="battle"></div><div class="battle-log"></div></div>
+<script>
+let battle = null, lado = '';
+const AUD_K = 'orbe-sd-audio';
+const audLe = () => { try { return Object.assign({mus: false, sfx: true, vol: 40}, JSON.parse(localStorage.getItem(AUD_K) || '{}')); } catch (e) { return {mus: false, sfx: true, vol: 40}; } };
+const audAplica = a => { try { BattleSound.setMute(!a.mus && !a.sfx); BattleSound.setBgmVolume(a.mus ? a.vol : 0); BattleSound.setEffectVolume(a.sfx ? a.vol : 0); } catch (e) {} };
+const wrap = document.getElementById('wrap');
+window.SD = {
+  /* começa uma batalha nova; se vier histórico, pula direto para o estado atual */
+  nova(id, linhas) {
+    if (battle) { try { battle.destroy(); } catch (e) {} }
+    $('.battle').empty(); $('.battle-log').empty();
+    battle = new Battle({id, $frame: $('.battle'), $logFrame: $('.battle-log'), paused: false});
+    if (lado) try { battle.setViewpoint(lado); } catch (e) {}
+    if (linhas && linhas.length) { for (const l of linhas) battle.add(l); try { battle.seekTurn(Infinity); } catch (e) {} }
+    audAplica(audLe()); battle.play();
+  },
+  add(l) { if (battle) battle.add(l); },
+  lado(s) { lado = s; if (battle) try { battle.setViewpoint(s); } catch (e) {} },
+  /* som: {mus, sfx, vol}; salvo em localStorage e aplicado em toda batalha */
+  audio(a) { a = Object.assign(audLe(), a || {}); try { localStorage.setItem(AUD_K, JSON.stringify(a)); } catch (e) {} audAplica(a); return a; },
+  /* replay: carrega o registro inteiro e toca do começo, como o player oficial */
+  replay(id, linhas, sideid) {
+    if (battle) { try { battle.destroy(); } catch (e) {} }
+    $('.battle').empty(); $('.battle-log').empty();
+    battle = new Battle({id, $frame: $('.battle'), $logFrame: $('.battle-log'), log: linhas, isReplay: true, paused: true});
+    if (sideid) try { battle.setViewpoint(sideid); } catch (e) {}
+    audAplica(audLe()); battle.play();
+  },
+  play() { battle && battle.play(); }, pause() { battle && battle.pause(); }, reset() { battle && battle.reset(); },
+  passo(n) { battle && battle.seekBy(n); }, turno(n) { battle && battle.seekTurn(n); },
+  velocidade(v) { if (!battle) return; const f = {turbo: 40, rapida: 50, normal: 300, lenta: 500}, d = {turbo: 1, rapida: 1, normal: 1, lenta: 1000};
+    battle.messageShownTime = d[v]; battle.messageFadeTime = f[v]; battle.scene.updateAcceleration(); },
+  estado() { return battle ? {turno: battle.turn, pausado: battle.paused, fim: !!battle.ended, total: (battle.stepQueue || []).filter(l => l.startsWith('|turn|')).length} : null; },
+};
+const escala = () => { wrap.style.transform = `scale(${innerWidth / 640})`; };
+addEventListener('resize', escala); escala(); audAplica(audLe());
+</script>
+</body>
+</html>

@@ -474,3 +474,29 @@ html:root[data-theme=dark],html:root.rolou[data-theme=dark]{color-scheme:dark!im
 :root.rolou :is(.btn,.btn-liq)[data-liq]:hover::before{opacity:1}
 :root.rolou .btn-liq::before{background:radial-gradient(110px circle at var(--px,50%) var(--py,50%),rgb(255 255 255/.7),transparent 70%)}
 :root.lite :is(.btn,.btn-liq)[data-liq]:not(.jogar):not(.a){background:var(--btnbg)!important}
+/* replay com a cena do Pokémon Showdown */
+#drp .sh:has(.sdr){width:min(1020px,96vw);max-width:none}
+.sdr{display:grid;gap:12px}
+.sdr-tela{border-radius:18px;overflow:hidden;background:#000;aspect-ratio:16/9;box-shadow:0 20px 40px -20px rgb(0 0 0/.6)}
+.sdr-tela iframe{display:block;width:100%;height:100%;border:0}
+.sdr-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
+.sdr-g{display:flex;gap:6px;align-items:center}
+.sdr-b{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--vbd);background:var(--vl);color:var(--ink);cursor:pointer;font-size:20px;text-decoration:none;transition:transform .2s,background .2s}
+.sdr-b:hover{background:var(--vl2);transform:scale(1.06)}
+.sdr-play{width:52px;height:52px;font-size:24px;background:linear-gradient(180deg,#ffe45c,#ffd000);color:#121212;border-color:#ffd000;box-shadow:inset 0 1px 0 rgb(255 255 255/.8),0 6px 14px -6px rgb(255 200 0/.7)}
+.sdr-play:hover{background:linear-gradient(180deg,#ffe45c,#ffd000)}
+.sdr-t{font:800 15px/1 var(--tipo,Sora),sans-serif;min-width:120px;text-align:center}
+.sdr-v{display:flex;gap:3px;padding:3px;border-radius:14px;background:var(--vl)}
+.sdr-v button{padding:8px 11px;border:0;border-radius:11px;background:none;color:var(--soft);font:700 12.5px/1 inherit;cursor:pointer}
+.sdr-v button:hover{background:var(--vl2)}.sdr-v button[aria-checked=true]{background:linear-gradient(180deg,#ffe45c,#ffd000);color:#121212}
+@media(max-width:640px){.sdr-ctl{justify-content:center}.sdr-t{order:-1;width:100%}}
+dialog.dx:has(.sdr){max-width:min(1020px,96vw)}dialog.dx:has(.sdr) .sh{overflow-x:hidden}
+.sd-aud{display:flex;align-items:center;gap:6px}
+.sd-aud input[type=range]{width:110px;accent-color:#ffd60a}
+.sd-aud .sdr-b[aria-pressed=false]{opacity:.6}
+/* teambuilder */
+.tb .tb-a{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit}
+.tb .tb-ac{gap:6px;margin-top:4px}
+.tb.novo{align-items:center;justify-content:center;min-height:150px}
+details.doc summary{cursor:pointer;padding:4px 0}
+.doc h3,.doc h2{color:light-dark(#121212,#ffd60a)!important}
