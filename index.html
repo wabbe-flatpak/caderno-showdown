@@ -725,6 +725,9 @@ border:1px solid rgb(255 255 255/.14);box-shadow:inset 0 1px 0 rgb(255 255 255/.
 /* alto desempenho: sem lente e sem animações decorativas */
 :root.lite #ponto,:root.lite #lupa,:root.sem-lente #ponto,:root.sem-lente #lupa{display:none!important}
 :root.lite .arena-vidro::before,:root.lite .arena-vidro::after,:root.lite .tv-vivo,:root.lite .tv-vivo::before{animation:none!important}
+/* tema escolhido nas configurações sempre vence (mesmo se a janela de fora forçar claro/escuro) */
+html:root[data-theme=light],html:root.rolou[data-theme=light]{color-scheme:light!important}
+html:root[data-theme=dark],html:root.rolou[data-theme=dark]{color-scheme:dark!important}
 
 </style>
 </head>
