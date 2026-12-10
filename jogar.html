@@ -383,6 +383,8 @@ body.vb .top:hover,body.vb .top:focus-within{opacity:1;transform:none}
 #mCartas .st input:hover,#mCartas .st input:focus{transform:scale(1.06,.94)}
 #mCartas .st input[data-ev]:hover,#mCartas .st input[data-ev]:focus{background:linear-gradient(180deg,rgb(255 255 255/.06),color-mix(in srgb,#3ddc84 40%,transparent))!important}
 #mCartas .st input[data-iv]:hover,#mCartas .st input[data-iv]:focus{background:linear-gradient(180deg,rgb(255 255 255/.06),color-mix(in srgb,#ff4d6d 38%,transparent))!important}
+.tb{display:inline-flex;align-items:center;justify-content:center;min-width:58px;height:20px;padding:0 8px;border-radius:6px;font:800 11px/1 var(--tipo,Archivo),system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;text-shadow:0 1px 1px rgb(0 0 0/.45);background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 82%,#fff),var(--tc) 55%,color-mix(in srgb,var(--tc) 82%,#000));box-shadow:inset 0 1px 0 rgb(255 255 255/.35),inset 0 -1px 0 rgb(0 0 0/.2),0 1px 2px rgb(0 0 0/.3)}.tb.tb-cl{color:#1a1a1a;text-shadow:0 1px 0 rgb(255 255 255/.35)}.tb.tb-g{height:28px;min-width:84px;font-size:14px;border-radius:9px;padding:0 12px}
+.mvi .tb{min-width:50px;height:17px;font-size:9.5px}.sel-tera{width:auto!important;height:auto!important;background:none!important}.sl-tipos .tb{height:22px;font-size:11.5px}
 /* ===== seletor do teambuilder ===== */
 .pk{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:6px 10px;border-radius:12px;background:var(--chip);border:1px solid var(--line);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:border-color .2s,background .2s}
 .pk:hover{border-color:var(--acc)}.pk>.ti{margin-left:auto;color:var(--soft);flex:none}
@@ -780,7 +782,9 @@ document.body.insertAdjacentHTML('beforeend',lista('dlEsp',DEX,x=>x.name&&!x.isN
 const TCOR={Normal:'#a8a77a',Fire:'#ee8130',Water:'#6390f0',Electric:'#f7d02c',Grass:'#7ac74c',Ice:'#96d9d6',Fighting:'#c22e28',Poison:'#a33ea1',Ground:'#e2bf65',Flying:'#a98ff3',Psychic:'#f95587',Bug:'#a6b91a',Rock:'#b6a136',Ghost:'#735797',Dragon:'#6f35fc',Dark:'#705746',Steel:'#b7b7ce',Fairy:'#d685ad',Stellar:'#40b5a5'};
 const NATE={Lonely:['atk','def'],Brave:['atk','spe'],Adamant:['atk','spa'],Naughty:['atk','spd'],Bold:['def','atk'],Relaxed:['def','spe'],Impish:['def','spa'],Lax:['def','spd'],Timid:['spe','atk'],Hasty:['spe','def'],Jolly:['spe','spa'],Naive:['spe','spd'],Modest:['spa','atk'],Mild:['spa','def'],Quiet:['spa','spe'],Rash:['spa','spd'],Calm:['spd','atk'],Gentle:['spd','def'],Sassy:['spd','spe'],Careful:['spd','spa']};
 const SPR='https://play.pokemonshowdown.com/sprites/';
-const tipoIco=t=>`<img class="tico" src="${SPR}types/${t}.png" alt="${t}" title="${t}">`;
+/* selo de tipo desenhado (nítido em qualquer tela), no lugar da imagem pequena do Showdown */
+const TCLARO=new Set(['Electric','Ice','Ground','Steel','Normal','Fairy','Bug','Rock','Grass']);
+const tipoIco=(t,g)=>`<span class="tb${g?' tb-g':''}${TCLARO.has(t)?' tb-cl':''}" style="--tc:${TCOR[t]||'#888'}" title="${t}">${t}</span>`;window.tipoIco=tipoIco;
 const itemIco=n=>{const it=ITM[id(n)];if(!it)return '<span class="iico vazio"><span class="ti ti-backpack"></span></span>';const k=it.spritenum||0;return `<span class="iico" title="${esc(it.name)}" style="background-position:-${(k%16)*24}px -${Math.floor(k/16)*24}px"></span>`};
 function calcStat(s,k,L,ev0){const bs=(DEX[id(s.especie)]||{}).baseStats||{},ne=NATE[s.nat]||[],b=bs[k]||0,iv=s.ivs[k]??31,ev=ev0?0:+s.evs[k]||0,x=Math.floor((2*b+iv+Math.floor(ev/4))*L/100);return k==='hp'?(b===1?1:x+L+10):Math.floor((x+5)*(ne[0]===k?1.1:ne[1]===k?.9:1))}
 function desenharCartas(){if(edit<0)return;const time=atual();while(time.length<6)time.push(null);
@@ -803,7 +807,7 @@ function desenharCartas(){if(edit<0)return;const time=atual();while(time.length<
   <div class="sl-sel">
    <button class="pk pk-hab" data-pick="hab"><small>Habilidade</small>${(t=>`<span class="pk-tx"><b>${esc(t.nome||'Escolher')}${t.orig?` <i class="hab-orig">${esc(t.orig)}</i>`:''}</b><small>${esc(t.desc||'')}</small></span>`)(window.habTxt?habTxt(s.hab):{nome:s.hab,desc:''})}<span class="ti ti-chevron-down"></span></button>
    <button class="pk" data-pick="nat"><small>Natureza</small><span class="pk-tx"><b>${esc(s.nat||'Neutra')}</b>${NATE[s.nat]?`<span class="sel-nat"><i class="mais">+${STN[NATE[s.nat][0]]}</i><i class="menos">−${STN[NATE[s.nat][1]]}</i></span>`:''}</span><span class="ti ti-chevron-down"></span></button>
-   <button class="pk" data-pick="tera"><small>Tera</small><span class="pk-tx">${s.tera?`<img class="tico" src="${SPR}types/${s.tera}.png" alt="${esc(s.tera)}">`:'<b>—</b>'}</span><span class="ti ti-chevron-down"></span></button>
+   <button class="pk" data-pick="tera"><small>Tera</small><span class="pk-tx">${s.tera?tipoIco(s.tera,1):'<b>—</b>'}</span><span class="ti ti-chevron-down"></span></button>
   </div>
   <div class="sl-mv">${[0,1,2,3].map(j=>{const m=MOV[id(s.golpes[j]||'')];return `<button class="mvx ${m?'':'vz'}" data-pick="g${j}" style="--tc:${m?TCOR[m.type]:'transparent'}"><b>${m?esc(m.name):esc(s.golpes[j]||'+ Golpe '+(j+1))}</b>${m?`<span class="mvi">${tipoIco(m.type)}<img class="tico" src="${SPR}categories/${m.category}.png" alt="${m.category}" title="${m.category}">${m.basePower?`<b>${m.basePower}</b>`:''}</span>`:''}</button>`}).join('')}</div>
   <div class="sl-st"><div class="st st-cab"><span></span><span>Arraste para mudar</span><span>EV</span><span>IV</span></div>${ST.map(k=>{const v=stat(k);return `<div class="st ${ne[0]===k?'mais':ne[1]===k?'menos':''}"><span class="stn">${STN[k]}${ne[0]===k?'+':ne[1]===k?'−':''}</span><span class="stb" data-arr="${k}" title="Arraste para mudar os EVs"><i class="base" style="width:${Math.min(100,stat(k,1)/mx*100)}%"></i><i class="add" style="width:${Math.max(0,Math.min(100,v/mx*100)-Math.min(100,stat(k,1)/mx*100))}%"></i></span><b class="${+s.evs[k]?'subiu':''}">${v}</b><input type="number" inputmode="numeric" min="0" max="252" step="4" data-ev="${k}" value="${s.evs[k]||0}" aria-label="EVs de ${STN[k]}" title="EVs (arraste para o lado)"><input type="number" inputmode="numeric" min="0" max="31" data-iv="${k}" value="${s.ivs[k]??31}" aria-label="IVs de ${STN[k]}" title="IVs (arraste para o lado)"></div>`}).join('')}
@@ -935,6 +939,6 @@ porHash();addEventListener('hashchange',porHash);
 <script src="arena-sd.js?v=5"></script>
 <script src="arena-plus.js?v=5"></script>
 <script src="espera.js?v=2"></script>
-<script src="seletor.js?v=8"></script>
+<script src="seletor.js?v=9"></script>
 </body>
 </html>

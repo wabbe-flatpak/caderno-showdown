@@ -37,7 +37,7 @@ function aprende(LS, esp) {
 }
 
 const TC = TCOR;
-const tIco = t => `<img class="tico" src="${SPR}types/${t}.png" alt="${t}" title="${t}">`;
+const tIco = t => window.tipoIco ? tipoIco(t) : t;
 const iIco = it => { const k = (it && it.spritenum) || 0; return `<span class="iico" style="background-position:-${(k % 16) * 24}px -${Math.floor(k / 16) * 24}px"></span>`; };
 const POP = ['Choice Specs', 'Choice Band', 'Choice Scarf', 'Life Orb', 'Focus Sash', 'Leftovers', 'Sitrus Berry', 'Assault Vest', 'Rocky Helmet', 'Safety Goggles', 'Covert Cloak', 'Clear Amulet', 'Mental Herb', 'Booster Energy', 'Covert Cloak', 'Lum Berry', 'Weakness Policy', 'Expert Belt', 'Light Clay', 'Heavy-Duty Boots', 'Eviolite', 'Rusted Sword', 'Rusted Shield', 'Griseous Core', 'Adamant Crystal', 'Lustrous Globe', 'Red Orb', 'Blue Orb', 'Damp Rock', 'Heat Rock', 'Room Service', 'Mirror Herb', 'Throat Spray', 'Loaded Dice', 'Wide Lens', 'Scope Lens', 'Black Sludge', 'Quick Claw', 'Shuca Berry', 'Occa Berry', 'Yache Berry', 'Chople Berry', 'Roseli Berry', 'Colbur Berry'];
 
@@ -135,7 +135,7 @@ $('#mCartas').addEventListener('click', async e => {
   else if (k === 'nat') abre({titulo: 'Natureza', atual: s.nat, semBusca: true, itens: [{v: '', busca: '', html: '<span class="sel-tx"><b>Neutra</b><small>Não muda nenhum status</small></span>'}].concat(NATS.filter(n => NATE[n]).map(n => ({v: n, busca: id(n),
     html: `<span class="sel-tx"><b>${n}</b></span><span class="sel-nat"><i class="mais">+${STN[NATE[n][0]]}</i><i class="menos">−${STN[NATE[n][1]]}</i></span>`})))
     .concat(NATS.filter(n => !NATE[n]).map(n => ({v: n, busca: id(n), html: `<span class="sel-tx"><b>${n}</b><small>Neutra</small></span>`}))), onPick: v => { s.nat = v; grava(); }});
-  else if (k === 'tera') abre({titulo: 'Tipo Tera', atual: s.tera, semBusca: true, itens: [{v: '', busca: '', html: '<span class="sel-tx"><b>Sem Tera definido</b></span>'}].concat(TIPOS.map(t => ({v: t, busca: id(t), html: `<span class="sel-tera" style="--tc:${TC[t] || '#888'}">${tIco(t)}</span><span class="sel-tx"><b>${t}</b></span>`}))), onPick: v => { s.tera = v; grava(); }});
+  else if (k === 'tera') abre({titulo: 'Tipo Tera', atual: s.tera, semBusca: true, itens: [{v: '', busca: '', html: '<span class="sel-tx"><b>Sem Tera definido</b></span>'}].concat(TIPOS.map(t => ({v: t, busca: id(t), html: `<span class="sel-tera" style="--tc:${TC[t] || '#888'}">${tipoIco(t, 1)}</span><span class="sel-tx"><b>${t}</b></span>`}))), onPick: v => { s.tera = v; grava(); }});
   else if (/^g\d$/.test(k)) { const j = +k[1], LS = await carregaApr();
     abre({titulo: `Golpe ${j + 1} de ${s.especie}`, atual: s.golpes[j] || '', chips: LS ? [['dele', 'Que ele aprende'], ['todos', 'Todos']] : null, itens: listaMov(s.especie, LS).concat([{v: '', busca: 'nenhum', chips: ['dele', 'todos'], html: '<span class="sel-tx"><b>Sem golpe</b></span>'}]),
       onPick: v => { s.golpes[j] = v; s.golpes = s.golpes.filter((g, x) => g || x < 4); grava(); }}); }
