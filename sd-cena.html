@@ -52,6 +52,37 @@ html[data-t=dark] .statbar strong{color:#f6f3e6;text-shadow:#000 1px 1px 0,#000 
 .rstatbar .hpbar .hptext{border-radius:0 999px 999px 0}.lstatbar .hpbar .hptext{border-radius:999px 0 0 999px}
 .statbar span{border-radius:999px;font-weight:700}
 .weather em{display:inline-block;margin:22px 0 0 112px;padding:3px 10px;border-radius:12px;font:700 10.5pt Manrope,sans-serif;text-shadow:none;background:var(--vid);color:var(--vtx);border:1px solid var(--vbd);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+
+/* ===== HUD do Orbe por cima da cena ===== */
+#wrap{position:relative}
+.battle .turn{opacity:1!important}
+.weather em{display:none!important} /* o Orbe desenha a caixa de campo própria, sempre visível */
+#oh{position:absolute;inset:0;pointer-events:none;z-index:50;font-family:Manrope,system-ui,sans-serif}
+/* campo: clima e terreno (neutros), seu lado (verde), lado do rival (vermelho) */
+#ohCampo{position:absolute;left:112px;top:42px;width:330px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:3px 4px}
+.oc{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 6px;border-radius:999px;font:800 8.5pt Manrope,sans-serif;line-height:1.25;color:#f6f3e6;
+ background:rgb(14 14 18/.9);border:1px solid rgb(255 255 255/.22);box-shadow:inset 0 1px 0 rgb(255 255 255/.25);animation:ocEntra .45s cubic-bezier(.2,.9,.3,1.2) both}
+.oc small{font-weight:700;font-size:7pt;opacity:.85}.oc i{font-style:normal;font-size:7pt;font-weight:800;letter-spacing:.06em;padding:1px 5px;border-radius:999px;background:rgb(255 255 255/.18)}
+.oc.eu{background:rgb(22 120 62/.94);border-color:rgb(120 255 170/.5)}
+.oc.rival{background:rgb(150 28 36/.94);border-color:rgb(255 140 140/.5)}
+.oc.sai{animation:ocSai .35s ease both}
+@keyframes ocEntra{from{opacity:0;transform:translateX(-10px) scale(.9)}}@keyframes ocSai{to{opacity:0;transform:translateX(-8px) scale(.9)}}
+/* cartões nas laterais: rating, placar contra o rival e quantos Pokémon restam */
+.ok{position:absolute;width:88px;padding:7px 6px 6px;border-radius:14px;text-align:center;color:#f6f3e6;background:rgb(14 14 18/.82);border:1px solid rgb(255 255 255/.2);
+ box-shadow:inset 0 1px 0 rgb(255 255 255/.25);transition:background .6s,transform .6s cubic-bezier(.2,.9,.3,1.2),opacity .6s}
+#ohEu{left:6px;top:14px}#ohRival{right:6px;top:176px}
+.ok small{display:block;font:800 6.5pt Manrope,sans-serif;letter-spacing:.12em;opacity:.7;text-transform:uppercase}
+.ok b{display:block;font:800 13pt Unbounded,sans-serif;line-height:1.3;font-variant-numeric:tabular-nums}
+.ok .dl{display:block;font:800 8pt Manrope,sans-serif}.ok .dl.up{color:#5dff8a}.ok .dl.dn{color:#ff7a7a}
+.ok .vs{margin-top:5px;padding-top:5px;border-top:1px solid rgb(255 255 255/.14);font:800 9pt Manrope,sans-serif}
+.ok .vs span{color:#5dff8a}.ok .vs em{font-style:normal;color:#ff7a7a}
+.pips{display:flex;justify-content:center;gap:3px;margin-top:6px}
+.pips u{width:9px;height:9px;border-radius:50%;background:#ffd60a;box-shadow:inset 0 -2px 2px rgb(0 0 0/.25);transition:transform .5s,opacity .5s,background .5s}
+.pips u.f{background:#555;opacity:.45;transform:scale(.6)}
+.ok.bate{animation:okBate .7s ease}@keyframes okBate{30%{transform:scale(.94);background:rgb(120 20 28/.9)}}
+.ok.vez{animation:okVez 1.2s ease}@keyframes okVez{40%{transform:translateY(-3px)}}
+.ok.ganhou{background:rgb(120 92 0/.92);border-color:rgb(255 214 10/.7)}.ok.perdeu{opacity:.6}
+.ok .coroa{display:none;font-size:13pt;line-height:1}.ok.ganhou .coroa{display:block;animation:ocEntra .6s both}
 </style>
 </head>
 <body>
@@ -97,6 +128,64 @@ const escala = () => { const k = Math.min(innerWidth / 640, innerHeight / 360); 
 /* log da partida (texto do próprio Showdown) para a página de fora mostrar */
 window.SD.log = () => { const e = document.querySelector('.battle-log .inner') || document.querySelector('.battle-log'); return e ? e.innerHTML : ''; };
 addEventListener('resize', escala); escala(); audAplica(audLe());
+/* ===== HUD do Orbe: caixa de campo colorida por lado + cartões nas laterais ===== */
+const oh = document.createElement('div'); oh.id = 'oh'; oh.setAttribute('aria-hidden', 'true');
+oh.innerHTML = '<div id="ohCampo"></div><div class="ok" id="ohEu"></div><div class="ok" id="ohRival"></div>';
+wrap.append(oh);
+const CLIMA = {sunnyday: 'Sol', desolateland: 'Sol extremo', raindance: 'Chuva', primordialsea: 'Chuva extrema', sandstorm: 'Tempestade de areia', snow: 'Neve', snowscape: 'Neve', hail: 'Granizo', deltastream: 'Ventos fortes'};
+const turnos = (a, b) => { a = +a || 0; b = +b || 0; if (!a && !b) return ''; if (a && b && a !== b) return `${Math.min(a, b)} ou ${Math.max(a, b)} turnos`; const n = a || b; return n + (n === 1 ? ' turno' : ' turnos'); };
+let info = {vs: null}, novoRating = {}, ultHud = {}, vencedor = '';
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const lerLinha = l => { const m = /^\|raw\|(.+?)'s rating: (\d+) &rarr; <strong>(\d+)<\/strong>/.exec(l); if (m) novoRating[m[1]] = [+m[2], +m[3]];
+  const w = /^\|win\|(.+)/.exec(l); if (w) vencedor = w[1]; };
+function campo() {
+  const b = battle, box = document.getElementById('ohCampo'); if (!b || !box) return;
+  const itens = [];
+  if (b.weather) itens.push(['w', '', CLIMA[b.weather] || b.weather, turnos(b.weatherMinTimeLeft, b.weatherTimeLeft)]);
+  for (const [n, a, c] of b.pseudoWeather || []) itens.push(['p:' + n, '', n, turnos(a, c)]);
+  for (const [lado, cls, tag] of [[b.nearSide, 'eu', 'você'], [b.farSide, 'rival', 'rival']]) if (lado)
+    for (const [k, v] of Object.entries(lado.sideConditions || {})) itens.push([cls + ':' + k, cls, v[0] + (v[1] > 1 ? ' ×' + v[1] : ''), turnos(v[2], v[3]), tag]);
+  const vivos = new Set(itens.map(x => x[0]));
+  box.querySelectorAll('.oc').forEach(e => { if (!vivos.has(e.dataset.k) && !e.classList.contains('sai')) { e.classList.add('sai'); setTimeout(() => e.remove(), 380); } });
+  for (const [k, cls, nome, t, tag] of itens) {
+    let e = box.querySelector(`.oc[data-k="${CSS.escape(k)}"]:not(.sai)`);
+    const h = `${tag ? `<i>${tag}</i>` : ''}${esc(nome)}${t ? ` <small>${t}</small>` : ''}`;
+    if (!e) { e = document.createElement('span'); e.className = 'oc ' + cls; e.dataset.k = k; box.append(e); }
+    if (e.innerHTML !== h) e.innerHTML = h;
+  }
+}
+function cartao(el, lado, rival) {
+  if (!lado) { el.style.display = 'none'; return; } el.style.display = '';
+  const total = Math.max(lado.totalPokemon || 0, lado.pokemon.length, 1), caidos = lado.pokemon.filter(p => p.fainted || p.hp === 0).length;
+  const nr = novoRating[lado.name], rt = nr ? nr[1] : lado.rating;
+  const chave = [rt, caidos, total, nr && nr.join(), rival && info.vs && info.vs.v + '-' + info.vs.d, vencedor].join('|');
+  const ant = ultHud[el.id];
+  if (ant && ant.caidos < caidos) { el.classList.remove('bate'); void el.offsetWidth; el.classList.add('bate'); }
+  ultHud[el.id] = {caidos};
+  el.classList.toggle('ganhou', !!vencedor && vencedor === lado.name); el.classList.toggle('perdeu', !!vencedor && vencedor !== lado.name);
+  if (el.dataset.k === chave) return; el.dataset.k = chave;
+  let pips = ''; for (let i = 0; i < Math.min(total, 6); i++) pips += `<u class="${i < total - caidos ? '' : 'f'}"></u>`;
+  const d = nr ? nr[1] - nr[0] : 0;
+  el.innerHTML = `<span class="coroa">👑</span><small>${rival ? 'Rival' : 'Você'} · rating</small><b>${rt ? esc(rt) : '—'}</b>${nr ? `<span class="dl ${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '+' : ''}${d}</span>` : ''}`
+    + (rival && info.vs && (info.vs.v || info.vs.d) ? `<div class="vs">Você <span>${info.vs.v}V</span> · <em>${info.vs.d}D</em></div>` : rival ? '<div class="vs" style="opacity:.7">Primeiro jogo</div>' : '')
+    + `<div class="pips">${pips}</div>`;
+  if (nr) { const bEl = el.querySelector('b'); let v = nr[0]; const passo = () => { v += Math.sign(nr[1] - v) * Math.max(1, Math.round(Math.abs(nr[1] - v) / 6)); bEl.textContent = v; if (v !== nr[1]) setTimeout(passo, 60); }; bEl.textContent = nr[0]; setTimeout(passo, 400); }
+}
+let turnoAnt = 0;
+function hud() {
+  const b = battle; if (!b) return;
+  campo(); cartao(document.getElementById('ohEu'), b.nearSide, false); cartao(document.getElementById('ohRival'), b.farSide, true);
+  if (b.turn !== turnoAnt) { turnoAnt = b.turn; for (const id of ['ohEu', 'ohRival']) { const e = document.getElementById(id); e.classList.remove('vez'); void e.offsetWidth; e.classList.add('vez'); } }
+}
+setInterval(hud, 300);
+const _nova = SD.nova, _add = SD.add, _rep = SD.replay;
+const zera = () => { novoRating = {}; ultHud = {}; vencedor = ''; turnoAnt = 0; document.getElementById('ohCampo').innerHTML = ''; for (const id of ['ohEu', 'ohRival']) { const e = document.getElementById(id); e.dataset.k = ''; e.className = 'ok'; } };
+SD.nova = (id, linhas) => { zera(); (linhas || []).forEach(lerLinha); _nova(id, linhas); };
+SD.replay = (id, linhas, lado) => { zera(); info = {vs: null}; _rep(id, linhas, lado); };
+SD.add = l => { lerLinha(l); _add(l); };
+/* a Arena manda o placar contra este rival */
+SD.info = o => { info = Object.assign({vs: null}, o || {}); const e = document.getElementById('ohRival'); if (e) e.dataset.k = ''; };
+
 </script>
 </body>
 </html>

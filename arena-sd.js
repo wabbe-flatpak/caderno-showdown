@@ -5,7 +5,7 @@
 (() => {
   const campo = document.getElementById('campo'); if (!campo) return;
   const fr = document.createElement('iframe');
-  fr.className = 'sd-cena'; fr.src = 'sd-cena.html?v=4'; fr.title = 'Batalha'; fr.setAttribute('scrolling', 'no');
+  fr.className = 'sd-cena'; fr.src = 'sd-cena.html?v=6'; fr.title = 'Batalha'; fr.setAttribute('scrolling', 'no');
   campo.append(fr); campo.classList.add('sd'); window.SDCena = true;
   const LINHAS = {}; let pronto = false, mostrada = '', ladoAtual = '', logAntes = '', montagens = 0;
   const sd = () => pronto && fr.contentWindow && fr.contentWindow.SD;
@@ -30,7 +30,12 @@
   const meuLado = sala => { const b = B[sala]; if (b && b.eu) return b.eu; const eu = nomeId(EU.nome || '');
     for (const l of LINHAS[sala] || []) { const p = l.split('|'); if (p[1] === 'player' && p[3] && nomeId(p[3]) === eu) return p[2]; } return ''; };
   /* monta a cena do zero já do lado certo (trocar o lado no meio da animação duplica efeitos) */
-  const mostra = sala => { const s = sd(); if (!s || !sala) return; mostrada = sala; montagens++; ladoAtual = meuLado(sala); s.lado(ladoAtual || 'p1'); s.nova(sala, LINHAS[sala] || []); logAntes = ''; };
+  const mostra = sala => { const s = sd(); if (!s || !sala) return; mostrada = sala; montagens++; ladoAtual = meuLado(sala); s.lado(ladoAtual || 'p1'); s.nova(sala, LINHAS[sala] || []); logAntes = ''; placar(sala); };
+  /* placar contra este rival (replays + batalhas da Arena), mostrado no cartão do rival na cena */
+  const placar = sala => { const s = sd(), b = B[sala]; if (!s || !s.info || !b || !window.Dossie) return;
+    const op = Object.values(b.jog).find(n => nomeId(n) !== nomeId(EU.nome || '')); if (!op) return;
+    let v = 0, d = 0; for (const x of Dossie.batalhas()) if (nomeId(x.op) === nomeId(op)) { if (x.res === 'V') v++; else if (x.res === 'D') d++; }
+    s.info({vs: {v, d}}); };
   const confere = () => { if (salaAtiva && mostrada === salaAtiva) { const l = meuLado(salaAtiva); if (l && l !== ladoAtual) mostra(salaAtiva); } };
   fr.addEventListener('load', () => { pronto = true; if (salaAtiva && LINHAS[salaAtiva]) mostra(salaAtiva); });
 
@@ -38,7 +43,7 @@
   batalha = function (sala, linhas) {
     const L = LINHAS[sala] || (LINHAS[sala] = []), novas = [];
     for (const l of linhas) { const c = l.split('|')[1]; if (!l || c === 'request' || c === undefined) continue; L.push(l); novas.push(l); }
-    const m0 = montagens; _b(sala, linhas);
+    const m0 = montagens; _b(sala, linhas); if (sala === salaAtiva) setTimeout(() => placar(sala), 0);
     if (montagens !== m0) return; // a cena acabou de ser montada com estas linhas; não repetir
     if (linhas.some(l => l.startsWith('|deinit'))) { delete LINHAS[sala]; if (mostrada === sala) mostrada = ''; return; }
     if (sala !== salaAtiva) return;
