@@ -48,6 +48,7 @@ textarea{min-height:260px;font:13px/1.45 ui-monospace,Consolas,monospace;resize:
 .pf-cab h2{margin:0 0 4px}.pf-cab p{margin:0}.pf-cab .row{margin-top:10px}
 .pf-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;border-top:1px solid var(--line);cursor:pointer}.pf-sw small{display:block;color:var(--soft);font-size:12px;font-weight:500}.pf-sw input{width:auto;accent-color:#ffd60a;transform:scale(1.25)}
 .pf-ab{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.pf-t{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;font-weight:600;min-height:36px;background:var(--chip)}.pf-t.on{background:var(--ink);color:var(--bg)}.pf-ab input{flex:1;min-width:160px}
+.pf-cats{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 8px}.pf-c{padding:5px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:transparent;border:1.5px solid var(--line);color:var(--soft)}.pf-c b{font-weight:500;opacity:.65;margin-left:3px}.pf-c.on{border-color:var(--ink);color:var(--ink);background:var(--chip)}.pf-c:disabled{opacity:.35}
 .pf-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;max-height:460px;overflow:auto;padding:2px}
 .pf-grade button{display:grid;justify-items:center;gap:2px;padding:6px 2px 4px;border-radius:14px;background:var(--chip);font-size:10.5px;color:var(--soft);border:2px solid transparent}
 .pf-grade button:hover{border-color:var(--line)}.pf-grade button.on{border-color:#ffd60a;color:var(--ink)}
@@ -302,6 +303,7 @@ dialog::backdrop{background:rgb(0 0 0/.35)}
  </div>
  <div class="card"><h3 style="margin-top:0">Personagem</h3>
   <div class="pf-ab"><button class="pf-t on" data-pfa="pick">Do Showdown</button><button class="pf-t" data-pfa="sec"><span class="ti ti-lock-open"></span>Secretos</button><button class="pf-t" data-pfa="todos">Todos</button><input id="pfBusca" placeholder="Buscar (ex.: cynthia, masters, gen3)"></div>
+  <div class="pf-cats" id="pfCats"></div>
   <p class="note" id="pfNota"></p>
   <div class="pf-grade" id="pfGrade"></div>
  </div>
@@ -514,7 +516,13 @@ $('#bEntrar').onclick=async()=>{const nome=$('#lNome').value.trim(),senha=$('#lS
 const PF_K='orbe-perfil',pfLe=()=>{try{return JSON.parse(localStorage.getItem(PF_K)||'{}')}catch(e){return{}}},pfSalva=o=>localStorage.setItem(PF_K,JSON.stringify({...pfLe(),...o}));
 const avNome=a=>/^\d+$/.test(a)&&window.AVATARES?AVATARES.pick[a-1]||a:a;
 const avUrl=a=>'https://play.pokemonshowdown.com/sprites/trainers/'+avNome(a)+'.png';
-let pfAba='pick';
+let pfAba='pick',pfCat='';
+const PF_CATS=[['','Todos'],['retro','Retrô (Gen 1–3)'],['g4','Gen 4'],['g5','Gen 5'],['g6','Gen 6'],['g7','Gen 7'],['g8','Gen 8'],['g9','Gen 9'],['masters','Masters'],['novo','Arte nova'],['esp','Anime e especiais']];
+let pfCatMap=null;function pfCatDe(a){if(!pfCatMap){pfCatMap={};const P=AVATARES.pick,h=P.indexOf('hilbert');
+ P.forEach((n,i)=>{if(!n.includes('-'))pfCatMap[n]=i<h?'g4':'g5'})}
+ const m=a.match(/-([a-z0-9]+)$/),x=m?m[1]:'';if(!x)return pfCatMap[a]||'novo';
+ if(/^gen[123]/.test(x)||/^(rse|rs|e|frlg)$/.test(x))return 'retro';const g=x.match(/^gen(\d)/);if(g)return 'g'+g[1];
+ if(/^masters/.test(x))return 'masters';if(/^(dp|pt|hgss)$/.test(x))return 'g4';if(/^(usum|alola)$/.test(x))return 'g7';if(x==='paldea')return 'g9';return 'esp'}
 function perfilAplica(){const x=pfLe();if(x.avatar)enviar('','/avatar '+x.avatar);if(x.status)enviar('','/status '+x.status);if(x.ausente)enviar('','/away');
  if(x.bloqDes)enviar('','/blockchallenges');if(x.bloqPM)enviar('','/blockpms')}
 function desenharPerfil(){const x=pfLe(),av=avNome(EU.avatar||x.avatar||'1');$('#pfAv').src=avUrl(av);$('#pfNome').textContent=EU.nome;
@@ -523,13 +531,16 @@ function desenharPerfil(){const x=pfLe(),av=avNome(EU.avatar||x.avatar||'1');$('
  $$('[data-pf]').forEach(c=>c.checked=!!x[c.dataset.pf]);$$('[data-pfa]').forEach(b=>b.classList.toggle('on',b.dataset.pfa===pfAba));pfGrade()}
 function pfGrade(){if(!window.AVATARES)return;const q=id($('#pfBusca').value||''),cur=avNome(EU.avatar||pfLe().avatar||''),sec=new Set(AVATARES.sec);
  const base=pfAba==='pick'?AVATARES.pick:pfAba==='sec'?AVATARES.sec:[...AVATARES.pick,...AVATARES.sec];
- const l=base.filter(a=>!q||id(a).includes(q));
+ const bq=base.filter(a=>!q||id(a).includes(q)),n={};bq.forEach(a=>{const c=pfCatDe(a);n[c]=(n[c]||0)+1});
+ $('#pfCats').innerHTML=PF_CATS.map(([k,t])=>`<button class="pf-c${k===pfCat?' on':''}" data-pfc="${k}"${k&&!n[k]?' disabled':''}>${t}<b>${k?n[k]||0:bq.length}</b></button>`).join('');
+ const l=pfCat?bq.filter(a=>pfCatDe(a)===pfCat):bq;
  $('#pfNota').textContent=pfAba==='sec'?'Personagens que o Showdown aceita, mas não mostra no seletor normal. '+l.length+' encontrados.':l.length+' personagens.';
  $('#pfGrade').innerHTML=l.map(a=>`<button data-av="${a}" class="${a===cur?'on':''}" title="${a}${sec.has(a)?' (secreto)':''}"><img loading="lazy" src="https://play.pokemonshowdown.com/sprites/trainers/${a}.png" alt=""><span>${a}</span></button>`).join('')||'<p class="soft">Nenhum personagem com esse nome.</p>'}
 $('#pfGrade').onclick=e=>{const b=e.target.closest('[data-av]');if(!b)return;const a=b.dataset.av;pfSalva({avatar:a});enviar('','/avatar '+a);EU.avatar=a;
  $('#eu').innerHTML=`<img src="${avUrl(a)}" alt="">`+esc(EU.nome);desenharPerfil();toast('Personagem trocado: '+a)};
 $$('[data-pfa]').forEach(b=>b.onclick=()=>{pfAba=b.dataset.pfa;desenharPerfil()});
 $('#pfBusca').oninput=()=>pfGrade();
+$('#pfCats').onclick=e=>{const b=e.target.closest('[data-pfc]');if(!b)return;pfCat=b.dataset.pfc;pfGrade()};
 $('#pfStOk').onclick=()=>{const t=$('#pfSt').value.trim();pfSalva({status:t});enviar('',t?'/status '+t:'/clearstatus');desenharPerfil();toast(t?'Status salvo':'Status limpo')};
 $('#pfStX').onclick=()=>{$('#pfSt').value='';pfSalva({status:''});enviar('','/clearstatus');desenharPerfil();toast('Status limpo')};
 $$('[data-pf]').forEach(c=>c.onchange=()=>{const k=c.dataset.pf,v=c.checked;pfSalva({[k]:v});
