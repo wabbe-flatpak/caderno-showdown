@@ -64,13 +64,36 @@ textarea{min-height:260px;font:13px/1.45 ui-monospace,Consolas,monospace;resize:
 main{padding-top:18px;display:grid;gap:14px}
 /* formatos */
 .fmts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-/* aba Jogar: modos em 2 colunas; no PC a página vira 2 colunas (batalha à esquerda; time, desafio e procurar à direita) */
-#destaques{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* aba Jogar = lobby da Orbe Arena: à esquerda a batalha (compacta), à direita o chat ocupando a altura toda */
+#vLobby.lobby{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){#vLobby.lobby{grid-template-columns:minmax(330px,400px) minmax(0,1fr);height:calc(100dvh - 104px);min-height:520px}
+ .lb-esq{overflow:auto;overscroll-behavior:contain;padding-right:2px}.lb-chat{height:100%}}
+.lb-esq{display:grid;gap:12px;align-content:start;min-height:0}
+.lb-bat{display:grid;gap:10px}.lb-bat h2{margin:0}
+#destaques{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#destaques .fmt{display:grid!important;padding:8px 10px;border-radius:12px;grid-template-columns:auto minmax(0,1fr);text-align:left;column-gap:8px;row-gap:0;align-items:center}
+#destaques .fmt .ti{grid-row:span 2;font-size:19px}#destaques .fmt b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#destaques .fmt small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-tcab{display:flex;justify-content:space-between;align-items:center}.lb-tcab b{font-family:Sora;font-size:15px}
+#timeNota{margin:-6px 0 0;font-size:12px}
+#lobbyTimes{max-height:190px;overflow:auto;gap:6px}#lobbyTimes .titem{padding:6px 10px;gap:8px}#lobbyTimes .spr{width:26px!important;height:26px!important;margin:-3px -5px!important}#lobbyTimes .titem small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 #lobbyTimes .timeline{display:flex;flex-wrap:nowrap;flex:none}#lobbyTimes .titem>span:last-child{min-width:0}#lobbyTimes .titem b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(min-width:900px){#vLobby{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
- #vLobby>.card:first-child{grid-row:span 6}
- #vLobby>.row:last-child{justify-content:flex-end}
- #vLobby #bBuscar{width:100%}
+#bBuscar{width:100%;min-height:48px}#buscaTx:empty{display:none}
+.lb-des{display:grid;gap:8px}.lb-des b{font-family:Sora;font-size:15px}.lb-des .note{margin:0;font-size:12px}
+.lb-site{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;color:var(--soft);font-size:13px;font-weight:700;text-decoration:none;border:1px dashed var(--line)}.lb-site:hover{color:var(--ink);border-color:var(--ink)}.lb-site .ti:last-child{margin-left:auto}
+/* chat */
+.lb-chat{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;min-height:420px}
+@media(max-width:899px){.lb-chat{height:65dvh}}
+.lb-abas{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:center}
+.lb-abas button{flex:none;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:800;color:var(--soft);background:var(--chip);border:1px solid var(--line);cursor:pointer}
+.lb-abas button.on{background:#ffd60a;color:#121212;border-color:#ffd60a}
+.lb-abas button i.nlida{font-style:normal;min-width:18px;padding:0 5px;border-radius:999px;background:#ff4d6d;color:#fff;font-size:11px}
+.lb-abas .x{opacity:.6;margin-left:2px}.lb-abas .x:hover{opacity:1}
+.lb-abas input{flex:1;min-width:130px;max-width:220px;padding:6px 12px!important;min-height:0!important;border-radius:999px!important;font-size:13px!important}
+.lb-msgs{overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:16px;background:light-dark(rgb(0 0 0/.04),rgb(0 0 0/.25))}
+.lb-msgs p{margin:0;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}.lb-msgs p b{font-weight:800;margin-right:6px}.lb-msgs p time{color:var(--soft);font-size:11px;margin-right:6px;font-variant-numeric:tabular-nums}
+.lb-msgs p.eu b{color:#ffd60a}.lb-msgs p.sis{color:var(--soft);font-size:12px;font-style:italic}
+.lb-msgs .vazio{margin:auto;text-align:center;color:var(--soft);font-size:13px}
+.lb-env{display:flex;gap:8px}.lb-env input{flex:1;min-width:0}
 #bBuscar{transition:background .2s,transform .2s}#bBuscar:hover{transform:none!important}#bBuscar:active{transform:scale(.98)!important}#vLobby>.row:last-child{flex-direction:column;align-items:stretch}}
 .fmt{text-align:left;padding:14px;border-radius:18px;background:var(--chip);border:1.5px solid transparent;display:grid;gap:4px;transition:transform .3s var(--mola)}
 .fmt:active{transform:scale(.97)}.fmt.on{border-color:var(--acc);background:var(--accbg)}
@@ -567,7 +590,7 @@ body.sel-aberto{overflow:hidden}
 </head>
 <body>
 <header class="top"><nav class="vidro" data-liq="999">
- <a class="logo" href="./"><i></i>Orbe Arena</a>
+ <a class="logo" href="#jogar" id="logoArena"><i></i>Orbe Arena</a>
  <button class="tab on" data-v="lobby"><span class="ti ti-swords"></span><span class="lb">Jogar</span></button>
  <button class="tab" data-v="times"><span class="ti ti-users-group"></span><span class="lb">Times</span></button>
  <button class="tab" data-v="adv"><span class="ti ti-user-search"></span><span class="lb">Adversários</span></button>
@@ -600,20 +623,26 @@ body.sel-aberto{overflow:hidden}
 </section>
 
 <!-- ===== LOBBY ===== -->
-<section id="vLobby" class="hide" style="display:grid;gap:14px">
- <div class="card">
-  <h2>Escolha a batalha</h2>
-  <div class="fmts" id="destaques"></div>
-  <label class="fld" style="margin-top:12px"><span>Todos os formatos</span><select id="fmtSel"></select></label>
+<section id="vLobby" class="hide lobby">
+ <div class="lb-esq">
+  <div class="card lb-bat">
+   <h2>Batalha</h2>
+   <div class="fmts" id="destaques"></div>
+   <label class="fld"><span>Todos os formatos</span><select id="fmtSel"></select></label>
+   <div class="lb-tcab"><b>Time</b><button class="btn sm" data-go="times"><span class="ti ti-edit"></span>Editar times</button></div>
+   <p class="note" id="timeNota"></p>
+   <div class="tlist" id="lobbyTimes"></div>
+   <button class="btn-liq jogar" data-liq="999" id="bBuscar"><span class="ti ti-search"></span>Procurar partida</button><span class="soft" id="buscaTx"></span>
+  </div>
+  <div class="card hide" id="desafios"></div>
+  <div class="card lb-des"><b>Desafiar alguém</b><div class="row" style="flex-wrap:nowrap"><input id="dNome" placeholder="Nome do usuário"><button class="btn" id="bDesafiar"><span class="ti ti-swords"></span>Desafiar</button></div><p class="note">Usa o formato e o time escolhidos acima.</p></div>
+  <a class="lb-site" href="./"><span class="ti ti-world"></span>Orbe Showdown: perfil, guia e estatísticas<span class="ti ti-arrow-up-right"></span></a>
  </div>
- <div class="card">
-  <div class="row" style="justify-content:space-between"><h2 style="margin:0">Time</h2><button class="btn" data-go="times"><span class="ti ti-edit"></span>Editar times</button></div>
-  <p class="note" id="timeNota"></p>
-  <div class="tlist" id="lobbyTimes"></div>
+ <div class="card lb-chat">
+  <div class="lb-abas" id="chAbas" role="tablist"></div>
+  <div class="lb-msgs" id="chMsgs" aria-live="polite"></div>
+  <form class="lb-env" id="chForm"><input id="chTx" placeholder="Escreva no chat…" autocomplete="off"><button class="btn" aria-label="Enviar"><span class="ti ti-send"></span></button></form>
  </div>
- <div class="card hide" id="desafios"></div>
- <div class="card"><h2>Desafiar alguém</h2><div class="row" style="flex-wrap:nowrap"><input id="dNome" placeholder="Nome do usuário"><button class="btn" id="bDesafiar"><span class="ti ti-swords"></span>Desafiar</button></div><p class="note">Usa o formato e o time escolhidos acima.</p></div>
- <div class="row"><button class="btn-liq jogar" data-liq="999" id="bBuscar" style="min-height:50px;padding:0 26px"><span class="ti ti-search"></span>Procurar partida</button><span class="soft" id="buscaTx"></span></div>
 </section>
 
 <!-- ===== TIMES ===== -->
@@ -812,8 +841,10 @@ function conectar(){ws=new WebSocket('wss://sim3.psim.us/showdown/websocket');
 const enviar=(sala,msg)=>ws.readyState===1&&ws.send((sala||'')+'|'+msg);
 function receber(d){let sala='';if(d[0]==='>'){const i=d.indexOf('\n');sala=d.slice(1,i);d=d.slice(i+1)}
  const linhas=d.split('\n');if(sala.startsWith('battle-')){batalha(sala,linhas);return}
+ if(sala&&chatSala(sala,linhas))return;
+ if(!sala){const cl=linhas.filter(l=>/^\|(c:?|init)\|/.test(l));if(cl.length)chatSala('lobby',cl)}/* o Showdown manda o chat do Lobby sem nome de sala */
  for(const l of linhas){const p=l.split('|');switch(p[1]){
-  case 'challstr':challstr=p.slice(2).join('|');if(localStorage.getItem('orbe-nome')&&!EU.logado)$('#lNome').value=localStorage.getItem('orbe-nome');autoEntrar();break;
+  case 'challstr':challstr=p.slice(2).join('|');CH.salas.forEach(r=>enviar('','/join '+r));if(localStorage.getItem('orbe-nome')&&!EU.logado)$('#lNome').value=localStorage.getItem('orbe-nome');autoEntrar();break;
   case 'updateuser':{const nome=p[2].trim().replace(/^[ +%@*#&~]/,''),reg=p[3]==='1',antes=EU.logado;EU={nome,logado:reg&&!/^Guest /.test(nome),avatar:(p[4]||'').replace(/^#/,'')};
    try{EU.cfg=JSON.parse(p[5]||'{}')}catch(e){EU.cfg={}}
    $('#eu').innerHTML=(EU.avatar?`<img src="${avUrl(EU.avatar)}" alt="">`:'')+esc(nome);if(EU.logado&&!antes)perfilAplica();if(!$('#vPerfil').classList.contains('hide'))desenharPerfil();$('#eu').classList.toggle('hide',!EU.logado);if(EU.logado&&!antes&&$('#vTimes').classList.contains('hide')&&$('#vBatalha').classList.contains('hide')){mostrar('lobby')}break}
@@ -822,7 +853,8 @@ function receber(d){let sala='';if(d[0]==='>'){const i=d.indexOf('\n');sala=d.sl
   case 'popup':aviso(p.slice(2).join('|').replace(/\|\|/g,'\n').replace(/<[^>]+>/g,''));break;
   case 'pm':{const m=p.slice(4).join('|');const de=p[2].trim().replace(/^[ +%@*#&~]/,'');
    if(m.startsWith('/challenge ')&&id(de)!==id(EU.nome)){DES[de]=m.slice(11).split('|')[0];desenharDesafios()}
-   else if(/^\/(cancelchallenge|reject)/.test(m)||m==='/challenge'){delete DES[de];desenharDesafios()}break}
+   else if(/^\/(cancelchallenge|reject)/.test(m)||m==='/challenge'){delete DES[de];desenharDesafios()}
+   else if(!/^\/(?!me )/.test(m)){const para=p[3].trim().replace(/^[ +%@*#&~]/,''),outro=id(de)===id(EU.nome)?para:de;chatAdd('pm:'+outro,de,m)}break}
   case 'updatechallenges':{const j=JSON.parse(p[2]||'{}');for(const k in DES)delete DES[k];Object.assign(DES,j.challengesFrom||{});desenharDesafios();break}
   case 'nametaken':aviso('Não deu pra usar esse nome: '+(p[3]||''));break}}}
 
@@ -892,7 +924,37 @@ function fmt(fid){return FORMATOS.find(f=>f.id===fid)||{id:fid,nome:FMT_NOME[fid
 function fmtSel(){const v=edit>=0&&TIMES[edit]?TIMES[edit].formato:'';if(!v)return;const S=$('#tFmt');if(![...S.options].some(o=>o.value===v))S.insertAdjacentHTML('afterbegin',`<option value="${esc(v)}">${esc(fmt(v).nome)}</option>`);S.value=v}
 function desenharLobby(){$('#destaques').innerHTML=DESTAQUES.filter(d=>!FORMATOS.length||FORMATOS.some(f=>f.id===d[0])).map(d=>`<button class="fmt ${d[0]===fmtAtual?'on':''}" data-f="${d[0]}"><span class="ti ${d[2]}"></span><b>${d[1]}</b><small>${d[3]}</small></button>`).join('');
  let g='',h='';for(const f of FORMATOS.filter(f=>f.busca)){if(f.secao!==g){if(g)h+='</optgroup>';g=f.secao;h+=`<optgroup label="${esc(g)}">`}h+=`<option value="${f.id}">${esc(f.nome)}</option>`}
- $('#fmtSel').innerHTML=h+'</optgroup>';$('#fmtSel').value=fmtAtual;desenharTimesLobby()}
+ $('#fmtSel').innerHTML=FORMATOS.length?h+'</optgroup>':`<option>${esc(fmtAtual)} (conectando…)</option>`;if(FORMATOS.length)$('#fmtSel').value=fmtAtual;desenharTimesLobby()}
+
+/* ---------- chat do lobby: salas do Showdown + mensagens privadas ---------- */
+const CH={salas:['lobby','portugus'],nome:{lobby:'Lobby',portugus:'Português'},abas:{},aba:localStorage.getItem('orbe-chat-aba')||'r:lobby',nlida:{}};
+const corNome=n=>{let h=0;for(const c of id(n))h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 70% 65%)`};
+function chatAdd(aba,quem,txt,ts){const L=CH.abas[aba]||(CH.abas[aba]=[]);L.push({quem,txt,ts:ts||Date.now()/1000});if(L.length>250)L.shift();
+ if(aba!==CH.aba&&aba.startsWith('pm:')&&id(quem)!==id(EU.nome))CH.nlida[aba]=(CH.nlida[aba]||0)+1;chatDesenha(aba===CH.aba)}
+function chatSala(sala,linhas){if(!CH.salas.includes(sala))return false;const k='r:'+sala;
+ for(const l of linhas){const p=l.split('|');
+  if(p[1]==='init'){CH.abas[k]=[]}
+  else if(p[1]==='c:'){const m=p.slice(4).join('|');if(!/^\/(raw|html|uhtml|log|announce)/.test(m))(CH.abas[k]||(CH.abas[k]=[])).push({quem:p[3].trim().replace(/^[ +%@*#&~]/,''),txt:m,ts:+p[2]})}
+  else if(p[1]==='c'){const m=p.slice(3).join('|');if(!/^\/(raw|html|uhtml|log|announce)/.test(m))(CH.abas[k]||(CH.abas[k]=[])).push({quem:p[2].trim().replace(/^[ +%@*#&~]/,''),txt:m,ts:Date.now()/1000})}}
+ const L=CH.abas[k];if(L&&L.length>250)L.splice(0,L.length-250);chatDesenha(k===CH.aba);return true}
+function chatDesenha(msgs=true){if(!$('#chAbas'))return;
+ const abas=[...CH.salas.map(r=>'r:'+r),...Object.keys(CH.abas).filter(k=>k.startsWith('pm:'))];if(!abas.includes(CH.aba))CH.aba='r:lobby';
+ $('#chAbas').innerHTML=abas.map(k=>`<button role="tab" data-aba="${esc(k)}" class="${k===CH.aba?'on':''}" aria-selected="${k===CH.aba}">${k.startsWith('pm:')?'<span class="ti ti-message"></span>'+esc(k.slice(3)):'<span class="ti ti-hash"></span>'+esc(CH.nome[k.slice(2)]||k.slice(2))}${CH.nlida[k]?`<i class="nlida">${CH.nlida[k]}</i>`:''}${k.startsWith('pm:')?'<span class="ti ti-x x" data-fecha-pm></span>':''}</button>`).join('')+
+  `<input id="chNovo" placeholder="+ Conversar com…" aria-label="Abrir conversa privada com um usuário">`;
+ if(!msgs)return;const box=$('#chMsgs'),noFim=box.scrollHeight-box.scrollTop-box.clientHeight<60,L=CH.abas[CH.aba]||[];
+ box.innerHTML=L.length?L.map(m=>{const eu=id(m.quem)===id(EU.nome),me=m.txt.startsWith('/me ');const d=new Date(m.ts*1000);
+  return `<p class="${eu?'eu':''}"><time>${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</time><b style="${eu?'':`color:${corNome(m.quem)}`}">${esc(m.quem)}</b>${me?'<i>'+esc(m.txt.slice(4))+'</i>':esc(m.txt)}</p>`}).join(''):
+  `<p class="vazio">${CH.aba.startsWith('pm:')?'Nenhuma mensagem ainda. Diga oi!':ws&&ws.readyState===1?'Entrando na sala…':'Conectando ao Showdown…'}</p>`;
+ if(noFim)box.scrollTop=box.scrollHeight;
+ $('#chTx').placeholder=EU.logado?(CH.aba.startsWith('pm:')?'Mensagem para '+CH.aba.slice(3)+'…':'Escreva em '+(CH.nome[CH.aba.slice(2)]||CH.aba.slice(2))+'…'):'Entre na sua conta para escrever';}
+$('#chAbas').onclick=e=>{const b=e.target.closest('[data-aba]');if(!b)return;if(e.target.closest('[data-fecha-pm]')){delete CH.abas[b.dataset.aba];delete CH.nlida[b.dataset.aba];chatDesenha();return}
+ CH.aba=b.dataset.aba;delete CH.nlida[CH.aba];localStorage.setItem('orbe-chat-aba',CH.aba);chatDesenha()};
+$('#chAbas').addEventListener('keydown',e=>{if(e.target.id!=='chNovo'||e.key!=='Enter')return;const n=e.target.value.trim();if(!n)return;const k='pm:'+n;CH.abas[k]=CH.abas[k]||[];CH.aba=k;chatDesenha();$('#chTx').focus()});
+$('#chForm').onsubmit=e=>{e.preventDefault();const t=$('#chTx').value.trim();if(!t)return;
+ if(!EU.logado){aviso('Entre na sua conta do Showdown para escrever no chat.');return}
+ if(CH.aba.startsWith('pm:'))enviar('','/msg '+CH.aba.slice(3)+', '+t);else enviar(CH.aba.slice(2),t);$('#chTx').value=''};
+$('#logoArena').onclick=e=>{e.preventDefault();document.querySelector('.tab[data-v="lobby"]').click()};
+chatDesenha();
 $('#destaques').onclick=e=>{const b=e.target.closest('.fmt');if(b)escolherFmt(b.dataset.f)};$('#fmtSel').onchange=e=>escolherFmt(e.target.value);
 function escolherFmt(f){fmtAtual=f;localStorage.setItem('orbe-fmt',f);desenharLobby()}
 function desenharTimesLobby(){const f=fmt(fmtAtual);$('#timeNota').textContent=f.semTime?'Este formato sorteia o time: não precisa escolher.':'Escolha o time pra '+f.nome+'.';
