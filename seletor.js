@@ -39,6 +39,11 @@ fl.innerHTML = `<div class="sel-fundo" data-selx></div><div class="sel-caixa" ro
  <div class="sel-chips" id="selC"></div>
  <div class="sel-lista" id="selL" role="listbox"></div></div>`;
 document.body.append(fl);
+/* teclado do celular: a folha sobe para ficar acima dele */
+const vv = window.visualViewport;
+const ajusta = () => { if (!vv) return; const kb = Math.max(0, innerHeight - vv.height - vv.offsetTop);
+  fl.style.setProperty('--kb', kb + 'px'); fl.style.setProperty('--vh', vv.height + 'px'); };
+if (vv) { vv.addEventListener('resize', ajusta); vv.addEventListener('scroll', ajusta); }
 let ATUAL = null;
 function abre(cfg) {
   ATUAL = Object.assign({filtro: '', chip: cfg.chips ? cfg.chips[0][0] : ''}, cfg);
@@ -49,7 +54,7 @@ function abre(cfg) {
 function fecha() { fl.hidden = true; document.body.classList.remove('sel-aberto'); ATUAL = null; }
 let mostrados = 0;
 function filtrados() { const q = id($('#selQ').value), c = ATUAL.chip;
-  return ATUAL.itens.filter(x => (!q || x.busca.includes(q)) && (!c || !x.chips || x.chips.includes(c))); }
+  return ATUAL.itens.filter(x => (!q || x.busca.includes(q)) && (!c || !x.chips || x.chips.includes(c) || (q && c !== 'dele'))); }
 function desenha(mais) {
   if (!ATUAL) return; const l = filtrados(), L = $('#selL');
   $('#selC').innerHTML = (ATUAL.chips || []).map(([k, t]) => `<button class="sel-chip ${k === ATUAL.chip ? 'on' : ''}" data-selc="${k}">${t}</button>`).join('');

@@ -183,13 +183,14 @@ box-shadow:inset 0 1px 1px #fff,inset 0 -1.5px 2px rgb(0 0 0/.18),0 1px 4px rgb(
    uma camada fixa (branca ou preta) só muda de opacidade, o que a placa de vídeo faz sozinha */
 html,body{transition:none!important}
 body{background:radial-gradient(circle,rgb(0 0 0/.07) 2.2px,transparent 2.6px) 0 0/26px 26px,#ffd60a!important}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;color-scheme:light dark;
+body::before{content:"";position:fixed;inset:-120px 0;z-index:-1;pointer-events:none;color-scheme:light dark;
 background:radial-gradient(circle,light-dark(rgb(0 0 0/.05),rgb(255 255 255/.05)) 2.2px,transparent 2.6px) 0 0/26px 26px,light-dark(#fff,#0e0e10);
 opacity:0;transition:opacity .4s ease;will-change:opacity}
 :root[data-theme=light] body::before{color-scheme:light}:root[data-theme=dark] body::before{color-scheme:dark}
 :root.rolou body::before{opacity:1}
 :root:not(.rolou){color-scheme:light!important}
 html{background:radial-gradient(circle,rgb(0 0 0/.07) 2.2px,transparent 2.6px) 0 0/26px 26px,#ffd60a!important}
+:root.rolou{background:light-dark(#fff,#0e0e10)!important}/* ao rolar no celular a barra do navegador some e mostrava o amarelo por baixo */
 body{background:transparent!important}
 body>.veu,.veu{display:none!important}
 /* site ocupa a largura toda do aparelho (sem limite de 1480px) */

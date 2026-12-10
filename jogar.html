@@ -355,7 +355,7 @@ body.vb .top:hover,body.vb .top:focus-within{opacity:1;transform:none}
 @media(max-width:520px){.sl-id{display:contents}.sl-top{row-gap:6px}.sl-spr{grid-row:1/3}.sl-tipos{grid-column:2;align-self:end}.sl-esp.pk{grid-column:2;align-self:start}.sl-del{grid-column:3;grid-row:1}.sl-item.pk{grid-column:1/-1}}.sl-sel .pk-hab .pk-tx{display:grid}
 button.mvx{display:grid;align-content:center;min-height:50px;padding:6px 10px;text-align:left;color:var(--ink);font:inherit;cursor:pointer;border-top:0;border-right:0;border-bottom:0}button.mvx>b{font-size:14px}button.mvx .mvi{padding:2px 0 0;margin:0}button.mvx.vz{border-left:2px dashed var(--line);color:var(--soft)}
 .sel-nat{display:inline-flex;gap:4px}.sel-nat i{font-style:normal;font-size:11px;font-weight:800;padding:1px 6px;border-radius:999px}.sel-nat .mais{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok)}.sel-nat .menos{background:color-mix(in srgb,var(--bad) 22%,transparent);color:var(--bad)}
-#seletor{position:fixed;inset:0;z-index:80}#seletor[hidden]{display:none}
+#seletor{position:fixed;inset:0;z-index:80}#seletor .sel-lista{min-height:120px}#seletor[hidden]{display:none}
 .sel-fundo{position:absolute;inset:0;background:rgb(0 0 0/.55);backdrop-filter:blur(3px);animation:esIn .25s}
 .sel-caixa{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:min(720px,86vh);display:flex;flex-direction:column;border-radius:24px;background:light-dark(#fff,#16161a);border:1px solid var(--line);box-shadow:0 30px 80px -20px rgb(0 0 0/.7);overflow:hidden;animation:selIn .28s cubic-bezier(.3,1.2,.5,1)}
 @keyframes selIn{from{opacity:0;transform:translate(-50%,-46%) scale(.97)}}
@@ -376,13 +376,13 @@ button.mvx{display:grid;align-content:center;min-height:50px;padding:6px 10px;te
 .sel-vazio{padding:20px;text-align:center;color:var(--soft)}
 body.sel-aberto{overflow:hidden}
 @media(max-width:760px){
- .sel-caixa{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;max-height:86vh;border-radius:26px 26px 0 0;padding-bottom:env(safe-area-inset-bottom);animation:selSobe .3s cubic-bezier(.3,1.1,.5,1)}
+ .sel-caixa{left:0;right:0;top:auto;bottom:var(--kb,0px);transform:none;width:100%;max-height:calc(var(--vh,100vh) * .88);transition:bottom .15s;border-radius:26px 26px 0 0;padding-bottom:env(safe-area-inset-bottom);animation:selSobe .3s cubic-bezier(.3,1.1,.5,1)}
  @keyframes selSobe{from{transform:translateY(100%)}}
  .sel-pega{display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:10px auto 0;padding:8px 0;background-clip:content-box;box-sizing:content-box}
  .sel-h{padding-top:4px}.sel-op{min-height:58px}
 }
 </style>
-<link rel="stylesheet" href="tema.css?v=5">
+<link rel="stylesheet" href="tema.css?v=6">
 <script src="tema.js?v=5" defer></script>
 </head>
 <body>
@@ -895,6 +895,6 @@ porHash();addEventListener('hashchange',porHash);
 <script src="arena-sd.js?v=5"></script>
 <script src="arena-plus.js?v=4"></script>
 <script src="espera.js?v=2"></script>
-<script src="seletor.js?v=1"></script>
+<script src="seletor.js?v=3"></script>
 </body>
 </html>
