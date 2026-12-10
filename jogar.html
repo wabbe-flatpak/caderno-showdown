@@ -381,16 +381,20 @@ body.vb .top:hover,body.vb .top:focus-within{opacity:1;transform:none}
 /* status: barra fina na cor do tipo; o que os EVs somam em verde suave; EV/IV como os botões de contorno da tela inicial */
 .tb2 .st{grid-template-columns:38px 1fr 34px 50px 42px;padding:2px 6px}
 .tb2 .st-cab{font-size:10px;margin:0;white-space:nowrap}.tb2 .st-cab span:nth-child(2){opacity:.7}
-.tb2 .stb{height:7px!important;border-radius:4px!important;background:light-dark(rgb(0 0 0/.08),rgb(255 255 255/.08))!important;box-shadow:none!important;padding:0!important;outline:0}
-.tb2 .stb i.base{background:var(--c1)!important;border-radius:4px 0 0 4px!important;box-shadow:none!important}
-.tb2 .stb i.add{background:color-mix(in srgb,#3ddc84 75%,transparent)!important;box-shadow:none!important;border-radius:0 4px 4px 0!important}
-.tb2 .stb:has(i.add[style*="width:0%"],i.add[style*="width: 0%"]) i.base{border-radius:4px!important}
-.tb2 .st b.subiu{color:var(--ink)}
-.tb2 .st input{min-height:28px!important;height:28px;padding:0 4px!important;border-radius:999px!important;border:1.5px solid var(--line)!important;background:none!important;box-shadow:none!important;font-weight:700;font-size:13px!important;color:var(--soft)}
-.tb2 .st input:hover,.tb2 .st input:focus{border-color:var(--ink)!important;color:var(--ink)}
-.tb2 .st input[data-ev]:not([value="0"]){border-color:color-mix(in srgb,#3ddc84 70%,transparent)!important;color:#3ddc84}
-.tb2 .st input[data-iv]:not([value="31"]){border-color:color-mix(in srgb,var(--bad) 70%,transparent)!important;color:var(--bad)}
-.tb2 .st.arrastando .stb{box-shadow:0 0 0 2px color-mix(in srgb,#3ddc84 60%,transparent)!important}
+/* barras no estilo antigo (degradê do tipo) + brilho + bolinha de arrastar */
+.tb2 .stb i.base{background:linear-gradient(180deg,rgb(255 255 255/.4),rgb(255 255 255/0) 55%,rgb(0 0 0/.12)),linear-gradient(90deg,var(--c1),var(--c2))!important;box-shadow:0 0 10px -2px var(--c1)}
+.tb2 .stb i.add{position:relative;overflow:visible;background:linear-gradient(180deg,rgb(255 255 255/.45),rgb(255 255 255/0) 55%),linear-gradient(90deg,#3ddc84,#2bb673)!important;box-shadow:0 0 10px rgb(61 220 132/.6)!important}
+.tb2 .stb::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgb(255 255 255/.45) 50%,transparent 70%);background-size:250% 100%;background-position:150% 0;animation:tbBrilho 5s ease-in-out infinite}
+.tb2 .st:nth-child(3) .stb::before{animation-delay:.15s}.tb2 .st:nth-child(4) .stb::before{animation-delay:.3s}.tb2 .st:nth-child(5) .stb::before{animation-delay:.45s}.tb2 .st:nth-child(6) .stb::before{animation-delay:.6s}.tb2 .st:nth-child(7) .stb::before{animation-delay:.75s}.tb2 .st:nth-child(8) .stb::before{animation-delay:.9s}
+@keyframes tbBrilho{0%,60%{background-position:150% 0}100%{background-position:-50% 0}}
+/* bolinha no fim da barra: mostra que dá pra puxar */
+.tb2 .stb i.add::after{content:"";position:absolute;right:-5px;top:50%;z-index:2;width:10px;height:10px;border-radius:50%;transform:translateY(-50%);background:#fff;box-shadow:0 0 0 2px rgb(0 0 0/.25),0 0 8px rgb(255 255 255/.8)}
+.tb2 .stb{overflow:visible!important}
+.tb2 .stb:hover i.add::after,.tb2 .st.arrastando .stb i.add::after{transform:translateY(-50%) scale(1.35)}
+.tb2 .st-cab span:nth-child(2)::before{content:"\2194\FE0E";margin-right:4px;display:inline-block;animation:tbPuxa 1.6s ease-in-out infinite}
+@keyframes tbPuxa{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+.tb2 .stb:hover{filter:brightness(1.12)}
+.tb2 .st b.subiu{color:#3ddc84}
 @media(max-width:520px){.tb-lin{grid-template-columns:74px 1fr auto}.tb-duo{grid-template-columns:1fr}.tb2 .st{grid-template-columns:34px 1fr 32px 46px 40px;gap:6px}}
 /* ===== teambuilder: fila em vidro + bolha de vidro para editar ===== */
 #mCartas.slots{display:block}
