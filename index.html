@@ -776,7 +776,7 @@ tela(){
  const anim=n=>`<img src="https://play.pokemonshowdown.com/sprites/ani/${esc(n)}.gif" data-fb="${D.sprites[n]||""}" alt="${esc(n)}" loading="lazy">`;
  const lado=(c,ic,r,v,d,rt)=>{const w=r?r.w:v,l=r?r.l:d,pc=w+l?Math.round(w/(w+l)*100):0;return `<div class="tv-lado"><div class="tv-nome"><i class="ti ti-${ic}"></i>${NOMES[c]}${liveOk?'<span class="tv-vivo">ao vivo</span>':""}</div>
   <div class="tv-rating">${r?Math.round(r.elo):rt}</div><div class="tv-rot">rating</div>
-  <div class="tv-sub"><div><b>${w}-${l}</b><span>V-D</span></div><div><b>${pc}%</b><span>vitórias</span></div></div>
+  <div class="tv-sub"><div><b>${w}-${l}</b><span>V-D</span></div><div><b>${pc}%</b><span>vitórias</span></div><div><b>${w+l}</b><span>partidas</span></div></div>
   <div class="tv-barra"><i style="width:${pc}%"></i></div><div class="tv-time">${D.times[0].mons.map(anim).join("")}</div></div>`};
  return `<section class="tela tv"><a class="tv-sair" href="#inicio" title="Sair do modo vídeo"><i class="ti ti-x"></i></a>
  <h1 class="tv-tit">Até onde uma <b>IA</b> chega no Doubles Ubers?</h1>
@@ -981,7 +981,7 @@ function grafico(){
  G={S,x,y,mt,H,mb};
  const tabela=`<table class="gt"><thead><tr><th>Partida</th>${S.map(s=>`<th>${s.c}</th>`).join("")}</tr></thead><tbody>${Array.from({length:n+1},(_,i)=>`<tr><td>${i?i+"ª":"início"}</td>${S.map(s=>`<td>${s.pts[i]?s.pts[i].r:"–"}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
  return `<section class="graf glass"><div class="gh"><div><h2 style="margin:0">Rating por partida</h2><p class="note" style="margin:2px 0 0">Doubles Ubers, partidas com rating salvo</p></div>
- <div class="leg">${S.map(s=>`<span><i style="background:${s.cor}"></i>${s.c}</span>`).join("")}</div></div>
+ <div class="leg">${S.map(s=>`<span><i style="background:${s.cor}"></i>${s.c} · <b>${s.pts.length-1}</b> partidas</span>`).join("")}</div></div>
  <div class="gw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Rating por partida das duas contas">${grade}<text x="${ml}" y="${H-6}" class="tx">1ª partida</text><text x="${W-mr}" y="${H-6}" text-anchor="end" class="tx">${n}ª</text>${linhas.join("")}${rot}<line class="cz" y1="${mt}" y2="${H-mb}" x1="-9" x2="-9"/><g class="hv"></g>${alvos}</svg><div class="gtip" hidden></div></div>
  <details><summary class="note">Ver tabela</summary>${tabela}</details></section>`;
 }
