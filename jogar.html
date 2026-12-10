@@ -73,7 +73,7 @@ main{padding-top:18px;display:grid;gap:14px}
 /* times */
 .tlist{display:grid;gap:8px}
 .titem{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--chip);text-align:left;width:100%}
-.titem.on{outline:2px solid var(--acc)}.titem b{display:block;font-size:14px}.titem small{color:var(--soft);font-size:12px}
+.titem .spr{width:44px;height:44px;margin:-4px -3px}.titem.on{outline:2px solid var(--acc)}.titem b{display:block;font-size:14px}.titem small{color:var(--soft);font-size:12px}
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .slot{background:var(--chip);border-radius:18px;padding:12px;display:grid;gap:8px}
 .slot .head{display:flex;align-items:center;gap:8px}.slot .head img{width:56px;height:46px;object-fit:contain;image-rendering:pixelated}
@@ -318,6 +318,32 @@ body.vb .top:hover,body.vb .top:focus-within{opacity:1;transform:none}
 #esPill .es-orb{width:28px;height:28px}
 @media(max-width:760px){.es-campo{aspect-ratio:4/5}.es-mon.op{top:17%;height:34%}.es-mon.eu{bottom:15%;height:40%}.es-hp.eu{bottom:16%}.es-h b{font-size:17px}#esPill{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76px)}.es-card{padding:12px}.es-hp{font-size:11.5px;min-width:48%}}
 @media (prefers-reduced-motion:reduce){.es-orb,.es-mon.leva,.es-mon.entra{animation:none}}
+/* ===== teambuilder repaginado ===== */
+.slots{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.slot{position:relative;padding:0;gap:0;overflow:hidden;border-radius:22px;background:light-dark(#fff,#17171b);border:1px solid var(--line)}
+.sl-top{display:grid;grid-template-columns:112px 1fr auto;gap:12px;align-items:center;padding:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 38%,transparent),color-mix(in srgb,var(--c2) 22%,transparent) 70%,transparent)}
+.sl-spr{width:112px;height:104px;display:grid;place-items:end center;border-radius:18px;background:radial-gradient(ellipse 70% 22% at 50% 88%,rgb(0 0 0/.22),transparent 70%),color-mix(in srgb,var(--c1) 18%,transparent)}
+.sl-spr img{max-width:104px;max-height:96px;image-rendering:pixelated;filter:drop-shadow(0 4px 4px rgb(0 0 0/.3))}
+.sl-id{display:grid;gap:6px;min-width:0}.sl-tipos{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.tico{height:16px;width:36px;image-rendering:pixelated;border-radius:3px}
+.sl-tera{font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;background:var(--tc);color:#fff;text-shadow:0 1px 1px rgb(0 0 0/.5)}
+.sl-esp{font:800 17px/1.2 var(--tipo,Archivo);padding:6px 10px!important;min-height:38px!important}
+.sl-item{display:flex;align-items:center;gap:6px;border-radius:12px;background:var(--chip);padding-left:6px}.sl-item input{background:transparent!important;border:0!important;min-height:36px;padding-left:2px!important}
+.iico{flex:none;width:24px;height:24px;background:url(https://play.pokemonshowdown.com/sprites/itemicons-sheet.png) no-repeat;image-rendering:pixelated;transform:scale(1.25)}.iico.vazio{background:none;display:grid;place-items:center;color:var(--soft);transform:none}
+.sl-del{align-self:start;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgb(0 0 0/.18);color:inherit}.sl-del:hover{background:var(--bad);color:#121212}
+.sl-sel{display:grid;grid-template-columns:1fr 1.25fr .8fr;gap:6px;padding:10px 12px 0}.sl-sel label{display:grid;gap:2px;min-width:0}.sl-sel small{font-size:11px;font-weight:700;color:var(--soft);padding-left:4px}
+.slot select,.slot input{width:100%;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:12px;font:inherit;font-size:14px;min-height:38px;padding:6px 8px}
+.slot select option{background:light-dark(#fff,#17171b);color:var(--ink)}
+.sl-mv{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 12px 0}
+.mvx{position:relative;display:grid;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 30%,transparent),transparent 80%);border-left:4px solid var(--tc)}
+.mvx input{background:transparent!important;border:0!important;font-weight:700;padding-right:4px}.mvi{display:flex;align-items:center;gap:4px;padding:0 8px 6px;margin-top:-4px;font-size:11px}.mvi b{margin-left:auto;color:var(--soft)}
+.sl-st{display:grid;gap:4px;padding:10px 12px 12px}
+.st{display:grid;grid-template-columns:38px 1fr 34px 62px;align-items:center;gap:8px;font-size:12.5px}
+.stn{font-weight:800;color:var(--soft)}.st.mais .stn{color:var(--ok)}.st.menos .stn{color:var(--bad)}
+.stb{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.stb i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--c1),var(--c2))}
+.st b{text-align:right;font-variant-numeric:tabular-nums}.st input{min-height:30px!important;padding:3px 6px!important;text-align:center;font-size:13px!important}
+.sl-ev{margin:4px 0 0;font-size:12px;color:var(--soft)}.sl-ev.ruim{color:var(--bad);font-weight:700}
+.slot.vazio{min-height:180px;display:grid;place-items:center;align-content:center;gap:6px;border:2px dashed var(--line);background:transparent;color:var(--soft);cursor:pointer}.slot.vazio .ti{font-size:30px}.slot.vazio b{color:var(--ink)}.slot.vazio:hover{border-color:var(--acc);color:var(--acc)}
+@media(max-width:520px){.slots{grid-template-columns:1fr}.sl-top{grid-template-columns:88px 1fr auto}.sl-spr{width:88px;height:88px}.sl-spr img{max-width:84px;max-height:80px}.sl-sel{grid-template-columns:1fr 1fr}.sl-sel label:last-child{grid-column:1/-1}}
 </style>
 <link rel="stylesheet" href="tema.css?v=5">
 <script src="tema.js?v=5" defer></script>
@@ -636,8 +662,10 @@ const DESTAQUES=[['gen9doublesubers','Doubles Ubers','ti-crown','Seu time, 2x2']
 function lerFormatos(ps){FORMATOS=[];let secao='';for(let i=0;i<ps.length;i++){const x=ps[i];if(x[0]===','){secao=ps[++i];continue}
  const c=x.lastIndexOf(','),nome=x.slice(0,c),cod=parseInt(x.slice(c+1),16);FORMATOS.push({id:id(nome),nome,secao,semTime:!!(cod&1),busca:!!(cod&2)})}
  const vgc=FORMATOS.find(f=>/^gen9vgc/.test(f.id)&&f.busca&&!/bo3/.test(f.id));if(vgc)DESTAQUES[5][0]=vgc.id;
- desenharLobby();$('#tFmt').innerHTML=$('#fmtSel').innerHTML}
-function fmt(fid){return FORMATOS.find(f=>f.id===fid)||{id:fid,nome:fid,semTime:/random/.test(fid)}}
+ desenharLobby();$('#tFmt').innerHTML=$('#fmtSel').innerHTML;fmtSel()}
+const FMT_NOME={gen9doublesubers:'[Gen 9] Doubles Ubers',gen9vgc2026regi:'[Gen 9] VGC 2026 Reg I',gen9championsvgc2026regmd:'[Gen 9] Champions VGC Reg M-D',gen9ou:'[Gen 9] OU',gen9randombattle:'[Gen 9] Random Battle',gen9randomdoublesbattle:'[Gen 9] Random Doubles Battle'};
+function fmt(fid){return FORMATOS.find(f=>f.id===fid)||{id:fid,nome:FMT_NOME[fid]||fid,semTime:/random/.test(fid)}}
+function fmtSel(){const v=edit>=0&&TIMES[edit]?TIMES[edit].formato:'';if(!v)return;const S=$('#tFmt');if(![...S.options].some(o=>o.value===v))S.insertAdjacentHTML('afterbegin',`<option value="${esc(v)}">${esc(fmt(v).nome)}</option>`);S.value=v}
 function desenharLobby(){$('#destaques').innerHTML=DESTAQUES.filter(d=>!FORMATOS.length||FORMATOS.some(f=>f.id===d[0])).map(d=>`<button class="fmt ${d[0]===fmtAtual?'on':''}" data-f="${d[0]}"><span class="ti ${d[2]}"></span><b>${d[1]}</b><small>${d[3]}</small></button>`).join('');
  let g='',h='';for(const f of FORMATOS.filter(f=>f.busca)){if(f.secao!==g){if(g)h+='</optgroup>';g=f.secao;h+=`<optgroup label="${esc(g)}">`}h+=`<option value="${f.id}">${esc(f.nome)}</option>`}
  $('#fmtSel').innerHTML=h+'</optgroup>';$('#fmtSel').value=fmtAtual;desenharTimesLobby()}
@@ -663,7 +691,7 @@ let edit=-1,modo='cartas';
 function desenharTimes(){$('#listaTimes').innerHTML=TIMES.map((t,i)=>cartaoTime(t,i,i===edit)).join('')||'<p class="soft">Nenhum time.</p>'}
 $('#listaTimes').onclick=e=>{const b=e.target.closest('.titem');if(b)abrir(+b.dataset.t)};
 $('#bNovo').onclick=()=>{TIMES.push({nome:'Time novo',formato:fmtAtual,texto:''});salvarTimes();abrir(TIMES.length-1)};
-function abrir(i){edit=i;const t=TIMES[i];$('#editor').classList.remove('hide');$('#tNome').value=t.nome;$('#tFmt').value=t.formato;$('#tTexto').value=t.texto;desenharTimes();desenharCartas();trocaModo(modo)}
+function abrir(i){edit=i;const t=TIMES[i];$('#editor').classList.remove('hide');$('#tNome').value=t.nome;fmtSel();$('#tTexto').value=t.texto;desenharTimes();desenharCartas();trocaModo(modo)}
 function atual(){return lerTexto(TIMES[edit].texto)}
 function gravar(time){TIMES[edit].texto=escrever(time);salvarTimes();$('#tTexto').value=TIMES[edit].texto;desenharTimes()}
 $('#tNome').oninput=e=>{TIMES[edit].nome=e.target.value;salvarTimes();desenharTimes()};
@@ -673,19 +701,36 @@ $$('[data-modo]').forEach(b=>b.onclick=()=>trocaModo(b.dataset.modo));
 function trocaModo(m){modo=m;$('#mCartas').classList.toggle('hide',m!=='cartas');$('#mTexto').classList.toggle('hide',m!=='texto');if(m==='cartas')desenharCartas()}
 const lista=(idl,obj,filtro)=>`<datalist id="${idl}">${Object.values(obj).filter(filtro).map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist>`;
 document.body.insertAdjacentHTML('beforeend',lista('dlEsp',DEX,x=>x.name&&!x.isNonstandard&&x.num>0)+lista('dlMov',MOV,x=>x.name&&!x.isNonstandard)+lista('dlItm',ITM,x=>x.name&&!x.isNonstandard));
+const TCOR={Normal:'#a8a77a',Fire:'#ee8130',Water:'#6390f0',Electric:'#f7d02c',Grass:'#7ac74c',Ice:'#96d9d6',Fighting:'#c22e28',Poison:'#a33ea1',Ground:'#e2bf65',Flying:'#a98ff3',Psychic:'#f95587',Bug:'#a6b91a',Rock:'#b6a136',Ghost:'#735797',Dragon:'#6f35fc',Dark:'#705746',Steel:'#b7b7ce',Fairy:'#d685ad',Stellar:'#40b5a5'};
+const NATE={Lonely:['atk','def'],Brave:['atk','spe'],Adamant:['atk','spa'],Naughty:['atk','spd'],Bold:['def','atk'],Relaxed:['def','spe'],Impish:['def','spa'],Lax:['def','spd'],Timid:['spe','atk'],Hasty:['spe','def'],Jolly:['spe','spa'],Naive:['spe','spd'],Modest:['spa','atk'],Mild:['spa','def'],Quiet:['spa','spe'],Rash:['spa','spd'],Calm:['spd','atk'],Gentle:['spd','def'],Sassy:['spd','spe'],Careful:['spd','spa']};
+const SPR='https://play.pokemonshowdown.com/sprites/';
+const tipoIco=t=>`<img class="tico" src="${SPR}types/${t}.png" alt="${t}" title="${t}">`;
+const itemIco=n=>{const it=ITM[id(n)];if(!it)return '<span class="iico vazio"><span class="ti ti-backpack"></span></span>';const k=it.spritenum||0;return `<span class="iico" title="${esc(it.name)}" style="background-position:-${(k%16)*24}px -${Math.floor(k/16)*24}px"></span>`};
 function desenharCartas(){if(edit<0)return;const time=atual();while(time.length<6)time.push(null);
- $('#mCartas').innerHTML=time.map((s,i)=>{if(!s)return `<div class="slot" style="place-items:center;min-height:120px"><button class="btn" data-add="${i}"><span class="ti ti-plus"></span>Adicionar Pokémon</button></div>`;
-  const d=DEX[id(s.especie)]||{},habs=Object.values(d.abilities||{});
-  return `<div class="slot" data-i="${i}">
-  <div class="head">${img(s.especie)}<div style="flex:1;display:grid;gap:4px"><input list="dlEsp" data-k="especie" value="${esc(s.especie)}" placeholder="Espécie"><input list="dlItm" data-k="item" value="${esc(s.item)}" placeholder="Item"></div><button class="btn" data-del="${i}" title="Remover"><span class="ti ti-x"></span></button></div>
-  <div class="grid2" style="grid-template-columns:1fr 1fr 1fr;gap:6px">
-   <select data-k="hab">${[...new Set([s.hab,...habs].filter(Boolean))].map(h=>`<option ${h===s.hab?'selected':''}>${esc(h)}</option>`).join('')}</select>
-   <select data-k="nat"><option value="">Natureza</option>${NATS.map(n=>`<option ${n===s.nat?'selected':''}>${n}</option>`).join('')}</select>
-   <select data-k="tera"><option value="">Tera</option>${TIPOS.map(n=>`<option ${n===s.tera?'selected':''}>${n}</option>`).join('')}</select>
+ const L0=/vgc|champions|battlestadium/.test(TIMES[edit].formato||'')?50:100;
+ $('#mCartas').innerHTML=time.map((s,i)=>{if(!s)return `<button class="slot vazio" data-add="${i}"><span class="ti ti-plus"></span><b>Adicionar Pokémon</b><small>Espaço ${i+1} de 6</small></button>`;
+  const d=DEX[id(s.especie)]||{},habs=Object.values(d.abilities||{}),tp=d.types||['Normal'],L=+s.nivel||L0,ne=NATE[s.nat]||[],bs=d.baseStats||{};
+  const tot=ST.reduce((a,k)=>a+(+s.evs[k]||0),0);
+  const stat=k=>{const b=bs[k]||0,iv=s.ivs[k]??31,ev=+s.evs[k]||0,x=Math.floor((2*b+iv+Math.floor(ev/4))*L/100);return k==='hp'?(b===1?1:x+L+10):Math.floor((x+5)*(ne[0]===k?1.1:ne[1]===k?.9:1))};
+  const mx=L===50?260:520;
+  return `<div class="slot" data-i="${i}" style="--c1:${TCOR[tp[0]]};--c2:${TCOR[tp[1]||tp[0]]}">
+  <div class="sl-top">
+   <div class="sl-spr"><img src="${SPR}ani/${sid(s.especie)}.gif" alt="${esc(s.especie)}" onerror="this.onerror=null;this.src='${SPR}gen5/${sid(s.especie)}.png'"></div>
+   <div class="sl-id">
+    <div class="sl-tipos">${tp.map(tipoIco).join('')}${s.tera?`<span class="sl-tera" style="--tc:${TCOR[s.tera]||'#888'}">Tera ${esc(s.tera)}</span>`:''}</div>
+    <input class="sl-esp" list="dlEsp" data-k="especie" value="${esc(s.especie)}" placeholder="Espécie" aria-label="Espécie">
+    <label class="sl-item">${itemIco(s.item)}<input list="dlItm" data-k="item" value="${esc(s.item)}" placeholder="Item" aria-label="Item"></label>
+   </div>
+   <button class="sl-del" data-del="${i}" title="Remover" aria-label="Remover ${esc(s.especie)}"><span class="ti ti-x"></span></button>
   </div>
-  <div class="mv">${[0,1,2,3].map(j=>`<input list="dlMov" data-g="${j}" value="${esc(s.golpes[j]||'')}" placeholder="Golpe ${j+1}">`).join('')}</div>
-  <div><div class="evs">${ST.map(k=>`<label>${STN[k]}</label>`).join('')}</div><div class="evs">${ST.map(k=>`<input type="number" min="0" max="252" step="4" data-ev="${k}" value="${s.evs[k]||0}">`).join('')}</div>
-  <p class="note" style="margin:4px 0 0">EVs: ${ST.reduce((a,k)=>a+(+s.evs[k]||0),0)}/510${ST.some(k=>s.ivs[k]!=null&&s.ivs[k]!==31)?' · IVs: '+ST.filter(k=>s.ivs[k]!=null&&s.ivs[k]!==31).map(k=>s.ivs[k]+' '+STN[k]).join(' / '):''}</p></div>
+  <div class="sl-sel">
+   <label><small>Habilidade</small><select data-k="hab">${[...new Set([s.hab,...habs].filter(Boolean))].map(h=>`<option ${h===s.hab?'selected':''}>${esc(h)}</option>`).join('')}</select></label>
+   <label><small>Natureza</small><select data-k="nat"><option value="">Neutra</option>${NATS.map(n=>`<option value="${n}" ${n===s.nat?'selected':''}>${n}${NATE[n]?` (+${STN[NATE[n][0]]} −${STN[NATE[n][1]]})`:''}</option>`).join('')}</select></label>
+   <label><small>Tera</small><select data-k="tera"><option value="">—</option>${TIPOS.map(n=>`<option ${n===s.tera?'selected':''}>${n}</option>`).join('')}</select></label>
+  </div>
+  <div class="sl-mv">${[0,1,2,3].map(j=>{const m=MOV[id(s.golpes[j]||'')];return `<label class="mvx" style="--tc:${m?TCOR[m.type]:'transparent'}"><input list="dlMov" data-g="${j}" value="${esc(s.golpes[j]||'')}" placeholder="Golpe ${j+1}" aria-label="Golpe ${j+1}">${m?`<span class="mvi">${tipoIco(m.type)}<img class="tico" src="${SPR}categories/${m.category}.png" alt="${m.category}" title="${m.category}">${m.basePower?`<b>${m.basePower}</b>`:''}</span>`:''}</label>`}).join('')}</div>
+  <div class="sl-st">${ST.map(k=>{const v=stat(k);return `<div class="st ${ne[0]===k?'mais':ne[1]===k?'menos':''}"><span class="stn">${STN[k]}${ne[0]===k?'+':ne[1]===k?'−':''}</span><span class="stb"><i style="width:${Math.min(100,v/mx*100)}%"></i></span><b>${v}</b><input type="number" min="0" max="252" step="4" data-ev="${k}" value="${s.evs[k]||0}" aria-label="EVs de ${STN[k]}"></div>`}).join('')}
+   <p class="sl-ev ${tot>508?'ruim':''}">Nível ${L} · EVs ${tot}/508${tot<508?` · sobram ${508-tot}`:''}${ST.some(k=>s.ivs[k]!=null&&s.ivs[k]!==31)?' · IVs: '+ST.filter(k=>s.ivs[k]!=null&&s.ivs[k]!==31).map(k=>s.ivs[k]+' '+STN[k]).join(' / '):''}</p></div>
   </div>`}).join('')}
 $('#mCartas').onchange=e=>{const c=e.target.closest('.slot');if(!c||c.dataset.i==null)return;const time=atual(),s=time[+c.dataset.i],t=e.target;
  if(t.dataset.k)s[t.dataset.k]=t.value;if(t.dataset.g)s.golpes[+t.dataset.g]=t.value;if(t.dataset.ev)s.evs[t.dataset.ev]=Math.max(0,Math.min(252,+t.value||0));
