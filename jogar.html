@@ -350,52 +350,39 @@ body.vb .top:hover,body.vb .top:focus-within{opacity:1;transform:none}
 .st input[data-iv]:not([value="31"]){color:var(--bad);font-weight:800}
 .st b.subiu{color:#3ddc84}.st.arrastando .stb{outline:2px solid #3ddc84;outline-offset:2px}
 .st-cab{font-size:10.5px;font-weight:700;color:var(--soft);margin-bottom:-2px}.st-cab span:nth-child(2){grid-column:2/4;opacity:.8}.st-cab span:nth-child(3),.st-cab span:nth-child(4){text-align:center}
-/* ===== teambuilder: vidro líquido colorido forte nos golpes e nas barras de EV/IV (some no "Alto desempenho") ===== */
-:root.liq #mCartas .mvx{--tc2:color-mix(in srgb,var(--tc) 55%,#fff);position:relative;isolation:isolate;overflow:hidden;border:0!important;border-radius:20px;min-height:58px;
- background:
-  radial-gradient(120% 90% at 50% 120%,color-mix(in srgb,var(--tc) 55%,transparent),transparent 62%),
-  radial-gradient(90% 120% at 50% 50%,color-mix(in srgb,var(--tc) 10%,rgb(255 255 255/.04)),transparent 75%),
-  linear-gradient(180deg,rgb(255 255 255/.06),rgb(10 10 14/.35))!important;
- -webkit-backdrop-filter:blur(14px) saturate(1.8);backdrop-filter:blur(14px) saturate(1.8);
+/* ===== teambuilder: golpes e EV/IV em vidro transparente (aro grosso que refrata, texto com sombra deslocada);
+   passando o mouse ou o dedo, o vidro acende por dentro na cor do tipo. Sem brilho para fora. ===== */
+#mCartas .mvx,#mCartas .st input{border:0!important;
+ background:linear-gradient(180deg,rgb(255 255 255/.04),rgb(255 255 255/.1))!important;
+ -webkit-backdrop-filter:blur(6px) saturate(1.3);backdrop-filter:blur(6px) saturate(1.3);
  box-shadow:
-  inset 0 0 0 1px rgb(255 255 255/.16),
-  inset 0 1.5px 0 rgb(255 255 255/.45),
-  inset 0 -10px 16px -8px var(--tc2),
-  inset 0 0 18px -6px color-mix(in srgb,var(--tc) 70%,transparent),
-  inset 6px 0 12px -10px rgb(255 255 255/.5),inset -6px 0 12px -10px rgb(255 255 255/.35),
-  0 0 22px -8px color-mix(in srgb,var(--tc) 80%,transparent),
-  0 12px 24px -16px rgb(0 0 0/.8)!important;
- transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .3s}
-/* reflexo curvo de cima, como a luz batendo num globo de vidro */
-:root.liq #mCartas .mvx::before{content:"";position:absolute;left:7%;right:7%;top:2px;height:48%;border-radius:999px 999px 60% 60%/100% 100% 40% 40%;pointer-events:none;z-index:1;
- background:linear-gradient(180deg,rgb(255 255 255/.42),rgb(255 255 255/.1) 55%,transparent);
- -webkit-mask:radial-gradient(120% 140% at 50% 0%,#000 55%,transparent 72%);mask:radial-gradient(120% 140% at 50% 0%,#000 55%,transparent 72%)}
-/* brilho de dentro: luz da cor do tipo que acompanha o dedo/mouse, e um ponto de luz no canto */
-:root.liq #mCartas .mvx::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
- background:radial-gradient(70% 110% at calc(var(--mxp,.75) * 100%) 85%,color-mix(in srgb,var(--tc2) 55%,transparent),transparent 65%),
-  radial-gradient(6px 4px at 14% 22%,rgb(255 255 255/.9),transparent 100%);transition:background-position .3s}
-:root.liq #mCartas .mvx>b{position:relative;z-index:2;color:#fff!important;text-shadow:0 1px 3px rgb(0 0 0/.55),0 0 12px color-mix(in srgb,var(--tc) 50%,transparent)}
-:root.liq #mCartas .mvx .mvi{position:relative;z-index:2}
-:root.liq #mCartas .mvx .mvi b{color:rgb(255 255 255/.75)!important;text-shadow:0 1px 2px rgb(0 0 0/.6)}
-:root.liq #mCartas .mvx:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px rgb(255 255 255/.22),inset 0 1.5px 0 rgb(255 255 255/.55),inset 0 -12px 18px -8px var(--tc2),inset 0 0 22px -6px var(--tc),0 0 30px -6px color-mix(in srgb,var(--tc) 90%,transparent),0 14px 26px -16px rgb(0 0 0/.8)!important}
-:root.liq #mCartas .mvx:active{transform:scale(.97)}
-:root.liq #mCartas .mvx.vz{background:linear-gradient(180deg,rgb(255 255 255/.12),rgb(255 255 255/.03)) padding-box,linear-gradient(135deg,rgb(255 255 255/.5),rgb(255 255 255/.08),rgb(255 255 255/.4)) border-box!important;box-shadow:inset 0 1px 0 rgb(255 255 255/.3)!important;border-style:dashed!important}
-:root.liq #mCartas .mvx.vz>b{color:var(--soft)!important;text-shadow:none}
-/* barras: tubo de vidro com o status como gel brilhante; o que os EVs somam é gel verde */
-:root.liq #mCartas .stb{height:16px!important;border-radius:999px!important;padding:2px;overflow:hidden;
- background:linear-gradient(180deg,rgb(0 0 0/.35),rgb(255 255 255/.06))!important;
- box-shadow:inset 0 2px 4px rgb(0 0 0/.45),inset 0 -1px 0 rgb(255 255 255/.25),0 0 0 1px rgb(255 255 255/.16)}
-:root.liq #mCartas .stb i{position:relative;height:100%!important}
-:root.liq #mCartas .stb i.base{border-radius:999px 0 0 999px!important;background:linear-gradient(180deg,rgb(255 255 255/.6),rgb(255 255 255/.08) 50%,rgb(0 0 0/.12)),linear-gradient(90deg,var(--c1),var(--c2))!important;box-shadow:0 0 10px -2px var(--c1)}
-:root.liq #mCartas .stb i.add{border-radius:0 999px 999px 0!important;background:linear-gradient(180deg,rgb(255 255 255/.7),rgb(255 255 255/.1) 50%,rgb(0 0 0/.1)),linear-gradient(90deg,#3ddc84,#00f5a0)!important;box-shadow:0 0 14px #3ddc84,0 0 4px #3ddc84!important}
-:root.liq #mCartas .stb:has(i.add[style*="width:0%"],i.add[style*="width: 0%"]) i.base{border-radius:999px!important}
-:root.liq #mCartas .st.arrastando .stb{outline:0;box-shadow:inset 0 2px 4px rgb(0 0 0/.45),0 0 0 2px #3ddc84,0 0 18px #3ddc84}
-/* números de EV/IV: pílulas de vidro; verde quando tem EV, vermelho quando o IV é menor que 31 */
-:root.liq #mCartas .st input{border:1.5px solid transparent!important;border-radius:999px!important;color:var(--ink);
- background:linear-gradient(180deg,rgb(255 255 255/.22),rgb(255 255 255/.04)) padding-box,linear-gradient(135deg,rgb(255 255 255/.7),rgb(255 255 255/.08),rgb(255 255 255/.4)) border-box!important;
- box-shadow:inset 0 1px 0 rgb(255 255 255/.4),0 4px 10px -6px rgb(0 0 0/.6)}
-:root.liq #mCartas .st input[data-ev]:not([value="0"]){color:#fff!important;border:0!important;background:radial-gradient(70% 90% at 100% 100%,color-mix(in srgb,#c8ffe0 70%,transparent),color-mix(in srgb,#3ddc84 55%,transparent) 35%,transparent 75%),radial-gradient(50% 60% at 0% 0%,rgb(255 255 255/.12),transparent 70%),linear-gradient(160deg,rgb(34 28 40/.75),rgb(14 11 18/.85))!important;box-shadow:inset 0 0 0 1px rgb(255 255 255/.14),inset 0 1px 0 rgb(255 255 255/.3),0 6px 14px -8px #3ddc84!important;text-shadow:0 1px 2px rgb(0 0 0/.7)}
-:root.liq #mCartas .st input[data-iv]:not([value="31"]){color:#fff!important;border:0!important;background:radial-gradient(70% 90% at 100% 100%,color-mix(in srgb,#ffd0d8 70%,transparent),color-mix(in srgb,#ff4d6d 55%,transparent) 35%,transparent 75%),radial-gradient(50% 60% at 0% 0%,rgb(255 255 255/.12),transparent 70%),linear-gradient(160deg,rgb(34 28 40/.75),rgb(14 11 18/.85))!important;box-shadow:inset 0 0 0 1px rgb(255 255 255/.14),inset 0 1px 0 rgb(255 255 255/.3),0 6px 14px -8px #ff4d6d!important;text-shadow:0 1px 2px rgb(0 0 0/.7)}
+  inset 0 0 0 1px rgb(255 255 255/.28),
+  inset 0 1.5px 0 rgb(255 255 255/.75),
+  inset 0 -1.5px 0 rgb(255 255 255/.32),
+  inset 0 9px 10px -9px rgb(0 0 0/.45),
+  inset 0 -12px 14px -12px rgb(255 255 255/.28),
+  0 0 0 1px rgb(0 0 0/.28),
+  0 5px 10px -6px rgb(0 0 0/.55)!important;
+ transition:transform .45s cubic-bezier(.3,1.7,.45,1),background .3s,box-shadow .3s}
+#mCartas .mvx{--tc2:color-mix(in srgb,var(--tc) 60%,#fff);position:relative;border-radius:999px!important;min-height:56px;padding:6px 16px!important;overflow:hidden}
+#mCartas .mvx>b{text-shadow:0 5px 4px rgb(0 0 0/.35)}
+#mCartas .mvx .mvi b{color:var(--soft)}
+/* luz da cor do tipo por dentro, seguindo o mouse/dedo */
+#mCartas .mvx::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;
+ background:radial-gradient(90px 70px at calc(var(--mxp,.5) * 100%) calc(var(--myp,.5) * 100%),color-mix(in srgb,var(--tc) 55%,transparent),transparent 75%),
+  linear-gradient(180deg,transparent 40%,color-mix(in srgb,var(--tc) 28%,transparent))}
+#mCartas .mvx:hover::after,#mCartas .mvx:focus-visible::after,#mCartas .mvx:active::after{opacity:1}
+#mCartas .mvx:hover,#mCartas .mvx:focus-visible{transform:scale(1.03,.97);
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc2) 75%,transparent),inset 0 1.5px 0 rgb(255 255 255/.85),inset 0 -1.5px 0 var(--tc2),inset 0 9px 10px -9px rgb(0 0 0/.45),inset 0 -14px 16px -12px var(--tc),0 0 0 1px rgb(0 0 0/.28),0 5px 10px -6px rgb(0 0 0/.55)!important}
+#mCartas .mvx:active{transform:scale(.95)}
+#mCartas .mvx.vz{opacity:.75}
+/* números de EV/IV: o mesmo vidro; com EV acende verde por dentro, IV menor que 31 acende vermelho */
+#mCartas .st input{border-radius:999px!important;font-weight:700;text-shadow:0 3px 3px rgb(0 0 0/.3)}
+#mCartas .st input[data-ev]:not([value="0"]){color:#3ddc84!important;background:linear-gradient(180deg,rgb(255 255 255/.04),color-mix(in srgb,#3ddc84 22%,transparent))!important}
+#mCartas .st input[data-iv]:not([value="31"]){color:#ff6b81!important;background:linear-gradient(180deg,rgb(255 255 255/.04),color-mix(in srgb,#ff4d6d 22%,transparent))!important}
+#mCartas .st input:hover,#mCartas .st input:focus{transform:scale(1.06,.94)}
+#mCartas .st input[data-ev]:hover,#mCartas .st input[data-ev]:focus{background:linear-gradient(180deg,rgb(255 255 255/.06),color-mix(in srgb,#3ddc84 40%,transparent))!important}
+#mCartas .st input[data-iv]:hover,#mCartas .st input[data-iv]:focus{background:linear-gradient(180deg,rgb(255 255 255/.06),color-mix(in srgb,#ff4d6d 38%,transparent))!important}
 /* ===== seletor do teambuilder ===== */
 .pk{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:6px 10px;border-radius:12px;background:var(--chip);border:1px solid var(--line);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:border-color .2s,background .2s}
 .pk:hover{border-color:var(--acc)}.pk>.ti{margin-left:auto;color:var(--soft);flex:none}
@@ -948,6 +935,6 @@ porHash();addEventListener('hashchange',porHash);
 <script src="arena-sd.js?v=5"></script>
 <script src="arena-plus.js?v=5"></script>
 <script src="espera.js?v=2"></script>
-<script src="seletor.js?v=7"></script>
+<script src="seletor.js?v=8"></script>
 </body>
 </html>
