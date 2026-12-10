@@ -568,6 +568,14 @@ body.tb-aberto{overflow:hidden}
 .mp-bar{height:4px;border-radius:3px;background:rgb(255 255 255/.14);overflow:hidden}.mp-bar i{display:block;height:100%;width:0;background:#ffd60a;border-radius:3px;transition:width .5s linear}
 .mp-t{margin-left:auto;color:var(--soft);font-size:11px;font-variant-numeric:tabular-nums}
 .mp.off .mp-ctl,.mp.off .mp-bar,.mp.off .mp-play{display:none}.mp[hidden]{display:none}
+/* mesmo vidro do HUD: escuro bem transparente, aro claro, reflexo em cima; a lente forte entorta o que encosta */
+.mp.vidro{background:linear-gradient(180deg,rgb(30 30 34/.3),rgb(10 10 12/.44))!important;border:1px solid rgb(255 255 255/.34)!important;color:#f6f3e6;--soft:rgb(246 243 230/.66);--ink:#f6f3e6;
+ box-shadow:inset 0 1px 0 rgb(255 255 255/.35),inset 0 -6px 14px rgb(255 255 255/.06),0 18px 40px -18px rgb(0 0 0/.7)!important;will-change:transform;transform-origin:50% 50%}
+.mp.vidro::before{content:"";position:absolute;inset:1px 18px auto;height:42%;border-radius:999px;background:linear-gradient(rgb(255 255 255/.2),transparent);pointer-events:none}
+.mp button{background:rgb(255 255 255/.1);border-color:rgb(255 255 255/.22);color:#f6f3e6}
+/* canto inferior direito livre em todas as abas da Arena */
+@media(min-width:761px){body.tem-mp main.wrap{padding-bottom:calc(var(--mpH,96px) + 32px)}
+ body.tem-mp #vBatalha .colDir{max-height:calc(100vh - 116px - var(--mpH,96px))}}
 /* ===== seletor do teambuilder ===== */
 .pk{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:6px 10px;border-radius:12px;background:var(--chip);border:1px solid var(--line);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:border-color .2s,background .2s}
 .pk:hover{border-color:var(--acc)}.pk>.ti{margin-left:auto;color:var(--soft);flex:none}
@@ -1009,10 +1017,21 @@ $('#vivoAtt').onclick=vivoPede;setInterval(()=>{if(!$('#vLobby').classList.conta
   if(!on)return;try{await fetch(API+'/cmd?a='+v,{cache:'no-store'})}catch(x){}setTimeout(busca,350)});
  /* arrastar pelo cabeçalho; posição fica salva */
  const prende=()=>{if(el.hidden)return;const r=el.getBoundingClientRect();let x=parseFloat(el.style.left),y=parseFloat(el.style.top);x=Math.max(8,Math.min(innerWidth-r.width-8,x));y=Math.max(8,Math.min(innerHeight-r.height-8,y));el.style.left=x+'px';el.style.top=y+'px'};
- const pos=JSON.parse(localStorage.getItem('orbe-mp-pos')||'null');el.style.left=(pos?pos[0]:innerWidth-320)+'px';el.style.top=(pos?pos[1]:innerHeight-170)+'px';addEventListener('resize',prende);new ResizeObserver(prende).observe(el);
- let ar=null;q('.mp-cab').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=el.getBoundingClientRect();ar={dx:e.clientX-r.left,dy:e.clientY-r.top};el.classList.add('arrasta');q('.mp-cab').setPointerCapture(e.pointerId)});
- q('.mp-cab').addEventListener('pointermove',e=>{if(!ar)return;el.style.left=(e.clientX-ar.dx)+'px';el.style.top=(e.clientY-ar.dy)+'px';prende()});
- const solta=()=>{if(!ar)return;ar=null;el.classList.remove('arrasta');localStorage.setItem('orbe-mp-pos',JSON.stringify([parseFloat(el.style.left),parseFloat(el.style.top)]))};
+ /* sem posição salva (ou solto perto do canto) = encaixa no canto inferior direito, que fica livre na página */
+ const canto=()=>{const r=el.getBoundingClientRect();el.style.left=(innerWidth-r.width-16)+'px';el.style.top=(innerHeight-r.height-16)+'px'};
+ let pos=JSON.parse(localStorage.getItem('orbe-mp-pos')||'null');const ajusta=()=>{if(!pos)canto();prende();document.body.style.setProperty('--mpH',el.offsetHeight+'px');document.body.classList.toggle('tem-mp',!el.hidden)};
+ if(pos){el.style.left=pos[0]+'px';el.style.top=pos[1]+'px'}addEventListener('resize',ajusta);new ResizeObserver(ajusta).observe(el);new MutationObserver(ajusta).observe(el,{attributes:true,attributeFilter:['hidden']});
+ /* gelatina: estica na direção do movimento e balança ao soltar (mola) */
+ const G={x:0,y:0,vx:0,vy:0,tx:0,ty:0,px:0,py:0,on:false};
+ const gel=()=>{G.vx=(G.vx+(G.tx-G.x)*.14)*.78;G.vy=(G.vy+(G.ty-G.y)*.14)*.78;G.x+=G.vx;G.y+=G.vy;G.tx*=.8;G.ty*=.8;
+  const sx=1+Math.min(.16,Math.abs(G.x))-Math.min(.08,Math.abs(G.y)*.5),sy=1+Math.min(.16,Math.abs(G.y))-Math.min(.08,Math.abs(G.x)*.5),k=G.x*G.y*.6;
+  el.style.transform=`matrix(${sx},${k},${k},${sy},0,0)`;
+  if(Math.abs(G.x)+Math.abs(G.y)+Math.abs(G.vx)+Math.abs(G.vy)>.002||ar)requestAnimationFrame(gel);else{el.style.transform='';G.on=false}};
+ const empurra=(dx,dy)=>{G.tx=Math.max(-.6,Math.min(.6,dx/90));G.ty=Math.max(-.6,Math.min(.6,dy/90));if(!G.on){G.on=true;requestAnimationFrame(gel)}};
+ let ar=null;q('.mp-cab').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=el.getBoundingClientRect();ar={dx:e.clientX-r.left,dy:e.clientY-r.top};G.px=e.clientX;G.py=e.clientY;el.classList.add('arrasta');q('.mp-cab').setPointerCapture(e.pointerId)});
+ q('.mp-cab').addEventListener('pointermove',e=>{if(!ar)return;el.style.left=(e.clientX-ar.dx)+'px';el.style.top=(e.clientY-ar.dy)+'px';prende();empurra(e.clientX-G.px,e.clientY-G.py);G.px=e.clientX;G.py=e.clientY});
+ const solta=()=>{if(!ar)return;ar=null;el.classList.remove('arrasta');G.vx-=G.x*.9;G.vy-=G.y*.9;const r=el.getBoundingClientRect();
+  if(innerWidth-r.right<60&&innerHeight-r.bottom<60){pos=null;localStorage.removeItem('orbe-mp-pos');canto()}else{pos=[parseFloat(el.style.left),parseFloat(el.style.top)];localStorage.setItem('orbe-mp-pos',JSON.stringify(pos))}};
  q('.mp-cab').addEventListener('pointerup',solta);q('.mp-cab').addEventListener('pointercancel',solta);
 })();
 $('#logoArena').onclick=e=>{e.preventDefault();document.querySelector('.tab[data-v="lobby"]').click()};
