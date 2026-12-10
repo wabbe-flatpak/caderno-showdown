@@ -66,8 +66,13 @@ main{padding-top:18px;display:grid;gap:14px}
 .fmts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 /* aba Jogar = lobby da Orbe Arena: à esquerda a batalha (compacta), à direita o chat ocupando a altura toda */
 #vLobby.lobby{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){#vLobby.lobby{grid-template-columns:minmax(330px,400px) minmax(0,1fr);height:calc(100dvh - 104px);min-height:520px}
- .lb-esq{overflow:auto;overscroll-behavior:contain;padding-right:2px}.lb-chat{height:100%}}
+@media(min-width:900px){#vLobby.lobby{grid-template-columns:minmax(330px,400px) minmax(0,1fr);align-items:start}}
+.lb-dir{display:grid;gap:12px;align-content:start;min-width:0}
+.lb-vivo{display:grid;gap:8px}.lb-vivo .lb-tcab b{display:flex;align-items:center;gap:6px}.lb-vivo .lb-tcab .ti-broadcast{color:#ff4d6d}
+.lb-vlista{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;max-height:260px;overflow:auto}
+.lb-vlista a{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--chip);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13px;min-width:0}
+.lb-vlista a:hover{border-color:#ffd60a}.lb-vlista a b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lb-vlista a small{flex:none;color:var(--soft);font-size:11px;font-weight:800}
+.lb-vlista a .vs{color:var(--soft);font-weight:600;margin:0 3px}
 .lb-esq{display:grid;gap:12px;align-content:start;min-height:0}
 .lb-bat{display:grid;gap:10px}.lb-bat h2{margin:0}
 #destaques{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
@@ -81,8 +86,8 @@ main{padding-top:18px;display:grid;gap:14px}
 .lb-des{display:grid;gap:8px}.lb-des b{font-family:Sora;font-size:15px}.lb-des .note{margin:0;font-size:12px}
 .lb-site{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;color:var(--soft);font-size:13px;font-weight:700;text-decoration:none;border:1px dashed var(--line)}.lb-site:hover{color:var(--ink);border-color:var(--ink)}.lb-site .ti:last-child{margin-left:auto}
 /* chat */
-.lb-chat{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;min-height:420px}
-@media(max-width:899px){.lb-chat{height:65dvh}}
+.lb-chat{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;height:340px}
+.lb-chat .lb-msgs{padding:8px 10px}.lb-chat .lb-msgs p{font-size:13px}
 .lb-abas{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:center}
 .lb-abas button{flex:none;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:800;color:var(--soft);background:var(--chip);border:1px solid var(--line);cursor:pointer}
 .lb-abas button.on{background:#ffd60a;color:#121212;border-color:#ffd60a}
@@ -547,6 +552,19 @@ body.tb-aberto{overflow:hidden}
 #mCartas .stb:hover i.add::after,#mCartas .st.arrastando .stb i.add::after{transform:translateY(-50%) scale(1.35)}
 #mCartas .st-cab span:nth-child(2)::before{content:"\2194\FE0E";margin-right:4px;display:inline-block;animation:tbPuxa 1.6s ease-in-out infinite}
 @keyframes tbPuxa{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+/* ===== player de música: bolha de vidro (mesma lente do HUD) que dá pra arrastar pra qualquer canto ===== */
+.mp{position:fixed;z-index:70;width:300px;padding:10px 12px 12px;border-radius:24px;display:grid;gap:8px;touch-action:none;user-select:none;color:var(--ink)}
+.mp.min{width:auto;padding:8px 10px}.mp.min .mp-ctl,.mp.min .mp-bar{display:none}
+.mp-cab{display:flex;align-items:center;gap:8px;cursor:grab;min-width:0}.mp.arrasta .mp-cab{cursor:grabbing}
+.mp-disco{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#ffd60a 0 22%,#121212 24% 100%);box-shadow:inset 0 0 0 1px rgb(255 255 255/.25)}
+.mp.toca .mp-disco{animation:mpGira 3s linear infinite}@keyframes mpGira{to{transform:rotate(1turn)}}
+.mp-tx{flex:1;min-width:0;display:grid;line-height:1.2}.mp-tx b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mp-tx small{font-size:11px;color:var(--soft)}
+.mp.min .mp-tx{max-width:150px}
+.mp button{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:rgb(255 255 255/.08);border:1px solid rgb(255 255 255/.16);color:var(--ink);cursor:pointer;font-size:16px}
+.mp button:hover{background:rgb(255 255 255/.18)}.mp .mp-play{width:40px;height:40px;background:#ffd60a;color:#121212;border-color:#ffd60a;font-size:19px}
+.mp-ctl{display:flex;align-items:center;gap:6px}.mp-ctl input[type=range]{flex:1;min-width:0;accent-color:#ffd60a}
+.mp-bar{width:100%;accent-color:#ffd60a;height:4px;margin:0}
+.mp label.mp-add{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:rgb(255 255 255/.08);border:1px solid rgb(255 255 255/.16);cursor:pointer}.mp label.mp-add input{display:none}
 /* ===== seletor do teambuilder ===== */
 .pk{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:6px 10px;border-radius:12px;background:var(--chip);border:1px solid var(--line);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:border-color .2s,background .2s}
 .pk:hover{border-color:var(--acc)}.pk>.ti{margin-left:auto;color:var(--soft);flex:none}
@@ -638,10 +656,13 @@ body.sel-aberto{overflow:hidden}
   <div class="card lb-des"><b>Desafiar alguém</b><div class="row" style="flex-wrap:nowrap"><input id="dNome" placeholder="Nome do usuário"><button class="btn" id="bDesafiar"><span class="ti ti-swords"></span>Desafiar</button></div><p class="note">Usa o formato e o time escolhidos acima.</p></div>
   <a class="lb-site" href="./"><span class="ti ti-world"></span>Orbe Showdown: perfil, guia e estatísticas<span class="ti ti-arrow-up-right"></span></a>
  </div>
+ <div class="lb-dir">
+ <div class="card lb-vivo"><div class="lb-tcab"><b><span class="ti ti-broadcast"></span> Ao vivo no formato</b><button class="btn sm" id="vivoAtt" aria-label="Atualizar"><span class="ti ti-refresh"></span></button></div><div class="lb-vlista" id="vivoL"><p class="soft">Carregando…</p></div></div>
  <div class="card lb-chat">
   <div class="lb-abas" id="chAbas" role="tablist"></div>
   <div class="lb-msgs" id="chMsgs" aria-live="polite"></div>
   <form class="lb-env" id="chForm"><input id="chTx" placeholder="Escreva no chat…" autocomplete="off"><button class="btn" aria-label="Enviar"><span class="ti ti-send"></span></button></form>
+ </div>
  </div>
 </section>
 
@@ -844,7 +865,7 @@ function receber(d){let sala='';if(d[0]==='>'){const i=d.indexOf('\n');sala=d.sl
  if(sala&&chatSala(sala,linhas))return;
  if(!sala){const cl=linhas.filter(l=>/^\|(c:?|init)\|/.test(l));if(cl.length)chatSala('lobby',cl)}/* o Showdown manda o chat do Lobby sem nome de sala */
  for(const l of linhas){const p=l.split('|');switch(p[1]){
-  case 'challstr':challstr=p.slice(2).join('|');CH.salas.forEach(r=>enviar('','/join '+r));if(localStorage.getItem('orbe-nome')&&!EU.logado)$('#lNome').value=localStorage.getItem('orbe-nome');autoEntrar();break;
+  case 'challstr':challstr=p.slice(2).join('|');setTimeout(vivoPede,1500);CH.salas.forEach(r=>enviar('','/join '+r));if(localStorage.getItem('orbe-nome')&&!EU.logado)$('#lNome').value=localStorage.getItem('orbe-nome');autoEntrar();break;
   case 'updateuser':{const nome=p[2].trim().replace(/^[ +%@*#&~]/,''),reg=p[3]==='1',antes=EU.logado;EU={nome,logado:reg&&!/^Guest /.test(nome),avatar:(p[4]||'').replace(/^#/,'')};
    try{EU.cfg=JSON.parse(p[5]||'{}')}catch(e){EU.cfg={}}
    $('#eu').innerHTML=(EU.avatar?`<img src="${avUrl(EU.avatar)}" alt="">`:'')+esc(nome);if(EU.logado&&!antes)perfilAplica();if(!$('#vPerfil').classList.contains('hide'))desenharPerfil();$('#eu').classList.toggle('hide',!EU.logado);if(EU.logado&&!antes&&$('#vTimes').classList.contains('hide')&&$('#vBatalha').classList.contains('hide')){mostrar('lobby')}break}
@@ -856,6 +877,7 @@ function receber(d){let sala='';if(d[0]==='>'){const i=d.indexOf('\n');sala=d.sl
    else if(/^\/(cancelchallenge|reject)/.test(m)||m==='/challenge'){delete DES[de];desenharDesafios()}
    else if(!/^\/(?!me )/.test(m)){const para=p[3].trim().replace(/^[ +%@*#&~]/,''),outro=id(de)===id(EU.nome)?para:de;chatAdd('pm:'+outro,de,m)}break}
   case 'updatechallenges':{const j=JSON.parse(p[2]||'{}');for(const k in DES)delete DES[k];Object.assign(DES,j.challengesFrom||{});desenharDesafios();break}
+  case 'queryresponse':if(p[2]==='roomlist'){try{vivoDesenha(JSON.parse(p.slice(3).join('|')))}catch(e){}}break;
   case 'nametaken':aviso('Não deu pra usar esse nome: '+(p[3]||''));break}}}
 
 /* ---------- login ---------- */
@@ -953,9 +975,43 @@ $('#chAbas').addEventListener('keydown',e=>{if(e.target.id!=='chNovo'||e.key!=='
 $('#chForm').onsubmit=e=>{e.preventDefault();const t=$('#chTx').value.trim();if(!t)return;
  if(!EU.logado){aviso('Entre na sua conta do Showdown para escrever no chat.');return}
  if(CH.aba.startsWith('pm:'))enviar('','/msg '+CH.aba.slice(3)+', '+t);else enviar(CH.aba.slice(2),t);$('#chTx').value=''};
+function vivoPede(){if(ws&&ws.readyState===1)enviar('','/cmd roomlist '+fmtAtual)}
+function vivoDesenha(j){const R=Object.entries((j&&j.rooms)||{}).sort((a,b)=>(b[1].minElo||0)-(a[1].minElo||0)).slice(0,24);
+ $('#vivoL').innerHTML=R.length?R.map(([r,x])=>`<a href="https://play.pokemonshowdown.com/${esc(r)}" target="_blank" rel="noopener" title="Assistir no Showdown"><b>${esc(x.p1||'?')}<span class="vs">vs</span>${esc(x.p2||'?')}</b>${x.minElo?`<small>${x.minElo}+</small>`:''}<span class="ti ti-eye"></span></a>`).join(''):'<p class="soft">Ninguém jogando esse formato agora.</p>'}
+$('#vivoAtt').onclick=vivoPede;setInterval(()=>{if(!$('#vLobby').classList.contains('hide')&&!document.hidden)vivoPede()},30000);
+
+/* ---------- player de música (músicas de batalha que o próprio Showdown usa; dá pra adicionar arquivos do PC) ---------- */
+(()=>{const SD='https://play.pokemonshowdown.com/audio/';
+ const FX=[['bw-trainer','Treinador · Black/White'],['bw-rival','Rival · Black/White'],['bw-subway-trainer','Battle Subway · B/W'],['bw2-rival','Rival · Black 2/White 2'],['bw2-kanto-gym-leader','Líder de Kanto · B2/W2'],['bw2-homika-dogars','Roxie · B2/W2'],['dpp-trainer','Treinador · Diamond/Pearl'],['dpp-rival','Rival · Diamond/Pearl'],['hgss-johto-trainer','Treinador de Johto · HG/SS'],['hgss-kanto-trainer','Treinador de Kanto · HG/SS'],['xy-trainer','Treinador · X/Y'],['xy-rival','Rival · X/Y'],['oras-trainer','Treinador · ORAS'],['oras-rival','Rival · ORAS'],['sm-trainer','Treinador · Sun/Moon'],['sm-rival','Rival · Sun/Moon'],['colosseum-miror-b','Miror B. · Colosseum'],['xd-miror-b','Miror B. · XD'],['spl-elite4','Elite 4 · SPL']].map(([f,n])=>({n,u:SD+f+'.mp3'}));
+ let L=[...FX],i=+(localStorage.getItem('orbe-mp-i')||Math.floor(Math.random()*FX.length))%L.length;const a=new Audio();a.preload='none';a.volume=+(localStorage.getItem('orbe-mp-vol')||.35);
+ const el=document.createElement('div');el.className='mp vidro'+(localStorage.getItem('orbe-mp-min')==='1'?' min':'');el.id='musica';el.dataset.liq='24';el.dataset.liqForte='';el.setAttribute('role','region');el.setAttribute('aria-label','Player de música');
+ el.innerHTML=`<div class="mp-cab" title="Arraste para mover"><span class="mp-disco" aria-hidden="true"></span><span class="mp-tx"><b id="mpN"></b><small id="mpS">Música de batalha</small></span><button class="mp-play" data-mp="play" aria-label="Tocar"><span class="ti ti-player-play-filled"></span></button><button data-mp="min" aria-label="Recolher player"><span class="ti ti-minus"></span></button></div>
+ <input class="mp-bar" id="mpBar" type="range" min="0" max="1000" value="0" aria-label="Posição da música">
+ <div class="mp-ctl"><button data-mp="ant" aria-label="Anterior"><span class="ti ti-player-skip-back-filled"></span></button><button data-mp="prox" aria-label="Próxima"><span class="ti ti-player-skip-forward-filled"></span></button><span class="ti ti-volume" aria-hidden="true"></span><input id="mpVol" type="range" min="0" max="1" step=".01" value="${a.volume}" aria-label="Volume"><label class="mp-add" title="Adicionar músicas do PC"><span class="ti ti-folder-plus"></span><input type="file" accept="audio/*" multiple></label></div>`;
+ document.body.append(el);
+ const q=s=>el.querySelector(s),nome=()=>{q('#mpN').textContent=L[i].n},toca=()=>{if(a.src!==L[i].u)a.src=L[i].u;a.play().catch(()=>{})},muda=d=>{i=(i+d+L.length)%L.length;localStorage.setItem('orbe-mp-i',i);nome();const t=!a.paused;a.src=L[i].u;if(t)toca()};
+ nome();
+ a.onplay=()=>{el.classList.add('toca');q('[data-mp=play]').innerHTML='<span class="ti ti-player-pause-filled"></span>';q('[data-mp=play]').setAttribute('aria-label','Pausar')};
+ a.onpause=()=>{el.classList.remove('toca');q('[data-mp=play]').innerHTML='<span class="ti ti-player-play-filled"></span>';q('[data-mp=play]').setAttribute('aria-label','Tocar')};
+ a.onended=()=>{muda(1);toca()};a.onerror=()=>{if(a.src)setTimeout(()=>{muda(1);toca()},400)};
+ a.ontimeupdate=()=>{if(a.duration&&!q('#mpBar').matches(':active'))q('#mpBar').value=a.currentTime/a.duration*1000};
+ q('#mpBar').oninput=e=>{if(a.duration)a.currentTime=e.target.value/1000*a.duration};
+ q('#mpVol').oninput=e=>{a.volume=+e.target.value;localStorage.setItem('orbe-mp-vol',a.volume)};
+ q('input[type=file]').onchange=e=>{const fs=[...e.target.files];if(!fs.length)return;const novos=fs.map(f=>({n:f.name.replace(/\.[^.]+$/,''),u:URL.createObjectURL(f)}));L=[...novos,...L];i=0;nome();a.src=L[0].u;toca();q('#mpS').textContent='Do seu PC'};
+ el.addEventListener('click',e=>{const b=e.target.closest('[data-mp]');if(!b)return;const v=b.dataset.mp;
+  if(v==='play')a.paused?toca():a.pause();else if(v==='prox')muda(1);else if(v==='ant')muda(-1);
+  else if(v==='min'){el.classList.toggle('min');localStorage.setItem('orbe-mp-min',el.classList.contains('min')?'1':'0');prende()}});
+ /* arrastar pelo cabeçalho; posição fica salva */
+ const prende=()=>{const r=el.getBoundingClientRect();let x=parseFloat(el.style.left),y=parseFloat(el.style.top);x=Math.max(8,Math.min(innerWidth-r.width-8,x));y=Math.max(8,Math.min(innerHeight-r.height-8,y));el.style.left=x+'px';el.style.top=y+'px'};
+ const pos=JSON.parse(localStorage.getItem('orbe-mp-pos')||'null');el.style.left=(pos?pos[0]:innerWidth-320)+'px';el.style.top=(pos?pos[1]:innerHeight-190)+'px';requestAnimationFrame(prende);addEventListener('resize',prende);
+ let ar=null;q('.mp-cab').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=el.getBoundingClientRect();ar={dx:e.clientX-r.left,dy:e.clientY-r.top};el.classList.add('arrasta');q('.mp-cab').setPointerCapture(e.pointerId)});
+ q('.mp-cab').addEventListener('pointermove',e=>{if(!ar)return;el.style.left=(e.clientX-ar.dx)+'px';el.style.top=(e.clientY-ar.dy)+'px';prende()});
+ const solta=()=>{if(!ar)return;ar=null;el.classList.remove('arrasta');localStorage.setItem('orbe-mp-pos',JSON.stringify([parseFloat(el.style.left),parseFloat(el.style.top)]))};
+ q('.mp-cab').addEventListener('pointerup',solta);q('.mp-cab').addEventListener('pointercancel',solta);
+})();
 $('#logoArena').onclick=e=>{e.preventDefault();document.querySelector('.tab[data-v="lobby"]').click()};
 chatDesenha();
-$('#destaques').onclick=e=>{const b=e.target.closest('.fmt');if(b)escolherFmt(b.dataset.f)};$('#fmtSel').onchange=e=>escolherFmt(e.target.value);
+$('#destaques').onclick=e=>{const b=e.target.closest('.fmt');if(b){escolherFmt(b.dataset.f);setTimeout(vivoPede,50)}};$('#fmtSel').onchange=e=>{escolherFmt(e.target.value);setTimeout(vivoPede,50)};
 function escolherFmt(f){fmtAtual=f;localStorage.setItem('orbe-fmt',f);desenharLobby()}
 function desenharTimesLobby(){const f=fmt(fmtAtual);$('#timeNota').textContent=f.semTime?'Este formato sorteia o time: não precisa escolher.':'Escolha o time pra '+f.nome+'.';
  $('#lobbyTimes').innerHTML=f.semTime?'':TIMES.map((t,i)=>cartaoTime(t,i,i===timeAtual)).join('')||'<p class="soft">Nenhum time ainda. Crie em "Times".</p>'}
