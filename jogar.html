@@ -272,8 +272,8 @@ body.vb .top:hover,body.vb .top:focus-within{opacity:1;transform:none}
 @media(min-width:1100px){#vBatalha .colDir{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;scrollbar-width:thin;padding-right:2px}#vBatalha .bat{align-items:start}}
 /* 6. celular: golpes grandes embaixo, cena em cima */
 @media(max-width:760px){
- body.vb .tabbar{display:none}body.vb main.wrap{padding-bottom:calc(var(--ctrH,240px) + 24px)}
- body.vb #ctr{position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:25;max-height:56vh;overflow:auto;background:var(--surf)!important;backdrop-filter:none!important;box-shadow:0 -12px 34px -8px rgb(0 0 0/.6)}
+ body.vb.vbfim #ctr{position:static;max-height:none;box-shadow:none}body.vb.vbfim main.wrap{padding-bottom:20px}body.vb .tabbar{display:none}body.vb main.wrap{padding-bottom:calc(var(--ctrH,240px) + 24px)}
+ body.vb #ctr{position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:25;max-height:56vh;overflow:auto;background:light-dark(#fff,#141417)!important;backdrop-filter:none!important;box-shadow:0 -12px 34px -8px rgb(0 0 0/.6)}
  body.vb .moves{grid-template-columns:1fr 1fr;gap:8px}body.vb .mvb{min-height:74px}body.vb .mvb b{font-size:15px}
  body.vb .sw{display:grid;grid-template-columns:1fr 1fr;gap:6px}body.vb .swb{min-height:52px}
  #vBatalha .colDir{display:flex;flex-direction:column}#vBatalha #painelBat{order:-1}
@@ -580,7 +580,7 @@ const salvarTimes=()=>localStorage.setItem('orbe-times',JSON.stringify(TIMES));
 
 /* ---------- conexão ---------- */
 let ws,challstr='',EU={nome:'',logado:false},FORMATOS=[],fmtAtual=localStorage.getItem('orbe-fmt')||'gen9doublesubers',timeAtual=+localStorage.getItem('orbe-time')||0,buscando=false;
-const B={};let salaAtiva='';
+const B={},AUTO=new Set();let salaAtiva='';/* AUTO: salas reabertas sozinhas ao entrar (se já acabaram, a Arena sai delas) */
 function conectar(){ws=new WebSocket('wss://sim3.psim.us/showdown/websocket');
  ws.onopen=()=>{$('#dot').classList.add('on');$('#stx').textContent='conectado'};
  ws.onclose=()=>{$('#dot').classList.remove('on');$('#stx').textContent='desconectado, reconectando…';EU.logado=false;setTimeout(conectar,3000)};
@@ -594,7 +594,7 @@ function receber(d){let sala='';if(d[0]==='>'){const i=d.indexOf('\n');sala=d.sl
    try{EU.cfg=JSON.parse(p[5]||'{}')}catch(e){EU.cfg={}}
    $('#eu').innerHTML=(EU.avatar?`<img src="${avUrl(EU.avatar)}" alt="">`:'')+esc(nome);if(EU.logado&&!antes)perfilAplica();if(!$('#vPerfil').classList.contains('hide'))desenharPerfil();$('#eu').classList.toggle('hide',!EU.logado);if(EU.logado&&!antes&&$('#vTimes').classList.contains('hide')&&$('#vBatalha').classList.contains('hide')){mostrar('lobby')}break}
   case 'formats':lerFormatos(p.slice(2));break;
-  case 'updatesearch':{const j=JSON.parse(p[2]||'{}');buscando=!!(j.searching&&j.searching.length);for(const g in (j.games||{}))if(!B[g])enviar('','/join '+g);$('#bBuscar').innerHTML='<span class="aura"></span>'+(buscando?'<span class="ti ti-x"></span>Cancelar busca':'<span class="ti ti-search"></span>Procurar partida');$('#buscaTx').textContent=buscando?'procurando oponente…':'';break}
+  case 'updatesearch':{const j=JSON.parse(p[2]||'{}');buscando=!!(j.searching&&j.searching.length);for(const g in (j.games||{}))if(!B[g]){AUTO.add(g);enviar('','/join '+g)}$('#bBuscar').innerHTML='<span class="aura"></span>'+(buscando?'<span class="ti ti-x"></span>Cancelar busca':'<span class="ti ti-search"></span>Procurar partida');$('#buscaTx').textContent=buscando?'procurando oponente…':'';break}
   case 'popup':aviso(p.slice(2).join('|').replace(/\|\|/g,'\n').replace(/<[^>]+>/g,''));break;
   case 'pm':{const m=p.slice(4).join('|');const de=p[2].trim().replace(/^[ +%@*#&~]/,'');
    if(m.startsWith('/challenge ')&&id(de)!==id(EU.nome)){DES[de]=m.slice(11).split('|')[0];desenharDesafios()}
@@ -856,7 +856,7 @@ porHash();addEventListener('hashchange',porHash);
 <script>window.SDCena = !!document.getElementById("campo")</script>
 <script src="arena-fx.js?v=4"></script>
 <script src="arena-sd.js?v=5"></script>
-<script src="arena-plus.js?v=3"></script>
+<script src="arena-plus.js?v=4"></script>
 <script src="espera.js?v=1"></script>
 </body>
 </html>

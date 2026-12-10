@@ -67,6 +67,9 @@ batalha = function (sala, linhas) {
   const nova = !B[sala];
   _bat(sala, linhas);
   const b = B[sala]; if (!b) return;
+  /* batalha antiga que o servidor reabriu ao entrar: se já terminou, sai dela e não mostra */
+  if (AUTO.has(sala) && b.fim) { AUTO.delete(sala); sair(sala); return; }
+  if (nova && AUTO.has(sala)) return;
   if (nova) avisa('Partida encontrada!', Object.values(b.jog).join(' vs ') || 'A batalha vai começar.', 'achou');
   const rq = linhas.find(l => l.startsWith('|request|') && l.length > 10);
   if (rq && b.req && !b.req.wait && (document.hidden || nova)) avisa('Sua vez', (b.req.teamPreview ? 'Escolha a ordem do time' : 'Turno ' + (b.turno || 1)) + ' · ' + Object.values(b.jog).join(' vs '), 'vez');
@@ -74,7 +77,7 @@ batalha = function (sala, linhas) {
 };
 const _dc = desenharControles;
 desenharControles = function (b) {
-  _dc(b);
+  _dc(b); document.body.classList.toggle('vbfim', !!b.fim);
   if (b.fim && !$('#ctr [data-rever]')) $('#ctr .row')?.insertAdjacentHTML('beforeend', `<button class="btn" data-rever="${esc(b.sala)}"><span class="ti ti-player-play"></span>Rever aqui</button>`);
 };
 document.addEventListener('click', e => { const r = e.target.closest('[data-rever]'); if (r) reverArena(r.dataset.rever); });
