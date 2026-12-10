@@ -44,7 +44,7 @@
   const barra = () => {
     const nav = document.querySelector('.top nav'); if (!nav || nav.querySelector('.ind')) return;
     const ind = document.createElement('span'); ind.className = 'ind'; nav.prepend(ind);
-    const vai = el => { if (!el || matchMedia('(max-width:760px)').matches) { ind.style.opacity = 0; return; } const a = el.getBoundingClientRect(), b = nav.getBoundingClientRect(); ind.style.opacity = 1; ind.style.width = a.width + 'px'; ind.style.height = a.height + 'px'; ind.style.transform = `translate(${a.left - b.left}px,${a.top - b.top}px)`; nav.querySelectorAll('.nl').forEach(n => n.classList.toggle('sob', n === el)); };
+    const vai = el => { if (!el || matchMedia('(max-width:760px)').matches) { ind.style.opacity = 0; nav.querySelectorAll('.nl.sob').forEach(n => n.classList.remove('sob')); return; } const a = el.getBoundingClientRect(), b = nav.getBoundingClientRect(); ind.style.opacity = 1; ind.style.width = a.width + 'px'; ind.style.height = a.height + 'px'; ind.style.transform = `translate(${a.left - b.left}px,${a.top - b.top}px)`; nav.querySelectorAll('.nl').forEach(n => n.classList.toggle('sob', n === el)); };
     const ativa = () => nav.querySelector('.nl.on');
     nav.addEventListener('pointerover', e => { const n = e.target.closest('.nl'); if (n) { nav.classList.add('passando'); vai(n); } });
     nav.addEventListener('pointerleave', () => { nav.classList.remove('passando'); vai(ativa()); });
