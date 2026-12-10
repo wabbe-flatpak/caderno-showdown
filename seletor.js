@@ -12,6 +12,17 @@ const carregaDescs = async () => {
     for (const m of t.matchAll(/^\t(\w+): \{\n([\s\S]*?)^\t\},?$/gm)) { const d = /^\t\tshortDesc: "((?:[^"\\]|\\.)*)"/m.exec(m[2]) || /^\t\tdesc: "((?:[^"\\]|\\.)*)"/m.exec(m[2]); if (d) DESCS[k][m[1]] = d[1].replace(/\\"/g, '"'); } };
   try { await Promise.all([le('items.ts', 'items'), le('abilities.ts', 'abilities'), le('moves.ts', 'moves')]); localStorage.setItem(DK, JSON.stringify(DESCS)); if (typeof desenharCartas === 'function') desenharCartas(); } catch (e) {}
 };
+/* habilidades no idioma escolhido nas Configurações (orbe-idioma). Nomes e textos: PokéAPI; português: tradução do texto do Showdown */
+const lang = () => localStorage.getItem('orbe-idioma') || 'pt';
+let HB = {}, HBL = '';
+const carregaHabs = async () => { const l = lang(); if (l === 'en' || l === HBL) { if (l === 'en') { HB = {}; HBL = 'en'; } return; }
+  try { HB = await fetch('habs/' + l + '.json').then(r => r.json()); HBL = l; } catch (e) { HB = {}; } };
+window.habTxt = n => { const k = id(n || ''), en = (DESCS.abilities || {})[k] || '', x = HB[k];
+  if (!x) return {nome: n, orig: '', desc: en};
+  if (typeof x === 'string') return {nome: n, orig: '', desc: x};
+  return {nome: x[0] || n, orig: x[0] && x[0] !== n ? n : '', desc: x[1] || en}; };
+addEventListener('orbe-idioma', async () => { await carregaHabs(); if (typeof edit !== 'undefined' && edit >= 0) desenharCartas(); });
+carregaHabs().then(() => { if (typeof edit !== 'undefined' && edit >= 0) desenharCartas(); });
 carregaDescs(); if (typeof edit !== "undefined" && edit >= 0) desenharCartas();
 
 /* aprendizado: carregado só quando abre a lista de golpes */
@@ -108,7 +119,7 @@ $('#mCartas').addEventListener('click', async e => {
     onPick: v => { const d = DEX[id(v)]; s.especie = d.name; s.hab = Object.values(d.abilities || {})[0] || ''; grava(); }});
   else if (k === 'item') abre({titulo: 'Escolher item', atual: s.item, chips: [['pop', 'Mais usados'], ['baga', 'Bagas'], ['todos', 'Todos']], itens: listaItem(), onPick: v => { s.item = v; grava(); }});
   else if (k === 'hab') { const d = DEX[id(s.especie)] || {}, hs = Object.entries(d.abilities || {});
-    abre({titulo: 'Habilidade de ' + s.especie, atual: s.hab, semBusca: true, itens: hs.map(([slot, h]) => ({v: h, busca: id(h), html: `<span class="sel-ab">${slot === 'H' ? 'Oculta' : slot === 'S' ? 'Especial' : slot === '0' ? '1ª' : '2ª'}</span><span class="sel-tx"><b>${esc(h)}</b><small>${dsc('abilities', h) || 'Descrição carregando…'}</small></span>`})), onPick: v => { s.hab = v; grava(); }}); }
+    abre({titulo: 'Habilidade de ' + s.especie, atual: s.hab, semBusca: true, itens: hs.map(([slot, h]) => ({v: h, busca: id(h), html: (t => `<span class="sel-ab">${slot === 'H' ? 'Oculta' : slot === 'S' ? 'Especial' : slot === '0' ? '1ª' : '2ª'}</span><span class="sel-tx"><b>${esc(t.nome)}${t.orig ? ` <i class="hab-orig">${esc(t.orig)}</i>` : ''}</b><small>${esc(t.desc) || 'Descrição carregando…'}</small></span>`)(habTxt(h))})), onPick: v => { s.hab = v; grava(); }}); }
   else if (k === 'nat') abre({titulo: 'Natureza', atual: s.nat, semBusca: true, itens: [{v: '', busca: '', html: '<span class="sel-tx"><b>Neutra</b><small>Não muda nenhum status</small></span>'}].concat(NATS.filter(n => NATE[n]).map(n => ({v: n, busca: id(n),
     html: `<span class="sel-tx"><b>${n}</b></span><span class="sel-nat"><i class="mais">+${STN[NATE[n][0]]}</i><i class="menos">−${STN[NATE[n][1]]}</i></span>`})))
     .concat(NATS.filter(n => !NATE[n]).map(n => ({v: n, busca: id(n), html: `<span class="sel-tx"><b>${n}</b><small>Neutra</small></span>`}))), onPick: v => { s.nat = v; grava(); }});

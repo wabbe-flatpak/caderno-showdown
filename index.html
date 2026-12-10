@@ -711,7 +711,7 @@ opacity:0;animation:pkItem .4s cubic-bezier(.3,1.4,.5,1) forwards}
 .cfg{position:fixed;z-index:60;display:grid;gap:6px;padding:14px;border-radius:26px;color:#f6f3e6;
 background:linear-gradient(180deg,rgb(30 30 34/.86),rgb(10 10 12/.92));backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
 border:1px solid rgb(255 255 255/.14);box-shadow:inset 0 1px 0 rgb(255 255 255/.12),0 24px 50px -16px rgb(0 0 0/.65);transform-origin:90% 0;animation:pop .35s var(--mola)}
-.cfg[hidden]{display:none}
+.cfg[hidden]{display:none}.cfg{max-height:calc(100dvh - 100px);overflow:auto;overscroll-behavior:contain}
 .cfg-h{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 6px}
 .cfg-h b{display:flex;align-items:center;gap:8px;font:800 17px/1 var(--tipo,Sora),sans-serif}.cfg-h b .ti{color:#ffd60a}
 .cfg-x{width:32px;height:32px;border-radius:50%;border:0;background:rgb(255 255 255/.08);color:#f6f3e6;cursor:pointer;display:grid;place-items:center}.cfg-x:hover{background:rgb(255 255 255/.16)}
@@ -821,6 +821,7 @@ dialog.dx:has(.sdr){max-width:min(1320px,97vw)}
 .ps-prev .pv-chips{display:flex;gap:6px;flex-wrap:wrap}.ps-prev .pv-chip{padding:5px 11px;border-radius:999px;background:var(--pers-cor,#ffd60a);color:#121212;font-weight:800;font-size:12px}
 .ps-prev .pv-bar{height:10px;border-radius:999px;background:light-dark(rgb(0 0 0/.08),rgb(255 255 255/.1));overflow:hidden}.ps-prev .pv-bar i{display:block;height:100%;width:68%;background:var(--pers-cor,#ffd60a);border-radius:inherit}
 
+.cfg-lang{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 10px}.cfg-lang button{padding:8px 4px;border-radius:12px;font:inherit;font-size:13px;font-weight:700;border:1.5px solid var(--line);color:var(--soft);background:transparent;cursor:pointer}.cfg-lang button[aria-checked=true]{border-color:var(--ink);color:var(--ink);background:var(--chip)}
 .cfg-vol{cursor:default}.cfg-vol>span{flex:none}.cfg-vol input{flex:1;accent-color:#ffd60a;min-height:0}
 
 .est{margin:0 0 14px}.est summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;cursor:pointer}.est summary b{display:flex;gap:6px;align-items:center}
@@ -1649,6 +1650,7 @@ $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()}
       ${linha('desemp', 'Alto desempenho', 'Desliga o vidro líquido, a lente do mouse e as animações pesadas. Bom para notebook ou celular mais simples.')}
       <div class="cfg-t"><b>Tema<\/b><small>Automático segue o claro/escuro do aparelho.<\/small><\/div>
       <div class="cfg-seg" role="radiogroup" aria-label="Tema"><button role="radio" data-tema="auto"><i class="ti ti-device-desktop"><\/i>Automático<\/button><button role="radio" data-tema="light"><i class="ti ti-sun"><\/i>Claro<\/button><button role="radio" data-tema="dark"><i class="ti ti-moon"><\/i>Escuro<\/button><\/div>
+      ${document.getElementById('mCartas') ? `<div class="cfg-t"><b>Idioma das habilidades<\/b><small>Nome e descrição das habilidades no teambuilder.<\/small><\/div><div class="cfg-lang" role="radiogroup" aria-label="Idioma">${[['pt','Português'],['en','English'],['es','Español'],['fr','Français'],['de','Deutsch'],['it','Italiano'],['ja','日本語'],['ko','한국어'],['zh','中文']].map(([c,n]) => `<button role="radio" data-lang="${c}" lang="${c}">${n}<\/button>`).join('')}<\/div>` : ''}
       ${fino ? linha('lente', 'Lente do mouse', 'O ponto de vidro no lugar do cursor e a lupa segurando Shift.') : ''}
       ${linha('som', 'Sons dos botões', 'O “bloop” ao apertar os botões de vidro.')}
       ${document.getElementById('campo') ? `<div class="cfg-t"><b>Som da batalha<\/b><small>Vale para as batalhas e replays da Arena.<\/small><\/div>${linha('bmus', 'Música', 'A música do Showdown durante a batalha.')}${linha('bsfx', 'Efeitos sonoros', 'Golpes, gritos e sons da batalha.')}<label class="cfg-l cfg-vol"><span><b>Volume<\/b><\/span><input type="range" min="0" max="100" data-bvol aria-label="Volume da batalha"><\/label>` : ''}`;
@@ -1659,6 +1661,7 @@ $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()}
     const pinta = () => {
       p.querySelectorAll('.cfg-l[data-k]').forEach(b => b.setAttribute('aria-checked', String(estado[b.dataset.k]())));
       const vo = p.querySelector('[data-bvol]'); if (vo) vo.value = aud().vol;
+      p.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.lang === (L.getItem('orbe-idioma') || 'pt'))));
       p.querySelectorAll('[data-tema]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.tema === temaAtual())));
       const ln = p.querySelector('[data-k=lente]'); if (ln) ln.classList.toggle('apagado', estado.desemp());
     };
@@ -1679,6 +1682,7 @@ $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()}
       if (e.target.closest('.cfg-x')) return abre(false);
       const b = e.target.closest('.cfg-l[data-k]'), tm = e.target.closest('[data-tema]');
       if (tm) aplicaTema(tm.dataset.tema);
+      const lg = e.target.closest('[data-lang]'); if (lg) { L.setItem('orbe-idioma', lg.dataset.lang); dispatchEvent(new Event('orbe-idioma')); }
       if (b) {
         const k = b.dataset.k;
         if (k === 'desemp') window.Liquido && Liquido.define(!Liquido.ligado());

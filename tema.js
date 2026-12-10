@@ -243,6 +243,7 @@
       ${linha('desemp', 'Alto desempenho', 'Desliga o vidro líquido, a lente do mouse e as animações pesadas. Bom para notebook ou celular mais simples.')}
       <div class="cfg-t"><b>Tema</b><small>Automático segue o claro/escuro do aparelho.</small></div>
       <div class="cfg-seg" role="radiogroup" aria-label="Tema"><button role="radio" data-tema="auto"><i class="ti ti-device-desktop"></i>Automático</button><button role="radio" data-tema="light"><i class="ti ti-sun"></i>Claro</button><button role="radio" data-tema="dark"><i class="ti ti-moon"></i>Escuro</button></div>
+      ${document.getElementById('mCartas') ? `<div class="cfg-t"><b>Idioma das habilidades</b><small>Nome e descrição das habilidades no teambuilder.</small></div><div class="cfg-lang" role="radiogroup" aria-label="Idioma">${[['pt','Português'],['en','English'],['es','Español'],['fr','Français'],['de','Deutsch'],['it','Italiano'],['ja','日本語'],['ko','한국어'],['zh','中文']].map(([c,n]) => `<button role="radio" data-lang="${c}" lang="${c}">${n}</button>`).join('')}</div>` : ''}
       ${fino ? linha('lente', 'Lente do mouse', 'O ponto de vidro no lugar do cursor e a lupa segurando Shift.') : ''}
       ${linha('som', 'Sons dos botões', 'O “bloop” ao apertar os botões de vidro.')}
       ${document.getElementById('campo') ? `<div class="cfg-t"><b>Som da batalha</b><small>Vale para as batalhas e replays da Arena.</small></div>${linha('bmus', 'Música', 'A música do Showdown durante a batalha.')}${linha('bsfx', 'Efeitos sonoros', 'Golpes, gritos e sons da batalha.')}<label class="cfg-l cfg-vol"><span><b>Volume</b></span><input type="range" min="0" max="100" data-bvol aria-label="Volume da batalha"></label>` : ''}`;
@@ -253,6 +254,7 @@
     const pinta = () => {
       p.querySelectorAll('.cfg-l[data-k]').forEach(b => b.setAttribute('aria-checked', String(estado[b.dataset.k]())));
       const vo = p.querySelector('[data-bvol]'); if (vo) vo.value = aud().vol;
+      p.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.lang === (L.getItem('orbe-idioma') || 'pt'))));
       p.querySelectorAll('[data-tema]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.tema === temaAtual())));
       const ln = p.querySelector('[data-k=lente]'); if (ln) ln.classList.toggle('apagado', estado.desemp());
     };
@@ -273,6 +275,7 @@
       if (e.target.closest('.cfg-x')) return abre(false);
       const b = e.target.closest('.cfg-l[data-k]'), tm = e.target.closest('[data-tema]');
       if (tm) aplicaTema(tm.dataset.tema);
+      const lg = e.target.closest('[data-lang]'); if (lg) { L.setItem('orbe-idioma', lg.dataset.lang); dispatchEvent(new Event('orbe-idioma')); }
       if (b) {
         const k = b.dataset.k;
         if (k === 'desemp') window.Liquido && Liquido.define(!Liquido.ligado());
