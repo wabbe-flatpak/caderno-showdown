@@ -13,7 +13,7 @@
   /* ---------- som ---------- */
   let ac;
   function bloop(alto) {
-    if (!ligado) return;
+    if (!ligado || localStorage.getItem('orbe-som') === '0') return;
     try {
       ac = ac || new AudioContext();
       const t = ac.currentTime, o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter();
@@ -141,15 +141,17 @@
     registra();
   }
   document.addEventListener('click', e => {
-    const b = e.target.closest && e.target.closest('[data-liq-sw]'); if (!b) return;
-    ligado = !ligado; localStorage.setItem('orbe-liquido', ligado ? '1' : '0'); aplicaModo();
+    const b = e.target.closest && e.target.closest('[data-liq-sw]'); if (!b) return; define(!ligado);
+  });
+  function define(v) {
+    if (v === ligado) return; ligado = v; localStorage.setItem('orbe-liquido', ligado ? '1' : '0'); aplicaModo();
     document.querySelectorAll('[data-liq-sw]').forEach(x => x.setAttribute('aria-checked', ligado));
     if (ligado) bloop(true);
     for (const m of molas.values()) { m.tx = m.ty = 0; m.ts = 1 } anima();
     registra(); dispatchEvent(new Event('orbe-liquido'));
-  });
+  }
 
-  window.Liquido = { registra: () => { chaves(); registra() }, ligado: () => ligado, bloop };
+  window.Liquido = { registra: () => { chaves(); registra() }, ligado: () => ligado, bloop, define };
   let agendado = 0;
   new MutationObserver(() => { if (agendado) return; agendado = requestAnimationFrame(() => { agendado = 0; chaves(); registra() }) }).observe(document.body, { childList: true, subtree: true });
   chaves(); registra();

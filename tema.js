@@ -50,7 +50,12 @@
     nav.addEventListener('pointerleave', () => { nav.classList.remove('passando'); vai(ativa()); });
     new MutationObserver(() => { if (!nav.classList.contains('passando')) vai(ativa()); }).observe(nav, {subtree: true, attributes: true, attributeFilter: ['class']});
     addEventListener('resize', () => vai(ativa())); vai(ativa());
-    addEventListener('scroll', () => nav.parentElement.classList.toggle('mini', scrollY > 40), {passive: true});
+    [...nav.children].forEach((c, i) => c.style.setProperty('--i', i));
+    let eraMini = null; const top = nav.parentElement;
+    const rola = () => { const m = scrollY > 40; if (m === eraMini) return; eraMini = m; top.classList.toggle('mini', m); if (!m) top.classList.remove('aberto'); clearTimeout(top._t); top._t = setTimeout(() => vai(ativa()), 600); };
+    /* ao carregar, o conteúdo sai de dentro da pokébola */
+    top.classList.add('mini'); setTimeout(rola, 150);
+    addEventListener('scroll', rola, {passive: true});
   };
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', barra) : barra();
 
@@ -107,7 +112,8 @@
     let ls = .22, alvo = .22, anim = 0;
     const pinta = () => { lupa.style.transform = `translate(${Math.round(mx)}px,${Math.round(my)}px) scale(${ls.toFixed(3)})`; };
     const passo = () => { ls += (alvo - ls) * .14; if (Math.abs(alvo - ls) < .004) ls = alvo; lupa.style.display = alvo > .5 || ls > .25 ? 'block' : 'none'; if (ls > .32) ponto.style.setProperty('opacity', '0', 'important'); else ponto.style.removeProperty('opacity'); pinta(); anim = ls !== alvo ? requestAnimationFrame(passo) : 0; };
-    const mostra = () => { const on = dentro && !lite() && !texto && (shift || parado); lupa.classList.toggle('on', on); alvo = on ? 1 : .22; if (!anim) anim = requestAnimationFrame(passo); pinta(); ponto.classList.toggle('on', dentro && !texto); H.classList.toggle('lupa-on', dentro && !texto); };
+    const mostra = () => { const on = dentro && !lite() && !H.classList.contains('sem-lente') && !texto && (shift || parado); lupa.classList.toggle('on', on); alvo = on ? 1 : .22; if (!anim) anim = requestAnimationFrame(passo); pinta(); const sem = lite() || H.classList.contains('sem-lente'); ponto.classList.toggle('on', dentro && !texto && !sem); H.classList.toggle('lupa-on', dentro && !texto && !sem); };
+    addEventListener('orbe-cfg', mostra); addEventListener('orbe-liquido', mostra);
     addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse') return;
       mx = e.clientX; my = e.clientY; dentro = true; shift = e.shiftKey;
@@ -201,4 +207,80 @@
   const svg = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="sairVidro" x="0" y="0" width="${T}" height="${T}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="${c.toDataURL()}" x="0" y="0" width="${T}" height="${T}" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="${T * (1 - 1 / 1.6)}" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`;
   const poe = () => document.body.insertAdjacentHTML('beforeend', svg);
   document.body ? poe() : addEventListener('DOMContentLoaded', poe);
+})();
+
+/* pokébola da barra: fechada (ao rolar) vira botão que abre um menu vertical com o básico */
+(() => {
+  const ini = () => {
+    const top = document.querySelector('.top'), logo = top && top.querySelector('.logo'); if (!logo || !top.querySelector('.orb-logo')) return;
+    const pc = () => matchMedia('(min-width:761px)').matches;
+    const m = document.createElement('div'); m.className = 'pk-menu'; m.id = 'pk-menu'; m.hidden = true; m.setAttribute('role', 'menu');
+    const itens = [...top.querySelectorAll('nav > a.nl')].map(a => `<a role="menuitem" href="${a.getAttribute('href')}" data-r="${a.dataset.r || ''}">${a.innerHTML}</a>`).join('');
+    m.innerHTML = itens + '<button role="menuitem" data-cfg><i class="ti ti-settings"></i>Configurações</button>';
+    top.append(m);
+    const abre = v => { top.classList.toggle('aberto', v); m.hidden = !v; logo.setAttribute('aria-expanded', String(v));
+      if (v) { const r = (location.hash.slice(1) || 'inicio').split('/')[0]; m.querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.r === r)); } };
+    logo.addEventListener('click', e => { if (!top.classList.contains('mini') || !pc()) return; e.preventDefault(); e.stopPropagation(); abre(m.hidden); });
+    m.addEventListener('click', e => { if (e.target.closest('a,button')) abre(false); });
+    document.addEventListener('click', e => { if (!m.hidden && !m.contains(e.target)) abre(false); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !m.hidden) abre(false); });
+    new MutationObserver(() => { if (!top.classList.contains('mini') && !m.hidden) abre(false); }).observe(top, {attributes: true, attributeFilter: ['class']});
+  };
+  document.readyState === 'loading' ? addEventListener('DOMContentLoaded', ini) : ini();
+})();
+
+/* engrenagem: configurações do site (alto desempenho, tema, lente do mouse, sons) */
+(() => {
+  const H = document.documentElement, L = localStorage;
+  const temaAtual = () => L.getItem('orbe-tema') || 'auto';
+  const aplicaTema = t => { if (t === 'auto') delete H.dataset.theme; else H.dataset.theme = t; L.setItem('orbe-tema', t); };
+  const ini = () => {
+    if (!document.querySelector('[data-cfg],#cfg-b')) return;
+    const p = document.createElement('div'); p.className = 'cfg'; p.id = 'cfg'; p.hidden = true; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Configurações');
+    const fino = matchMedia('(pointer:fine)').matches;
+    const linha = (k, t, s) => `<button class="cfg-l" role="switch" data-k="${k}"><span><b>${t}</b><small>${s}</small></span><i class="cfg-sw"></i></button>`;
+    p.innerHTML = `<div class="cfg-h"><b><i class="ti ti-settings"></i>Configurações</b><button class="cfg-x" aria-label="Fechar"><i class="ti ti-x"></i></button></div>
+      ${linha('desemp', 'Alto desempenho', 'Desliga o vidro líquido, a lente do mouse e as animações pesadas. Bom para notebook ou celular mais simples.')}
+      <div class="cfg-t"><b>Tema</b><small>Automático segue o claro/escuro do aparelho.</small></div>
+      <div class="cfg-seg" role="radiogroup" aria-label="Tema"><button role="radio" data-tema="auto"><i class="ti ti-device-desktop"></i>Automático</button><button role="radio" data-tema="light"><i class="ti ti-sun"></i>Claro</button><button role="radio" data-tema="dark"><i class="ti ti-moon"></i>Escuro</button></div>
+      ${fino ? linha('lente', 'Lente do mouse', 'O ponto de vidro no lugar do cursor e a lupa segurando Shift.') : ''}
+      ${linha('som', 'Sons dos botões', 'O “bloop” ao apertar os botões de vidro.')}`;
+    document.body.append(p);
+    const estado = { desemp: () => !(window.Liquido && Liquido.ligado()), lente: () => L.getItem('orbe-lente') !== '0', som: () => L.getItem('orbe-som') !== '0' };
+    const pinta = () => {
+      p.querySelectorAll('.cfg-l').forEach(b => b.setAttribute('aria-checked', String(estado[b.dataset.k]())));
+      p.querySelectorAll('[data-tema]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.tema === temaAtual())));
+      const ln = p.querySelector('[data-k=lente]'); if (ln) ln.classList.toggle('apagado', estado.desemp());
+    };
+    let ancora = null;
+    const posiciona = () => {
+      const r = ancora && ancora.getBoundingClientRect(), w = Math.min(360, innerWidth - 24);
+      p.style.width = w + 'px';
+      if (r && r.width && r.bottom > 0) { p.style.top = (r.bottom + 12) + 'px'; p.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.right - w)) + 'px'; }
+      else { p.style.top = '84px'; p.style.left = ((innerWidth - w) / 2) + 'px'; }
+    };
+    const abre = (v, a) => { if (v) { ancora = a; pinta(); posiciona(); } p.hidden = !v; const g = document.getElementById('cfg-b'); if (g) g.setAttribute('aria-expanded', String(v)); };
+    document.addEventListener('click', e => {
+      const t = e.target.closest && e.target.closest('#cfg-b,[data-cfg]');
+      if (t) { e.preventDefault(); const g = document.getElementById('cfg-b'); abre(p.hidden, t.id === 'cfg-b' ? t : (g && g.getBoundingClientRect().width && !document.querySelector('.top.mini') ? g : null)); document.querySelectorAll('.menu').forEach(x => x.classList.add('hide')); return; }
+      if (!p.hidden && !p.contains(e.target)) abre(false);
+    }, true);
+    p.addEventListener('click', e => {
+      if (e.target.closest('.cfg-x')) return abre(false);
+      const b = e.target.closest('.cfg-l'), tm = e.target.closest('[data-tema]');
+      if (tm) aplicaTema(tm.dataset.tema);
+      if (b) {
+        const k = b.dataset.k;
+        if (k === 'desemp') window.Liquido && Liquido.define(!Liquido.ligado());
+        if (k === 'lente') { const on = !estado.lente(); L.setItem('orbe-lente', on ? '1' : '0'); H.classList.toggle('sem-lente', !on); }
+        if (k === 'som') L.setItem('orbe-som', estado.som() ? '0' : '1');
+        dispatchEvent(new Event('orbe-cfg'));
+      }
+      pinta();
+    });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !p.hidden) abre(false); });
+    addEventListener('resize', () => { if (!p.hidden) posiciona(); });
+    addEventListener('orbe-liquido', pinta);
+  };
+  document.readyState === 'loading' ? addEventListener('DOMContentLoaded', ini) : ini();
 })();

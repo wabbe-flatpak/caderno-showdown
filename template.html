@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{const t=localStorage.getItem("orbe-tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;if(localStorage.getItem("orbe-lente")==="0")document.documentElement.classList.add("sem-lente")}catch(e){}</script>
 <title>Orbe Showdown</title>
 <meta name="claude:search" content="Caderno de estudo de Pokémon Showdown Doubles Ubers com placar e lista de partidas, botão para compartilhar cada resultado, times com sprites, mecânicas, adversários, replays e notas do vídeo. Visual de vidro líquido em tons neutros com um toque de rosa, vidro só nas barras e menus, sobre um fundo animado e desfocado, com um orbe de cristal como marca e barra flutuante embaixo no celular. Também abre o Pokémon Showdown dentro da página quando aberto no computador.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -99,7 +100,7 @@ dialog.dx .sh{position:relative;padding:20px;border-radius:28px;max-height:86vh;
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto;font:700 18px/1 Sora,sans-serif;letter-spacing:-.03em}
 .logo small{display:block;font:600 11px Manrope;color:var(--soft);letter-spacing:0;margin-top:3px}
 .orb-logo{width:38px;height:38px;flex:none;transition:transform .7s var(--mola)}
-.logo:hover .orb-logo{transform:rotate(-30deg) scale(1.06)}
+.logo:hover .orb-logo{transform:scale(1.08)}
 .nl{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15px;min-height:42px;transition:background .3s,transform .4s var(--mola)}
 .nl{flex:none;white-space:nowrap}@media(max-width:1180px){.logo small{display:none}.nl{padding:9px 10px;gap:5px}}@media(max-width:960px) and (min-width:761px){.nl{font-size:0;gap:0}.nl .ti{font-size:20px}}.nl:hover{background:var(--chip)}.nl:active{transform:scale(.94)}
 .nl.on,.tabbar .on{background:var(--ink);color:var(--bg)}
@@ -240,14 +241,14 @@ footer{margin:40px auto 0}
 <symbol id="pbline" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="6"><circle cx="50" cy="50" r="46"/><path d="M4 50h31M65 50h31"/><circle cx="50" cy="50" r="15"/></g></symbol></svg>
 <canvas id="fundo" aria-hidden="true"></canvas><div class="veu" aria-hidden="true"></div>
 <header class="top"><nav class="vidro" data-liq="999" aria-label="Navegação">
- <a class="logo" href="#inicio"><svg class="orb-logo" aria-hidden="true"><use href="#orb"/></svg><span>Orbe Showdown<small>Showdown Lab · Doubles Ubers</small></span></a>
+ <a class="logo" href="#inicio"><svg class="orb-logo" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="pky" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#fff3a6"/><stop offset=".45" stop-color="#ffd60a"/><stop offset="1" stop-color="#c99a00"/></radialGradient><pattern id="pkd" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.5" fill="#121212" fill-opacity=".3"/></pattern><radialGradient id="pkg"><stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#ffd60a" stop-opacity=".8"/><stop offset="1" stop-color="#ffd60a" stop-opacity="0"/></radialGradient></defs><g class="pk-luz"><ellipse cx="50" cy="40" rx="40" ry="30" fill="url(#pkg)"/><ellipse cx="50" cy="50" rx="44" ry="8" fill="#121212"/><ellipse cx="50" cy="49" rx="30" ry="4" fill="#ffd60a" fill-opacity=".55"/></g><g class="pk-base"><path d="M4 50A46 46 0 0 0 96 50Z" fill="url(#pky)"/><path d="M4 50A46 46 0 0 0 96 50Z" fill="url(#pkd)"/><rect x="4.3" y="50" width="91.4" height="5" fill="#121212"/><path d="M35 50A15 15 0 0 0 65 50Z" fill="#121212"/><path d="M41.5 50A8.5 8.5 0 0 0 58.5 50Z" fill="#ffd60a"/><path d="M4 50A46 46 0 0 0 96 50Z" fill="none" stroke="#121212" stroke-width="3" stroke-linejoin="round"/></g><g class="pk-tampa"><path d="M4 50A46 46 0 0 1 96 50Z" fill="url(#pky)"/><rect x="4.3" y="45" width="91.4" height="5" fill="#121212"/><path d="M35 50A15 15 0 0 1 65 50Z" fill="#121212"/><path d="M41.5 50A8.5 8.5 0 0 1 58.5 50Z" fill="#ffd60a"/><ellipse cx="35" cy="24" rx="17" ry="9" fill="#fff" fill-opacity=".55" transform="rotate(-28 35 24)"/><path d="M4 50A46 46 0 0 1 96 50Z" fill="none" stroke="#121212" stroke-width="3" stroke-linejoin="round"/></g></svg><span>Orbe Showdown<small>Showdown Lab · Doubles Ubers</small></span></a>
  <a class="nl" href="#inicio" data-r="inicio"><i class="ti ti-home"></i>Início</a>
  <a class="nl" href="#partidas" data-r="partidas"><i class="ti ti-trophy"></i>Partidas</a>
  <a class="nl" href="#calc" data-r="calc"><i class="ti ti-calculator"></i>Calcs</a>
  <a class="nl" href="#jogar" data-r="jogar"><i class="ti ti-device-gamepad-2"></i>Jogar</a>
  <a class="nl" href="jogar.html#times"><i class="ti ti-tools"></i>Teambuilder</a>
- <span data-liq-toggle></span>
  <div class="more"><button class="nl" id="mais-b" aria-haspopup="true" aria-expanded="false"><i class="ti ti-dots"></i>Mais</button><div class="menu vidro hide" id="mais-m"></div></div>
+ <button class="nl gear" id="cfg-b" aria-label="Configurações" title="Configurações" aria-haspopup="dialog"><i class="ti ti-settings"></i></button>
 </nav></header>
 
 <main class="wrap" id="view" aria-live="polite"></main>
@@ -290,7 +291,7 @@ const spr=(n,alt)=>D.sprites[n]?`<img src="${D.sprites[n]}" alt="${esc(alt||n)}"
 document.addEventListener("error",e=>{const i=e.target;if(i.tagName!=="IMG"||i.dataset.fb)return;if(i.dataset.alt){i.src=i.dataset.alt;i.dataset.alt=""}else i.remove()},true);
 const mons=a=>`<div class="mons">${(a||[]).map(n=>spr(n)).join("")}</div>`;
 $("#hoje").textContent=D.hoje;
-const menuHtml=`<a href="#times"><i class="ti ti-pokeball"></i>Times</a><a href="#tela"><i class="ti ti-device-tv"></i>Modo vídeo</a>`+D.topicos.map(t=>`<a href="#${t.id}"><i class="ti ${t.ico}"></i>${esc(t.nome)}</a>`).join("");
+const menuHtml=`<a href="#times"><i class="ti ti-pokeball"></i>Times</a><a href="#tela"><i class="ti ti-device-tv"></i>Modo vídeo</a>`+D.topicos.map(t=>`<a href="#${t.id}"><i class="ti ${t.ico}"></i>${esc(t.nome)}</a>`).join("")+`<a href="#" data-cfg><i class="ti ti-settings"></i>Configurações</a>`;
 $("#mais-m").innerHTML=menuHtml;$("#tmais-m").innerHTML=menuHtml;
 for(const [b,m] of [["#mais-b","#mais-m"],["#tmais-b","#tmais-m"]]){
  $(b).addEventListener("click",e=>{e.stopPropagation();const h=$(m).classList.toggle("hide");$(b).setAttribute("aria-expanded",String(!h))});

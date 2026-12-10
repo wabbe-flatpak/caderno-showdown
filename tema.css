@@ -385,3 +385,61 @@ backdrop-filter:blur(2px) saturate(1.4);-webkit-backdrop-filter:blur(2px) satura
 .ds-mon{display:grid;grid-template-columns:40px 1fr;gap:8px;align-items:center;padding:4px 8px 4px 4px;border-radius:14px;background:var(--chip)}
 .ds-mon b{display:block;font-size:13px}.ds-mon span{display:block;font-size:12px;color:var(--ink);opacity:.85}.ds-mon small{display:block;font-size:12px;color:var(--soft);line-height:1.35}
 .ds-arena .ds-card{background:transparent;border:0;padding:0}
+/* ===== pokébola da barra: aberta no topo (o conteúdo sai dela), fechada ao rolar ===== */
+.orb-logo{overflow:visible}
+.orb-logo .pk-tampa{transform-box:view-box;transform-origin:6px 50px;transform:rotate(-34deg);transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
+.orb-logo .pk-luz{opacity:1;transition:opacity .35s}
+.top.mini:not(.aberto) .orb-logo .pk-tampa{transform:none;transition-duration:.45s}
+.top.mini:not(.aberto) .orb-logo .pk-luz{opacity:0;transition-delay:.12s}
+@media(min-width:761px){
+ .top nav.vidro>.nl,.top nav.vidro>.more,.top nav.vidro>.gear{max-width:240px;
+  transition:max-width .55s cubic-bezier(.3,1.1,.4,1) calc(var(--i,0)*30ms),opacity .35s calc(var(--i,0)*30ms),transform .6s cubic-bezier(.3,1.4,.5,1) calc(var(--i,0)*30ms),padding .55s,margin .55s,color .25s}
+ .top.mini nav.vidro>.nl,.top.mini nav.vidro>.more,.top.mini nav.vidro>.gear{max-width:0;opacity:0;transform:translateX(-46px) scale(.4);padding-left:0!important;padding-right:0!important;margin:0!important;overflow:hidden;pointer-events:none;transition-delay:0s}
+ .top nav .logo>span{max-width:230px;overflow:hidden;white-space:nowrap;transition:max-width .55s cubic-bezier(.3,1.1,.4,1),opacity .3s}
+ .top.mini nav .logo>span{max-width:0;opacity:0}
+ .top nav .logo{transition:padding .55s,margin .55s,border-color .3s,gap .55s}
+ .top.mini nav .logo{margin-right:0!important;padding:0!important;border-right-color:transparent!important;gap:0;cursor:pointer}
+ .top.mini nav.vidro{padding:5px!important;gap:0}
+ .top.mini nav .ind{opacity:0!important}
+ .top nav .orb-logo{transition:transform .7s var(--mola),width .5s,height .5s}
+ .top.mini nav .orb-logo{width:44px;height:44px}
+ .top nav .gear{padding:9px 11px}.top nav .gear .ti{font-size:19px;transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+ .top nav .gear:hover .ti,.top nav .gear[aria-expanded=true] .ti{transform:rotate(90deg)}
+}
+/* menu vertical que sai da pokébola fechada */
+.pk-menu{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:2px;padding:8px;min-width:210px;border-radius:24px;z-index:41;
+background:linear-gradient(180deg,rgb(30 30 34/.78),rgb(10 10 12/.86));backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);
+border:1px solid rgb(255 255 255/.14);box-shadow:inset 0 1px 0 rgb(255 255 255/.12),0 18px 40px -14px rgb(0 0 0/.6);transform-origin:50% 0;animation:pkSai .45s cubic-bezier(.3,1.4,.5,1)}
+.pk-menu[hidden]{display:none}
+.pk-menu a,.pk-menu button{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:16px;color:#f6f3e6;text-decoration:none;font:700 15px/1 var(--tipo,Sora),sans-serif;background:none;border:0;cursor:pointer;text-align:left;
+opacity:0;animation:pkItem .4s cubic-bezier(.3,1.4,.5,1) forwards}
+.pk-menu>*:nth-child(1){animation-delay:.04s}.pk-menu>*:nth-child(2){animation-delay:.08s}.pk-menu>*:nth-child(3){animation-delay:.12s}.pk-menu>*:nth-child(4){animation-delay:.16s}.pk-menu>*:nth-child(5){animation-delay:.2s}.pk-menu>*:nth-child(6){animation-delay:.24s}
+.pk-menu a:hover,.pk-menu button:hover{background:rgb(255 255 255/.1)}
+.pk-menu a.on{background:linear-gradient(180deg,#ffe45c,#ffd000);color:#121212}
+.pk-menu .ti{font-size:19px}
+.pk-menu button{border-top:1px solid rgb(255 255 255/.1);border-radius:0 0 16px 16px;margin-top:4px;padding-top:13px}
+@keyframes pkSai{from{opacity:0;transform:translateX(-50%) translateY(-18px) scale(.3)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes pkItem{from{opacity:0;transform:translateY(-14px) scale(.7)}to{opacity:1;transform:none}}
+/* configurações */
+.cfg{position:fixed;z-index:60;display:grid;gap:6px;padding:14px;border-radius:26px;color:#f6f3e6;
+background:linear-gradient(180deg,rgb(30 30 34/.86),rgb(10 10 12/.92));backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
+border:1px solid rgb(255 255 255/.14);box-shadow:inset 0 1px 0 rgb(255 255 255/.12),0 24px 50px -16px rgb(0 0 0/.65);transform-origin:90% 0;animation:pop .35s var(--mola)}
+.cfg[hidden]{display:none}
+.cfg-h{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 6px}
+.cfg-h b{display:flex;align-items:center;gap:8px;font:800 17px/1 var(--tipo,Sora),sans-serif}.cfg-h b .ti{color:#ffd60a}
+.cfg-x{width:32px;height:32px;border-radius:50%;border:0;background:rgb(255 255 255/.08);color:#f6f3e6;cursor:pointer;display:grid;place-items:center}.cfg-x:hover{background:rgb(255 255 255/.16)}
+.cfg-l{display:flex;align-items:center;gap:14px;width:100%;padding:12px;border-radius:18px;border:0;background:rgb(255 255 255/.05);color:inherit;text-align:left;cursor:pointer;font:inherit}
+.cfg-l:hover{background:rgb(255 255 255/.09)}
+.cfg-l>span,.cfg-t{display:grid;gap:3px;flex:1}.cfg-l b,.cfg-t b{font-size:14.5px}.cfg-l small,.cfg-t small{font-size:12px;line-height:1.35;color:rgb(246 243 230/.62)}
+.cfg-t{padding:10px 12px 2px}
+.cfg-sw{flex:none;position:relative;width:44px;height:26px;border-radius:999px;background:rgb(255 255 255/.18);transition:background .25s}
+.cfg-sw::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgb(0 0 0/.3);transition:transform .35s cubic-bezier(.3,1.5,.5,1),background .25s}
+.cfg-l[aria-checked=true] .cfg-sw{background:#ffd60a}.cfg-l[aria-checked=true] .cfg-sw::after{transform:translateX(18px);background:#121212}
+.cfg-l.apagado{opacity:.45}
+.cfg-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin:0 2px 4px;border-radius:16px;background:rgb(255 255 255/.06)}
+.cfg-seg button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 4px;border:0;border-radius:12px;background:none;color:rgb(246 243 230/.75);font:700 12px/1 inherit;cursor:pointer}
+.cfg-seg button .ti{font-size:18px}.cfg-seg button:hover{background:rgb(255 255 255/.08)}
+.cfg-seg button[aria-checked=true]{background:linear-gradient(180deg,#ffe45c,#ffd000);color:#121212}
+/* alto desempenho: sem lente e sem animações decorativas */
+:root.lite #ponto,:root.lite #lupa,:root.sem-lente #ponto,:root.sem-lente #lupa{display:none!important}
+:root.lite .arena-vidro::before,:root.lite .arena-vidro::after,:root.lite .tv-vivo,:root.lite .tv-vivo::before{animation:none!important}
