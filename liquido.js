@@ -46,7 +46,7 @@
       else if (qx > qy) { dist = W / 2 - ax; nx = 1; ny = 0 } else { dist = Hh / 2 - ay; nx = 0; ny = 1 }
       nx *= Math.sign(px) || 1; ny *= Math.sign(py) || 1;
       let m = 0;
-      if (dist < B) { const t = Math.max(0, dist) / B; m = Math.pow(1 - t, 2.2) } // lente convexa: forte na borda, zero no meio
+      if (dist < B) { const t = Math.max(0, dist) / B; m = Math.pow(1 - t, 2.2) * Math.min(1, t / .18) } // lente convexa: zero bem na borda (o que encosta aparece e estica), forte logo depois, zero no meio
       const i = (y * W + x) * 4;
       d[i] = 128 - nx * m * 127; d[i + 1] = 128 - ny * m * 127; d[i + 2] = 128; d[i + 3] = 255;
     }

@@ -525,7 +525,7 @@ background:radial-gradient(circle,rgb(0 0 0/.07) 2.2px,transparent 2.6px) 0 0/26
 :root.rolou .banner .btn-liq.jogar .ti{color:#ffd60a!important}
 :root.rolou .banner .btn-liq:not(.jogar) .ti{color:#121212!important}
 :root.rolou .banner .btn-liq:not(.jogar):hover .ti{color:#121212!important}
-:root.rolou .top nav.vidro,:root.rolou .tabbar.vidro{background:linear-gradient(180deg,rgb(30 30 34/.62),rgb(10 10 12/.74))!important}
+:root.rolou .top nav.vidro,:root.rolou .tabbar.vidro{background:linear-gradient(180deg,rgb(30 30 34/.34),rgb(10 10 12/.48))!important}
 :root.rolou .top nav.vidro .nl:not(.on):not(.sob),:root.rolou .top nav .logo,:root.rolou .tabbar.vidro a:not(.on){color:#f6f3e6!important}
 /* faixa do gráfico segue o tema (claro/escuro) */
 :root.rolou .graf{background:light-dark(#fff,#121212)!important;color:var(--ink);border:1px solid var(--line)!important;--s1:light-dark(#2f5fd0,#7fa6ff);--s2:light-dark(#b5338a,#f07cc4)}
@@ -734,7 +734,7 @@ border:1px solid rgb(255 255 255/.14);box-shadow:inset 0 1px 0 rgb(255 255 255/.
 html:root[data-theme=light],html:root.rolou[data-theme=light]{color-scheme:light!important}
 html:root[data-theme=dark],html:root.rolou[data-theme=dark]{color-scheme:dark!important}
 /* barra, menu da pokébola e configurações seguem o tema (claro: vidro claro com texto escuro) */
-:root{--vb1:light-dark(rgb(255 255 255/.74),rgb(30 30 34/.62));--vb2:light-dark(rgb(246 244 238/.86),rgb(10 10 12/.74));
+:root{--vb1:light-dark(rgb(255 255 255/.46),rgb(30 30 34/.34));--vb2:light-dark(rgb(246 244 238/.6),rgb(10 10 12/.48));
 --vt:light-dark(#121212,#f6f3e6);--vs:light-dark(rgb(18 18 18/.62),rgb(246 243 230/.62));--vl:light-dark(rgb(0 0 0/.05),rgb(255 255 255/.05));
 --vl2:light-dark(rgb(0 0 0/.08),rgb(255 255 255/.1));--vbd:light-dark(rgb(0 0 0/.1),rgb(255 255 255/.14));--vtr:light-dark(rgb(0 0 0/.16),rgb(255 255 255/.18))}
 :root.rolou .top nav.vidro,:root.rolou .tabbar.vidro{background:linear-gradient(180deg,var(--vb1),var(--vb2))!important;border-color:var(--vbd)!important}
@@ -1868,18 +1868,18 @@ $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()}
       else if (qx > qy) { dist = W / 2 - ax; nx = 1; ny = 0 } else { dist = Hh / 2 - ay; nx = 0; ny = 1 }
       nx *= Math.sign(px) || 1; ny *= Math.sign(py) || 1;
       let m = 0;
-      if (dist < B) { const t = Math.max(0, dist) / B; m = Math.pow(1 - t, 2.2) } // lente convexa: forte na borda, zero no meio
+      if (dist < B) { const t = Math.max(0, dist) / B; m = Math.pow(1 - t, 2.2) * Math.min(1, t / .18) } // lente convexa: zero bem na borda (o que encosta aparece e estica), forte logo depois, zero no meio
       const i = (y * W + x) * 4;
       d[i] = 128 - nx * m * 127; d[i + 1] = 128 - ny * m * 127; d[i + 2] = 128; d[i + 3] = 255;
     }
     cx.putImageData(im, 0, 0);
     return c.toDataURL();
   }
-  function filtro(w, h, r) {
+  function filtro(w, h, r, forte) {
     w = Math.round(w); h = Math.round(h); r = Math.min(Math.round(r), Math.floor(Math.min(w, h) / 2));
-    const chave = w + 'x' + h + 'x' + r;
+    const chave = w + 'x' + h + 'x' + r + (forte ? 'f' : '');
     if (cache.has(chave)) return cache.get(chave);
-    const fid = 'liq-' + chave, bezel = Math.min(Math.min(w, h) * .42, 34), s = Math.min(70, Math.max(18, Math.min(w, h) * .55));
+    const fid = 'liq-' + chave, bezel = forte ? Math.min(Math.min(w, h) * .5, 80) : Math.min(Math.min(w, h) * .42, 34), s = forte ? Math.min(170, Math.max(50, Math.min(w, h) * .95)) : Math.min(70, Math.max(18, Math.min(w, h) * .55));
     const ns = 'http://www.w3.org/2000/svg';
     svg.insertAdjacentHTML('beforeend', `<filter id="${fid}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
       <feImage href="${mapa(w, h, r, bezel)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/>
@@ -1898,7 +1898,7 @@ $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()}
     if (!H.classList.contains('refr')) { el.style.removeProperty('--liq-url'); return }
     const b = el.getBoundingClientRect(); if (b.width < 8 || b.height < 8) return;
     const r = parseFloat(el.dataset.liq) || parseFloat(getComputedStyle(el).borderTopLeftRadius) || 20;
-    el.style.setProperty('--liq-url', `url(#${filtro(b.width, b.height, r)})`);
+    el.style.setProperty('--liq-url', `url(#${filtro(b.width, b.height, r, 'liqForte' in el.dataset)})`);
   }
   const ro = new ResizeObserver(es => { for (const e of es) lente(e.target) });
   const vistos = new WeakSet();
