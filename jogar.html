@@ -350,41 +350,48 @@ body.vb .top:hover,body.vb .top:focus-within{opacity:1;transform:none}
 .st input[data-iv]:not([value="31"]){color:var(--bad);font-weight:800}
 .st b.subiu{color:#3ddc84}.st.arrastando .stb{outline:2px solid #3ddc84;outline-offset:2px}
 .st-cab{font-size:10.5px;font-weight:700;color:var(--soft);margin-bottom:-2px}.st-cab span:nth-child(2){grid-column:2/4;opacity:.8}.st-cab span:nth-child(3),.st-cab span:nth-child(4){text-align:center}
-/* ===== teambuilder: golpes e EV/IV em vidro transparente (aro grosso que refrata, texto com sombra deslocada);
-   passando o mouse ou o dedo, o vidro acende por dentro na cor do tipo. Sem brilho para fora. ===== */
-#mCartas .mvx,#mCartas .st input{border:0!important;
- background:linear-gradient(180deg,rgb(255 255 255/.04),rgb(255 255 255/.1))!important;
- -webkit-backdrop-filter:blur(6px) saturate(1.3);backdrop-filter:blur(6px) saturate(1.3);
- box-shadow:
-  inset 0 0 0 1px rgb(255 255 255/.28),
-  inset 0 1.5px 0 rgb(255 255 255/.75),
-  inset 0 -1.5px 0 rgb(255 255 255/.32),
-  inset 0 9px 10px -9px rgb(0 0 0/.45),
-  inset 0 -12px 14px -12px rgb(255 255 255/.28),
-  0 0 0 1px rgb(0 0 0/.28),
-  0 5px 10px -6px rgb(0 0 0/.55)!important;
- transition:transform .45s cubic-bezier(.3,1.7,.45,1),background .3s,box-shadow .3s}
-#mCartas .mvx{--tc2:color-mix(in srgb,var(--tc) 60%,#fff);position:relative;border-radius:12px!important;min-height:54px;padding:7px 12px!important;overflow:hidden;border-bottom:3px solid rgb(0 0 0/.35)!important}
-#mCartas .mvx:active{border-bottom-width:1px!important;margin-top:2px}
-#mCartas .mvx>b{text-shadow:0 5px 4px rgb(0 0 0/.35)}
-#mCartas .mvx .mvi b{color:var(--soft)}
-/* luz da cor do tipo por dentro, seguindo o mouse/dedo */
-#mCartas .mvx::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;
- background:radial-gradient(90px 70px at calc(var(--mxp,.5) * 100%) calc(var(--myp,.5) * 100%),color-mix(in srgb,var(--tc) 55%,transparent),transparent 75%),
-  linear-gradient(180deg,transparent 40%,color-mix(in srgb,var(--tc) 28%,transparent))}
-#mCartas .mvx:hover::after,#mCartas .mvx:focus-visible::after,#mCartas .mvx:active::after{opacity:1}
-#mCartas .mvx:hover,#mCartas .mvx:focus-visible{transform:scale(1.03,.97);
- box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc2) 75%,transparent),inset 0 1.5px 0 rgb(255 255 255/.85),inset 0 -1.5px 0 var(--tc2),inset 0 9px 10px -9px rgb(0 0 0/.45),inset 0 -14px 16px -12px var(--tc),0 0 0 1px rgb(0 0 0/.28),0 5px 10px -6px rgb(0 0 0/.55)!important}
-#mCartas .mvx:active{transform:scale(.95)}
-#mCartas .mvx.vz{opacity:.75}
-/* números de EV/IV: o mesmo vidro; com EV acende verde por dentro, IV menor que 31 acende vermelho */
-#mCartas .st input{border-radius:999px!important;font-weight:700;text-shadow:0 3px 3px rgb(0 0 0/.3)}
-#mCartas .st input[data-ev]:not([value="0"]){color:#3ddc84!important;background:linear-gradient(180deg,rgb(255 255 255/.04),color-mix(in srgb,#3ddc84 22%,transparent))!important}
-#mCartas .st input[data-iv]:not([value="31"]){color:#ff6b81!important;background:linear-gradient(180deg,rgb(255 255 255/.04),color-mix(in srgb,#ff4d6d 22%,transparent))!important}
-#mCartas .st input:hover,#mCartas .st input:focus{transform:scale(1.06,.94)}
-#mCartas .st input[data-ev]:hover,#mCartas .st input[data-ev]:focus{background:linear-gradient(180deg,rgb(255 255 255/.06),color-mix(in srgb,#3ddc84 40%,transparent))!important}
-#mCartas .st input[data-iv]:hover,#mCartas .st input[data-iv]:focus{background:linear-gradient(180deg,rgb(255 255 255/.06),color-mix(in srgb,#ff4d6d 38%,transparent))!important}
-.sel-tera{width:auto!important;height:auto!important;background:none!important}.mvi{flex-wrap:wrap;row-gap:3px}
+/* ===== teambuilder no estilo da tela inicial: faixa de cor na lateral, blocos com título, pouca cor ===== */
+.slot.tb2{display:grid;gap:10px;padding:14px 14px 14px 18px!important;border-radius:20px;background:var(--surf)!important;border:1px solid var(--line)!important;box-shadow:inset 4px 0 0 var(--c1),0 10px 30px -20px var(--g-shadow)!important;overflow:hidden}
+.tb-cab{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center}
+.tb-spr{width:64px;height:64px;display:grid;place-items:center;border-radius:14px;background:light-dark(rgb(0 0 0/.05),rgb(0 0 0/.25))}
+.tb-spr img{max-width:60px;max-height:60px;image-rendering:pixelated}
+.tb-nome{display:grid;gap:5px;min-width:0}
+.tb-esp{display:flex;align-items:center;gap:6px;font:800 19px/1.1 var(--tipo,Archivo),sans-serif;color:var(--ink);text-align:left;padding:0;background:none;border:0;cursor:pointer;min-width:0}
+.tb-esp .ti{font-size:15px;color:var(--soft)}.tb-esp:hover .ti{color:var(--ink)}
+.tb-tipos{display:flex;gap:4px}
+.tb-x{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--soft);border:1.5px solid var(--line);background:none;cursor:pointer;align-self:start}.tb-x:hover{color:var(--bad);border-color:var(--bad)}
+.tb-sec{display:grid;gap:2px;padding:6px;border-radius:14px;background:light-dark(rgb(0 0 0/.04),rgb(0 0 0/.22))}
+.tb-sec h5{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:2px 6px 4px;font:800 10.5px/1.2 var(--tipo,Archivo),sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--soft)}
+.tb-sec h5 .sl-ev{margin:0;font:600 11px/1.2 inherit;letter-spacing:0;text-transform:none;font-family:inherit}
+.tb-lin{display:grid;grid-template-columns:86px 1fr auto;grid-template-areas:"l v s" ". d s";align-items:center;column-gap:8px;width:100%;padding:8px;border-radius:10px;background:none;border:0;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.tb-lin:hover{background:light-dark(rgb(0 0 0/.05),rgb(255 255 255/.05))}
+.tb-lin>small{grid-area:l;font-size:11.5px;font-weight:700;color:var(--soft)}
+.tb-v{grid-area:v;display:flex;align-items:center;gap:6px;min-width:0}.tb-v b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-v .iico{transform:none;margin:-4px 0}
+.tb-d{grid-area:d;font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.tb-d:empty{display:none}
+.tb-lin>.ti{grid-area:s;color:var(--soft);font-size:15px}
+.tb-duo{display:contents}
+.mvr{display:grid;grid-template-columns:1fr auto 34px;align-items:center;gap:8px;width:100%;min-height:40px;padding:6px 10px 6px 12px;border-radius:10px;background:none;border:0;color:var(--ink);text-align:left;font:inherit;cursor:pointer;position:relative}
+.mvr::before{content:"";position:absolute;left:2px;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--tc)}
+.mvr>b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mvr:hover{background:color-mix(in srgb,var(--tc) 13%,transparent)}
+.mvr+.mvr{box-shadow:0 -1px 0 light-dark(rgb(0 0 0/.06),rgb(255 255 255/.05))}
+.mvr-i{display:flex;gap:4px}.mvr-p{text-align:right;font-weight:700;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.mvr.vz>b{color:var(--soft);font-weight:600}.mvr.vz .ti{grid-column:2/4;justify-self:end;color:var(--soft)}
+/* status: barra fina na cor do tipo; o que os EVs somam em verde suave; EV/IV como os botões de contorno da tela inicial */
+.tb2 .st{grid-template-columns:38px 1fr 34px 50px 42px;padding:2px 6px}
+.tb2 .st-cab{font-size:10px;margin:0;white-space:nowrap}.tb2 .st-cab span:nth-child(2){opacity:.7}
+.tb2 .stb{height:7px!important;border-radius:4px!important;background:light-dark(rgb(0 0 0/.08),rgb(255 255 255/.08))!important;box-shadow:none!important;padding:0!important;outline:0}
+.tb2 .stb i.base{background:var(--c1)!important;border-radius:4px 0 0 4px!important;box-shadow:none!important}
+.tb2 .stb i.add{background:color-mix(in srgb,#3ddc84 75%,transparent)!important;box-shadow:none!important;border-radius:0 4px 4px 0!important}
+.tb2 .stb:has(i.add[style*="width:0%"],i.add[style*="width: 0%"]) i.base{border-radius:4px!important}
+.tb2 .st b.subiu{color:var(--ink)}
+.tb2 .st input{min-height:28px!important;height:28px;padding:0 4px!important;border-radius:999px!important;border:1.5px solid var(--line)!important;background:none!important;box-shadow:none!important;font-weight:700;font-size:13px!important;color:var(--soft)}
+.tb2 .st input:hover,.tb2 .st input:focus{border-color:var(--ink)!important;color:var(--ink)}
+.tb2 .st input[data-ev]:not([value="0"]){border-color:color-mix(in srgb,#3ddc84 70%,transparent)!important;color:#3ddc84}
+.tb2 .st input[data-iv]:not([value="31"]){border-color:color-mix(in srgb,var(--bad) 70%,transparent)!important;color:var(--bad)}
+.tb2 .st.arrastando .stb{box-shadow:0 0 0 2px color-mix(in srgb,#3ddc84 60%,transparent)!important}
+@media(max-width:520px){.tb-lin{grid-template-columns:74px 1fr auto}.tb-duo{grid-template-columns:1fr}.tb2 .st{grid-template-columns:34px 1fr 32px 46px 40px;gap:6px}}
 /* ===== seletor do teambuilder ===== */
 .pk{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:6px 10px;border-radius:12px;background:var(--chip);border:1px solid var(--line);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:border-color .2s,background .2s}
 .pk:hover{border-color:var(--acc)}.pk>.ti{margin-left:auto;color:var(--soft);flex:none}
@@ -793,24 +800,30 @@ function desenharCartas(){if(edit<0)return;const time=atual();while(time.length<
   const tot=ST.reduce((a,k)=>a+(+s.evs[k]||0),0);
   const stat=(k,ev0)=>calcStat(s,k,L,ev0);
   const mx=L===50?260:520;
-  return `<div class="slot" data-i="${i}" data-l="${L}" style="--c1:${TCOR[tp[0]]};--c2:${TCOR[tp[1]||tp[0]]}">
-  <div class="sl-top">
-   <div class="sl-spr"><img src="${SPR}ani/${sid(s.especie)}.gif" alt="${esc(s.especie)}" onerror="this.onerror=null;this.src='${SPR}gen5/${sid(s.especie)}.png'"></div>
-   <div class="sl-id">
-    <div class="sl-tipos">${tp.map(tipoIco).join('')}${s.tera?`<span class="sl-tera" style="--tc:${TCOR[s.tera]||'#888'}">Tera ${esc(s.tera)}</span>`:''}</div>
-    <button class="pk sl-esp" data-pick="especie" aria-label="Trocar Pokémon">${esc(s.especie)}<span class="ti ti-chevron-down"></span></button>
-    <button class="pk sl-item" data-pick="item" aria-label="Trocar item">${itemIco(s.item)}<span class="pk-tx"><b>${esc(s.item||'Sem item')}</b><small>${esc(((window.DESCS||{}).items||{})[id(s.item)]||'')}</small></span><span class="ti ti-chevron-down"></span></button>
+  const H=window.habTxt?habTxt(s.hab):{nome:s.hab,desc:''},ID=((window.DESCS||{}).items||{})[id(s.item)]||'';
+  const evTxt=`EVs ${tot}/508${tot<508?` · sobram ${508-tot}`:''}`;
+  return `<div class="slot tb2" data-i="${i}" data-l="${L}" style="--c1:${TCOR[tp[0]]};--c2:${TCOR[tp[1]||tp[0]]}">
+  <div class="tb-cab">
+   <div class="tb-spr"><img src="${SPR}ani/${sid(s.especie)}.gif" alt="${esc(s.especie)}" onerror="this.onerror=null;this.src='${SPR}gen5/${sid(s.especie)}.png'"></div>
+   <div class="tb-nome"><button class="tb-esp" data-pick="especie" aria-label="Trocar Pokémon">${esc(s.especie)}<span class="ti ti-chevron-down"></span></button>
+    <div class="tb-tipos">${tp.map(t=>tipoIco(t)).join('')}</div></div>
+   <button class="tb-x" data-del="${i}" title="Remover" aria-label="Remover ${esc(s.especie)}"><span class="ti ti-x"></span></button>
+  </div>
+  <div class="tb-sec">
+   <button class="tb-lin" data-pick="item"><small>Item</small><span class="tb-v">${itemIco(s.item)}<b>${esc(s.item||'Sem item')}</b></span><span class="tb-d">${esc(ID)}</span><span class="ti ti-chevron-right"></span></button>
+   <button class="tb-lin" data-pick="hab"><small>Habilidade</small><span class="tb-v"><b>${esc(H.nome||'Escolher')}</b>${H.orig?`<i class="hab-orig">${esc(H.orig)}</i>`:''}</span><span class="tb-d">${esc(H.desc||'')}</span><span class="ti ti-chevron-right"></span></button>
+   <div class="tb-duo">
+    <button class="tb-lin" data-pick="nat"><small>Natureza</small><span class="tb-v"><b>${esc(s.nat||'Neutra')}</b>${NATE[s.nat]?`<span class="sel-nat"><i class="mais">+${STN[NATE[s.nat][0]]}</i><i class="menos">−${STN[NATE[s.nat][1]]}</i></span>`:''}</span><span class="ti ti-chevron-right"></span></button>
+    <button class="tb-lin" data-pick="tera"><small>Tera</small><span class="tb-v">${s.tera?tipoIco(s.tera):'<b>—</b>'}</span><span class="ti ti-chevron-right"></span></button>
    </div>
-   <button class="sl-del" data-del="${i}" title="Remover" aria-label="Remover ${esc(s.especie)}"><span class="ti ti-x"></span></button>
   </div>
-  <div class="sl-sel">
-   <button class="pk pk-hab" data-pick="hab"><small>Habilidade</small>${(t=>`<span class="pk-tx"><b>${esc(t.nome||'Escolher')}${t.orig?` <i class="hab-orig">${esc(t.orig)}</i>`:''}</b><small>${esc(t.desc||'')}</small></span>`)(window.habTxt?habTxt(s.hab):{nome:s.hab,desc:''})}<span class="ti ti-chevron-down"></span></button>
-   <button class="pk" data-pick="nat"><small>Natureza</small><span class="pk-tx"><b>${esc(s.nat||'Neutra')}</b>${NATE[s.nat]?`<span class="sel-nat"><i class="mais">+${STN[NATE[s.nat][0]]}</i><i class="menos">−${STN[NATE[s.nat][1]]}</i></span>`:''}</span><span class="ti ti-chevron-down"></span></button>
-   <button class="pk" data-pick="tera"><small>Tera</small><span class="pk-tx">${s.tera?tipoIco(s.tera,1):'<b>—</b>'}</span><span class="ti ti-chevron-down"></span></button>
+  <div class="tb-sec"><h5>Golpes</h5>
+   ${[0,1,2,3].map(j=>{const m=MOV[id(s.golpes[j]||'')];return `<button class="mvr ${m?'':'vz'}" data-pick="g${j}" style="--tc:${m?TCOR[m.type]:'var(--line)'}"><b>${m?esc(m.name):esc(s.golpes[j]||'Escolher golpe')}</b>${m?`<span class="mvr-i">${tipoIco(m.type)}<img class="tico" src="${SPR}categories/${m.category}.png" alt="${m.category}" title="${m.category}"></span><span class="mvr-p">${m.basePower||'—'}</span>`:'<span class="ti ti-plus"></span>'}</button>`}).join('')}
   </div>
-  <div class="sl-mv">${[0,1,2,3].map(j=>{const m=MOV[id(s.golpes[j]||'')];return `<button class="mvx ${m?'':'vz'}" data-pick="g${j}" style="--tc:${m?TCOR[m.type]:'transparent'}"><b>${m?esc(m.name):esc(s.golpes[j]||'+ Golpe '+(j+1))}</b>${m?`<span class="mvi">${tipoIco(m.type)}<img class="tico" src="${SPR}categories/${m.category}.png" alt="${m.category}" title="${m.category}">${m.basePower?`<b>${m.basePower}</b>`:''}</span>`:''}</button>`}).join('')}</div>
-  <div class="sl-st"><div class="st st-cab"><span></span><span>Arraste para mudar</span><span>EV</span><span>IV</span></div>${ST.map(k=>{const v=stat(k);return `<div class="st ${ne[0]===k?'mais':ne[1]===k?'menos':''}"><span class="stn">${STN[k]}${ne[0]===k?'+':ne[1]===k?'−':''}</span><span class="stb" data-arr="${k}" title="Arraste para mudar os EVs"><i class="base" style="width:${Math.min(100,stat(k,1)/mx*100)}%"></i><i class="add" style="width:${Math.max(0,Math.min(100,v/mx*100)-Math.min(100,stat(k,1)/mx*100))}%"></i></span><b class="${+s.evs[k]?'subiu':''}">${v}</b><input type="number" inputmode="numeric" min="0" max="252" step="4" data-ev="${k}" value="${s.evs[k]||0}" aria-label="EVs de ${STN[k]}" title="EVs (arraste para o lado)"><input type="number" inputmode="numeric" min="0" max="31" data-iv="${k}" value="${s.ivs[k]??31}" aria-label="IVs de ${STN[k]}" title="IVs (arraste para o lado)"></div>`}).join('')}
-   <p class="sl-ev ${tot>508?'ruim':''}">Nível ${L} · EVs ${tot}/508${tot<508?` · sobram ${508-tot}`:''}${ST.some(k=>s.ivs[k]!=null&&s.ivs[k]!==31)?' · IVs: '+ST.filter(k=>s.ivs[k]!=null&&s.ivs[k]!==31).map(k=>s.ivs[k]+' '+STN[k]).join(' / '):''}</p></div>
+  <div class="tb-sec sl-st"><h5>Status <span class="sl-ev ${tot>508?'ruim':''}">Nível ${L} · ${evTxt}</span></h5>
+   <div class="st st-cab"><span></span><span>arraste a barra para mudar</span><span>EV</span><span>IV</span></div>
+   ${ST.map(k=>{const v=stat(k);return `<div class="st ${ne[0]===k?'mais':ne[1]===k?'menos':''}"><span class="stn">${STN[k]}${ne[0]===k?'+':ne[1]===k?'−':''}</span><span class="stb" data-arr="${k}" title="Arraste para mudar os EVs"><i class="base" style="width:${Math.min(100,stat(k,1)/mx*100)}%"></i><i class="add" style="width:${Math.max(0,Math.min(100,v/mx*100)-Math.min(100,stat(k,1)/mx*100))}%"></i></span><b class="${+s.evs[k]?'subiu':''}">${v}</b><input type="number" inputmode="numeric" min="0" max="252" step="4" data-ev="${k}" value="${s.evs[k]||0}" aria-label="EVs de ${STN[k]}" title="EVs (arraste para o lado)"><input type="number" inputmode="numeric" min="0" max="31" data-iv="${k}" value="${s.ivs[k]??31}" aria-label="IVs de ${STN[k]}" title="IVs (arraste para o lado)"></div>`}).join('')}
+  </div>
   </div>`}).join('')}
 $('#mCartas').onchange=e=>{const c=e.target.closest('.slot');if(!c||c.dataset.i==null)return;const time=atual(),s=time[+c.dataset.i],t=e.target;
  if(t.dataset.k)s[t.dataset.k]=t.value;if(t.dataset.g)s.golpes[+t.dataset.g]=t.value;if(t.dataset.ev)s.evs[t.dataset.ev]=Math.max(0,Math.min(252,+t.value||0));if(t.dataset.iv)s.ivs[t.dataset.iv]=Math.max(0,Math.min(31,Math.round(+t.value||0)));
