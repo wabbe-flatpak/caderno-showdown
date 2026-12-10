@@ -64,6 +64,13 @@ textarea{min-height:260px;font:13px/1.45 ui-monospace,Consolas,monospace;resize:
 main{padding-top:18px;display:grid;gap:14px}
 /* formatos */
 .fmts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+/* aba Jogar: modos em 2 colunas; no PC a página vira 2 colunas (batalha à esquerda; time, desafio e procurar à direita) */
+#destaques{grid-template-columns:repeat(2,minmax(0,1fr))}
+#lobbyTimes .timeline{display:flex;flex-wrap:nowrap;flex:none}#lobbyTimes .titem>span:last-child{min-width:0}#lobbyTimes .titem b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:900px){#vLobby{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+ #vLobby>.card:first-child{grid-row:span 6}
+ #vLobby>.row:last-child{justify-content:flex-end}
+ #vLobby #bBuscar{width:100%}#vLobby>.row:last-child{flex-direction:column;align-items:stretch}}
 .fmt{text-align:left;padding:14px;border-radius:18px;background:var(--chip);border:1.5px solid transparent;display:grid;gap:4px;transition:transform .3s var(--mola)}
 .fmt:active{transform:scale(.97)}.fmt.on{border-color:var(--acc);background:var(--accbg)}
 .fmt b{font-family:Sora;font-size:14.5px}.fmt small{color:var(--soft);font-size:12px}
