@@ -404,11 +404,10 @@ body.vb .top:hover,body.vb .top:focus-within{opacity:1;transform:none}
 .tb-pk.vazio{color:var(--soft)}.tb-pk.vazio .ti{font-size:28px;align-self:center}.tb-pk.vazio>b{font-weight:600}
 .tb-dica{margin:8px 4px 0;font-size:12px;color:var(--soft);display:flex;gap:6px;align-items:center}
 /* resumo ao passar o mouse */
-.tb-hov{position:absolute;top:calc(100% + 6px);left:50%;z-index:30;width:250px;display:grid;gap:6px;padding:12px;border-radius:18px;text-align:left;pointer-events:none;
- opacity:0;transform:translate(-50%,-6px) scale(.96);transform-origin:top center;transition:opacity .2s,transform .3s cubic-bezier(.3,1.5,.5,1);font-size:12.5px}
-.tb-pk:nth-child(1) .tb-hov{left:0;transform:translate(0,-6px) scale(.96);transform-origin:top left}
-.tb-pk:nth-child(6) .tb-hov{left:auto;right:0;transform:translate(0,-6px) scale(.96);transform-origin:top right}
-@media(hover:hover){.tb-pk:hover .tb-hov{opacity:1;transform:translate(-50%,0) scale(1)}.tb-pk:nth-child(1):hover .tb-hov,.tb-pk:nth-child(6):hover .tb-hov{transform:translate(0,0) scale(1)}}
+#mCartas{position:relative}
+.tb-hov{position:absolute;z-index:30;width:260px;display:grid;gap:6px;padding:14px;border-radius:20px;text-align:left;pointer-events:none;font-size:12.5px;
+ opacity:0;transform:translateY(-8px) scale(.94);transform-origin:top center;transition:opacity .2s,transform .35s cubic-bezier(.3,1.5,.5,1)}
+.tb-hov.on{opacity:1;transform:none}
 .th-l{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.th-l small{color:var(--soft);font-size:11px;min-width:66px}.th-l b{font-size:13px}
 .th-l i{font-style:normal;font-size:10.5px;font-weight:800;padding:0 5px;border-radius:999px}.th-l i.mais{color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent)}.th-l i.menos{color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,transparent)}
 .th-l .iico{transform:none;margin:-4px -2px}
@@ -417,12 +416,13 @@ body.vb .top:hover,body.vb .top:focus-within{opacity:1;transform:none}
 .th-st{display:grid;gap:2px}.th-st span{display:grid;grid-template-columns:30px 1fr 30px;align-items:center;gap:6px}.th-st small{color:var(--soft);font-size:10.5px;font-weight:700}
 .th-st i{height:5px;border-radius:3px;background:var(--line);overflow:hidden}.th-st u{display:block;height:100%;background:var(--c1);border-radius:3px}.th-st b{text-align:right;font-size:11.5px;font-variant-numeric:tabular-nums}
 .th-st .mais small{color:var(--ok)}.th-st .menos small{color:var(--bad)}
-/* bolha de edição */
-.tb-veu{position:fixed;inset:0;z-index:75;display:grid;place-items:center;padding:16px;background:rgb(0 0 0/.28);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5)}
-.tb-veu.novo{animation:tbVeu .3s ease}.tb-veu.novo .tb-bolha{animation:tbBolha .45s cubic-bezier(.3,1.35,.5,1)}
+/* bolha de edição: o véu desfoca a página e a bolha (irmã do véu) puxa o que está atrás com a lente forte */
+.tb-veu{position:fixed;inset:0;z-index:75;background:rgb(0 0 0/.2);-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5)}
+.tb-bw{position:fixed;inset:0;z-index:76;display:grid;place-items:center;padding:16px;pointer-events:none}
+.tb-veu.novo{animation:tbVeu .3s ease}.tb-bw.novo .tb-bolha{animation:tbBolha .5s cubic-bezier(.3,1.35,.5,1)}
 @keyframes tbVeu{from{background:rgb(0 0 0/0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}}
-@keyframes tbBolha{from{opacity:0;transform:scale(.86) translateY(14px);border-radius:60px}}
-.tb-bolha{position:relative;width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;padding:18px;border-radius:30px}
+@keyframes tbBolha{from{opacity:0;transform:scale(.86) translateY(14px)}}
+.tb-bolha{pointer-events:auto;position:relative;width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;padding:18px;border-radius:30px}
 .tb-fecha{position:absolute;top:14px;right:14px;z-index:3;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:18px;color:var(--ink);background:light-dark(rgb(255 255 255/.5),rgb(255 255 255/.1));border:1px solid light-dark(rgb(255 255 255/.8),rgb(255 255 255/.18));cursor:pointer}
 .tb-bolha .slot.tb2{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;gap:12px}
 .tb-bolha .tb-x{margin-right:44px}
@@ -432,9 +432,9 @@ body.vb .top:hover,body.vb .top:focus-within{opacity:1;transform:none}
 .tb-bolha .tb-lin:hover,.tb-bolha .mvr:hover{background:light-dark(rgb(255 255 255/.4),rgb(255 255 255/.08))}
 .tb-bolha .mvr:hover{background:color-mix(in srgb,var(--tc) 16%,transparent)}
 body.tb-aberto{overflow:hidden}
-@media(max-width:760px){.tb-fila{grid-template-columns:repeat(3,1fr);padding:8px}.tb-pk-spr{width:72px;height:66px}.tb-pk-spr img{max-width:80px;max-height:72px}.tb-hov{display:none}.tb-dica{display:none}
- .tb-veu{place-items:end stretch;padding:0}.tb-bolha{width:100%;max-height:92dvh;border-radius:28px 28px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
- .tb-veu.novo .tb-bolha{animation:tbSobe .38s cubic-bezier(.3,1.1,.5,1)}@keyframes tbSobe{from{transform:translateY(100%)}}}
+@media(max-width:760px){.tb-fila{grid-template-columns:repeat(3,1fr);padding:8px}.tb-pk-spr{width:72px;height:66px}.tb-pk-spr img{max-width:80px;max-height:72px}.tb-hov{display:none!important}.tb-dica{display:none}
+ .tb-bw{place-items:end stretch;padding:0}.tb-bolha{width:100%;max-height:92dvh;border-radius:28px 28px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+ .tb-bw.novo .tb-bolha{animation:tbSobe .38s cubic-bezier(.3,1.1,.5,1)}@keyframes tbSobe{from{transform:translateY(100%)}}}
 /* ===== seletor do teambuilder ===== */
 .pk{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:6px 10px;border-radius:12px;background:var(--chip);border:1px solid var(--line);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:border-color .2s,background .2s}
 .pk:hover{border-color:var(--acc)}.pk>.ti{margin-left:auto;color:var(--soft);flex:none}
@@ -598,7 +598,7 @@ body.sel-aberto{overflow:hidden}
 
 <dialog id="dlg"><div class="card"><div id="dlgTx" style="white-space:pre-wrap"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn-liq mag" data-liq="999" onclick="dlg.close()">OK</button></div></div></dialog>
 
-<script src="liquido.js" defer></script>
+<script src="liquido.js?v=2" defer></script>
 <script>window.exports={}</script>
 <script src="https://play.pokemonshowdown.com/data/pokedex.js"></script>
 <script src="https://play.pokemonshowdown.com/data/moves.js"></script>
@@ -838,18 +838,24 @@ const itemIco=n=>{const it=ITM[id(n)];if(!it)return '<span class="iico vazio"><s
 /* Teambuilder: fila dos 6 em vidro; passar o mouse mostra o resumo, clicar abre a bolha de vidro para editar */
 let tbAberto=-1,tbNovo=false;
 function tbResumo(s,L){const d=DEX[id(s.especie)]||{},ne=NATE[s.nat]||[],M=L===50?260:520,H=window.habTxt?habTxt(s.hab):{nome:s.hab};
- return `<span class="tb-hov vidro" aria-hidden="true">
+ return `<template class="tb-res">
   <span class="th-l">${itemIco(s.item)}<b>${esc(s.item||'Sem item')}</b></span>
   <span class="th-l"><small>Habilidade</small><b>${esc(H.nome||'—')}</b></span>
   <span class="th-l"><small>Natureza</small><b>${esc(s.nat||'Neutra')}</b>${ne.length?`<i class="mais">+${STN[ne[0]]}</i><i class="menos">−${STN[ne[1]]}</i>`:''}</span>
   <span class="th-mv">${[0,1,2,3].map(j=>{const m=MOV[id(s.golpes[j]||'')];return `<span style="--tc:${m?TCOR[m.type]:'var(--line)'}">${m?esc(m.name):'—'}</span>`}).join('')}</span>
-  <span class="th-st">${ST.map(k=>{const v=calcStat(s,k,L);return `<span class="${ne[0]===k?'mais':ne[1]===k?'menos':''}"><small>${STN[k]}</small><i><u style="width:${Math.min(100,v/M*100)}%"></u></i><b>${v}</b></span>`}).join('')}</span>
- </span>`}
+  <span class="th-st" style="--c1:${TCOR[(d.types||[])[0]]||'#888'}">${ST.map(k=>{const v=calcStat(s,k,L);return `<span class="${ne[0]===k?'mais':ne[1]===k?'menos':''}"><small>${STN[k]}</small><i><u style="width:${Math.min(100,v/M*100)}%"></u></i><b>${v}</b></span>`}).join('')}</span>
+ </template>`}
 function tbDesenha(time,CART,L0){
- $('#mCartas').innerHTML=`<div class="tb-fila vidro" data-liq="26">${time.map((s,i)=>s?`<button class="tb-pk" data-abre="${i}" style="--c1:${TCOR[(DEX[id(s.especie)]||{}).types?.[0]]||'#888'}" aria-label="Editar ${esc(s.especie)}"><span class="tb-pk-spr"><img src="${SPR}ani/${sid(s.especie)}.gif" alt="" onerror="this.onerror=null;this.src='${SPR}gen5/${sid(s.especie)}.png'"></span><b>${esc(s.especie)}</b>${tbResumo(s,+s.nivel||L0)}</button>`:`<button class="tb-pk vazio" data-add="${i}" aria-label="Adicionar Pokémon"><span class="tb-pk-spr"><span class="ti ti-plus"></span></span><b>Adicionar</b></button>`).join('')}</div>
+ $('#mCartas').innerHTML=`<div class="tb-fila vidro" data-liq="26" data-liq-forte>${time.map((s,i)=>s?`<button class="tb-pk mag" data-abre="${i}" style="--c1:${TCOR[(DEX[id(s.especie)]||{}).types?.[0]]||'#888'}" aria-label="Editar ${esc(s.especie)}"><span class="tb-pk-spr"><img src="${SPR}ani/${sid(s.especie)}.gif" alt="" onerror="this.onerror=null;this.src='${SPR}gen5/${sid(s.especie)}.png'"></span><b>${esc(s.especie)}</b>${tbResumo(s,+s.nivel||L0)}</button>`:`<button class="tb-pk vazio" data-add="${i}" aria-label="Adicionar Pokémon"><span class="tb-pk-spr"><span class="ti ti-plus"></span></span><b>Adicionar</b></button>`).join('')}</div>
  <p class="tb-dica"><span class="ti ti-hand-click"></span>Passe o mouse para ver o resumo e clique para editar.</p>`+
- (tbAberto>=0&&time[tbAberto]?`<div class="tb-veu${tbNovo?' novo':''}" data-tbx><div class="tb-bolha vidro" data-liq="28" role="dialog" aria-modal="true" aria-label="Editar ${esc(time[tbAberto].especie)}"><button class="tb-fecha" data-tbx aria-label="Fechar"><span class="ti ti-x"></span></button>${CART[tbAberto]}</div></div>`:'');
+ `<div class="tb-hov vidro" id="tbHov" data-liq="18" data-liq-forte aria-hidden="true"></div>`+
+ (tbAberto>=0&&time[tbAberto]?`<div class="tb-veu${tbNovo?' novo':''}" data-tbx></div><div class="tb-bw${tbNovo?' novo':''}"><div class="tb-bolha vidro" data-liq="28" data-liq-forte role="dialog" aria-modal="true" aria-label="Editar ${esc(time[tbAberto].especie)}"><button class="tb-fecha" data-tbx aria-label="Fechar"><span class="ti ti-x"></span></button>${CART[tbAberto]}</div></div>`:'');
  tbNovo=false;document.body.classList.toggle('tb-aberto',tbAberto>=0&&!!time[tbAberto])}
+/* resumo: uma bolha só, fora da fila (vidro dentro de vidro não refrata), posicionada no Pokémon do mouse */
+$('#mCartas').addEventListener('pointerover',e=>{const b=e.target.closest('.tb-pk[data-abre]'),h=$('#tbHov');if(!b||!h||e.pointerType==='touch')return;
+ h.innerHTML=b.querySelector('.tb-res').innerHTML;const m=$('#mCartas').getBoundingClientRect(),r=b.getBoundingClientRect(),w=260;
+ h.style.left=Math.max(0,Math.min(m.width-w,r.left-m.left+r.width/2-w/2))+'px';h.style.top=(r.bottom-m.top+8)+'px';h.classList.add('on')});
+$('#mCartas').addEventListener('pointerout',e=>{const b=e.target.closest('.tb-pk[data-abre]');if(b&&!b.contains(e.relatedTarget))$('#tbHov')?.classList.remove('on')});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&tbAberto>=0&&$('#seletor')?.hidden!==false){tbAberto=-1;desenharCartas()}});
 function calcStat(s,k,L,ev0){const bs=(DEX[id(s.especie)]||{}).baseStats||{},ne=NATE[s.nat]||[],b=bs[k]||0,iv=s.ivs[k]??31,ev=ev0?0:+s.evs[k]||0,x=Math.floor((2*b+iv+Math.floor(ev/4))*L/100);return k==='hp'?(b===1?1:x+L+10):Math.floor((x+5)*(ne[0]===k?1.1:ne[1]===k?.9:1))}
 function desenharCartas(){if(edit<0)return;const time=atual();while(time.length<6)time.push(null);

@@ -53,11 +53,11 @@
     cx.putImageData(im, 0, 0);
     return c.toDataURL();
   }
-  function filtro(w, h, r) {
+  function filtro(w, h, r, forte) {
     w = Math.round(w); h = Math.round(h); r = Math.min(Math.round(r), Math.floor(Math.min(w, h) / 2));
-    const chave = w + 'x' + h + 'x' + r;
+    const chave = w + 'x' + h + 'x' + r + (forte ? 'f' : '');
     if (cache.has(chave)) return cache.get(chave);
-    const fid = 'liq-' + chave, bezel = Math.min(Math.min(w, h) * .42, 34), s = Math.min(70, Math.max(18, Math.min(w, h) * .55));
+    const fid = 'liq-' + chave, bezel = forte ? Math.min(Math.min(w, h) * .5, 80) : Math.min(Math.min(w, h) * .42, 34), s = forte ? Math.min(170, Math.max(50, Math.min(w, h) * .95)) : Math.min(70, Math.max(18, Math.min(w, h) * .55));
     const ns = 'http://www.w3.org/2000/svg';
     svg.insertAdjacentHTML('beforeend', `<filter id="${fid}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
       <feImage href="${mapa(w, h, r, bezel)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/>
@@ -76,7 +76,7 @@
     if (!H.classList.contains('refr')) { el.style.removeProperty('--liq-url'); return }
     const b = el.getBoundingClientRect(); if (b.width < 8 || b.height < 8) return;
     const r = parseFloat(el.dataset.liq) || parseFloat(getComputedStyle(el).borderTopLeftRadius) || 20;
-    el.style.setProperty('--liq-url', `url(#${filtro(b.width, b.height, r)})`);
+    el.style.setProperty('--liq-url', `url(#${filtro(b.width, b.height, r, 'liqForte' in el.dataset)})`);
   }
   const ro = new ResizeObserver(es => { for (const e of es) lente(e.target) });
   const vistos = new WeakSet();
