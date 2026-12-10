@@ -1141,7 +1141,7 @@ $("#view").addEventListener("input",e=>{
  if(e.target.closest("#a-p,#a-n,#a-k,#a-sp"))calcAcc();
  const ei=e.target.dataset.ev2,en=e.target.dataset.en;if(ei!==undefined){evs[ei][1]=e.target.value;atualizaEv()}if(en!==undefined)evs[en][0]=e.target.value;
 });
-$("#view").addEventListener("change",e=>{if(e.target.matches("select,input[type=checkbox]")){calcVel();calcAcc()}});
+$("#view").addEventListener("change",e=>{if(e.target.matches("select,input[type=checkbox]")&&$("#sp-a")){calcVel();calcAcc()}});
 $("#view").addEventListener("click",e=>{
  const t=e.target.closest("[data-ct]");if(t){ct=t.dataset.ct;go(true);return}
  const a=e.target.closest("[data-acc]");if(a){$("#a-p").value=a.dataset.acc;calcAcc();return}

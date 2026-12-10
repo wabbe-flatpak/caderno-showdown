@@ -554,6 +554,26 @@ body.tb-aberto{overflow:hidden}
 #mCartas .stb:hover i.add::after,#mCartas .st.arrastando .stb i.add::after{transform:translateY(-50%) scale(1.35)}
 #mCartas .st-cab span:nth-child(2)::before{content:"\2194\FE0E";margin-right:4px;display:inline-block;animation:tbPuxa 1.6s ease-in-out infinite}
 @keyframes tbPuxa{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+
+/* ===== lobby montável: 3 colunas, painéis arrastáveis entre elas, divisórias e alturas ajustáveis ===== */
+.lb-col{display:grid;gap:12px;align-content:start;min-width:0;min-height:80px}
+[data-p]{position:relative}
+.lb-grip{position:absolute;top:5px;left:50%;translate:-50% 0;width:44px;height:14px;border-radius:999px;border:0;padding:0;z-index:3;cursor:grab!important;touch-action:none;
+ background:radial-gradient(circle,rgb(255 255 255/.55) 1.3px,transparent 1.8px) 0 50%/8px 8px repeat-x;opacity:0;transition:opacity .2s}
+[data-p]:hover>.lb-grip,.lb-grip:focus-visible{opacity:.8}.lb-grip:hover{opacity:1;background-color:rgb(255 255 255/.08)}
+.lb-voando{position:fixed!important;z-index:80;pointer-events:none;opacity:.88;rotate:1deg;box-shadow:0 30px 60px -20px rgb(0 0 0/.8)!important}
+.lb-ph{border:2px dashed rgb(255 214 10/.6);border-radius:20px;background:rgb(255 214 10/.05)}
+.lb-col.vazia::after{content:"Arraste painéis para cá";display:grid;place-items:center;min-height:120px;border:2px dashed rgb(255 255 255/.12);border-radius:20px;color:var(--soft);font-size:13px}
+.lb-split{display:none}
+.lb-reset{grid-column:1/-1;justify-self:end;background:none;border:0;color:var(--soft);font-size:12px;cursor:pointer;padding:2px 6px}.lb-reset:hover{color:#ffd60a}
+.lb-chat{resize:vertical;overflow:hidden;min-height:220px;max-height:calc(100dvh - 120px)}
+@media(min-width:900px){
+ #vLobby.lobby{grid-template-columns:var(--c0,400px) 10px minmax(280px,1fr) 10px var(--c2,minmax(280px,.55fr));gap:14px 4px}
+ .lb-split{display:block;align-self:stretch;cursor:col-resize;border-radius:4px;position:relative}
+ .lb-split::after{content:"";position:absolute;inset:0 4px;border-radius:2px;background:rgb(255 255 255/.06);transition:background .2s}
+ .lb-split:hover::after,.lb-split.on::after{background:#ffd60a}
+ .lb-col .lb-chat{height:var(--chH,520px)}
+}
 /* ===== player de música: bolha de vidro (mesma lente do HUD) que dá pra arrastar pra qualquer canto ===== */
 .mp{position:fixed;z-index:70;width:300px;padding:10px 12px 12px;border-radius:24px;display:grid;gap:8px;touch-action:none;user-select:none;color:var(--ink)}
 .mp.min{width:auto;padding:8px 10px}.mp.min .mp-ctl,.mp.min .mp-bar{display:none}
@@ -654,7 +674,7 @@ body.sel-aberto{overflow:hidden}
 <!-- ===== LOBBY ===== -->
 <section id="vLobby" class="hide lobby">
  <div class="lb-esq">
-  <div class="card lb-bat">
+  <div class="card lb-bat" data-p="bat">
    <h2>Batalha</h2>
    <div class="fmts" id="destaques"></div>
    <label class="fld"><span>Todos os formatos</span><select id="fmtSel"></select></label>
@@ -663,13 +683,13 @@ body.sel-aberto{overflow:hidden}
    <div class="tlist" id="lobbyTimes"></div>
    <button class="btn-liq jogar" data-liq="999" id="bBuscar"><span class="ti ti-search"></span>Procurar partida</button><span class="soft" id="buscaTx"></span>
   </div>
-  <div class="card hide" id="desafios"></div>
-  <div class="card lb-des"><b>Desafiar alguém</b><div class="row" style="flex-wrap:nowrap"><input id="dNome" placeholder="Nome do usuário"><button class="btn" id="bDesafiar"><span class="ti ti-swords"></span>Desafiar</button></div><p class="note">Usa o formato e o time escolhidos acima.</p></div>
-  <a class="lb-site" href="./"><span class="ti ti-world"></span>Orbe Showdown: perfil, guia e estatísticas<span class="ti ti-arrow-up-right"></span></a>
+  <div class="card hide" id="desafios" data-p="desafios"></div>
+  <div class="card lb-des" data-p="des"><b>Desafiar alguém</b><div class="row" style="flex-wrap:nowrap"><input id="dNome" placeholder="Nome do usuário"><button class="btn" id="bDesafiar"><span class="ti ti-swords"></span>Desafiar</button></div><p class="note">Usa o formato e o time escolhidos acima.</p></div>
+  <a class="lb-site" href="./" data-p="site"><span class="ti ti-world"></span>Orbe Showdown: perfil, guia e estatísticas<span class="ti ti-arrow-up-right"></span></a>
  </div>
  <div class="lb-dir">
- <div class="card lb-vivo"><div class="lb-tcab"><b><span class="ti ti-broadcast"></span> Ao vivo no formato</b><button class="btn sm" id="vivoAtt" aria-label="Atualizar"><span class="ti ti-refresh"></span></button></div><div class="lb-vlista" id="vivoL"><p class="soft">Carregando…</p></div></div>
- <div class="card lb-chat">
+ <div class="card lb-vivo" data-p="vivo"><div class="lb-tcab"><b><span class="ti ti-broadcast"></span> Ao vivo no formato</b><button class="btn sm" id="vivoAtt" aria-label="Atualizar"><span class="ti ti-refresh"></span></button></div><div class="lb-vlista" id="vivoL"><p class="soft">Carregando…</p></div></div>
+ <div class="card lb-chat" data-p="chat">
   <div class="lb-abas" id="chAbas" role="tablist"></div>
   <div class="lb-msgs" id="chMsgs" aria-live="polite"></div>
   <form class="lb-env" id="chForm"><input id="chTx" placeholder="Escreva no chat…" autocomplete="off"><button class="btn" aria-label="Enviar"><span class="ti ti-send"></span></button></form>
@@ -991,6 +1011,45 @@ function vivoDesenha(j){const R=Object.entries((j&&j.rooms)||{}).sort((a,b)=>(b[
  $('#vivoL').innerHTML=R.length?R.map(([r,x])=>`<a href="https://play.pokemonshowdown.com/${esc(r)}" target="_blank" rel="noopener" title="Assistir no Showdown"><b>${esc(x.p1||'?')}<span class="vs">vs</span>${esc(x.p2||'?')}</b>${x.minElo?`<small>${x.minElo}+</small>`:''}<span class="ti ti-eye"></span></a>`).join(''):'<p class="soft">Ninguém jogando esse formato agora.</p>'}
 $('#vivoAtt').onclick=vivoPede;setInterval(()=>{if(!$('#vLobby').classList.contains('hide')&&!document.hidden)vivoPede()},30000);
 
+
+/* ---------- lobby montável (tipo painéis do Photoshop): arraste pelo puxador no topo de cada painel ---------- */
+(()=>{const S=$('#vLobby'),K='orbe-lobby-layout',PAD=[['bat','desafios','des','site'],['chat'],['vivo']];
+ const P={};S.querySelectorAll('[data-p]').forEach(el=>{P[el.dataset.p]=el;const g=document.createElement('button');g.className='lb-grip';g.type='button';g.title='Arraste para mover este painel';g.setAttribute('aria-label','Mover painel');el.prepend(g)});
+ S.innerHTML='';const C=[0,1,2].map(i=>{const c=document.createElement('div');c.className='lb-col';c.dataset.col=i;return c});
+ const sp=i=>{const d=document.createElement('div');d.className='lb-split';d.dataset.s=i;d.title='Arraste para mudar a largura';return d};
+ const rs=document.createElement('button');rs.className='lb-reset';rs.type='button';rs.innerHTML='<span class="ti ti-layout-columns"></span> Restaurar layout';
+ S.append(C[0],sp(0),C[1],sp(1),C[2],rs);
+ const le=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return {}}};
+ function monta(){const L=le(),cols=L.cols||PAD,usados=new Set();
+  cols.forEach((ids,i)=>ids.forEach(id=>{if(P[id]&&!usados.has(id)){C[i].append(P[id]);usados.add(id)}}));
+  PAD.forEach((ids,i)=>ids.forEach(id=>{if(!usados.has(id))C[i].append(P[id])}));
+  S.style.setProperty('--c0',L.c0?L.c0+'px':'');S.style.setProperty('--c2',L.c2?L.c2+'px':'');if(L.chH)S.style.setProperty('--chH',L.chH+'px');else S.style.removeProperty('--chH');vazias()}
+ const vazias=()=>C.forEach(c=>c.classList.toggle('vazia',!c.querySelector('[data-p]:not(.hide)')));
+ const salva=o=>localStorage.setItem(K,JSON.stringify({...le(),cols:C.map(c=>[...c.querySelectorAll(':scope>[data-p]')].map(e=>e.dataset.p)),...o}));
+ monta();new MutationObserver(vazias).observe(S,{subtree:true,attributes:true,attributeFilter:['class']});
+ rs.onclick=()=>{localStorage.removeItem(K);monta()};
+ /* arrastar painel */
+ let ar=null;
+ S.addEventListener('click',e=>{if(e.target.closest('.lb-grip'))e.preventDefault()},true);
+ S.addEventListener('pointerdown',e=>{const g=e.target.closest('.lb-grip');if(!g)return;e.preventDefault();
+  const el=g.parentElement,r=el.getBoundingClientRect(),ph=document.createElement('div');ph.className='lb-ph';ph.style.height=r.height+'px';el.before(ph);
+  ar={el,ph,dx:e.clientX-r.left,dy:e.clientY-r.top};el.classList.add('lb-voando');el.style.width=r.width+'px';el.style.left=r.left+'px';el.style.top=r.top+'px';g.setPointerCapture(e.pointerId)});
+ S.addEventListener('pointermove',e=>{if(!ar)return;ar.el.style.left=(e.clientX-ar.dx)+'px';ar.el.style.top=(e.clientY-ar.dy)+'px';
+  const col=C.find(c=>{const r=c.getBoundingClientRect();return e.clientX>=r.left-8&&e.clientX<=r.right+8})||(e.clientX<C[1].getBoundingClientRect().left?C[0]:C[2]);
+  const irmaos=[...col.querySelectorAll(':scope>[data-p]:not(.lb-voando):not(.hide)')],dep=irmaos.find(x=>{const r=x.getBoundingClientRect();return e.clientY<r.top+r.height/2});
+  dep?dep.before(ar.ph):col.append(ar.ph)});
+ const solta=()=>{if(!ar)return;const {el,ph}=ar;ar=null;ph.replaceWith(el);el.classList.remove('lb-voando');el.style.width=el.style.left=el.style.top='';vazias();salva({})};
+ S.addEventListener('pointerup',solta);S.addEventListener('pointercancel',solta);
+ /* divisórias: largura das colunas da esquerda e da direita */
+ let dv=null;
+ S.addEventListener('pointerdown',e=>{const d=e.target.closest('.lb-split');if(!d)return;dv=d;d.classList.add('on');d.setPointerCapture(e.pointerId)});
+ S.addEventListener('pointermove',e=>{if(!dv)return;const r=S.getBoundingClientRect(),lim=v=>Math.round(Math.max(260,Math.min(r.width*.45,v)));
+  if(dv.dataset.s==='0')S.style.setProperty('--c0',lim(e.clientX-r.left)+'px');else S.style.setProperty('--c2',lim(r.right-e.clientX)+'px')});
+ const fimDv=()=>{if(!dv)return;dv.classList.remove('on');const s=dv.dataset.s;dv=null;const v=parseFloat(S.style.getPropertyValue(s==='0'?'--c0':'--c2'));if(v)salva(s==='0'?{c0:v}:{c2:v})};
+ S.addEventListener('pointerup',fimDv);S.addEventListener('pointercancel',fimDv);
+ /* altura do chat (puxador no canto de baixo) fica salva */
+ let tq;new ResizeObserver(()=>{if(!P.chat.style.height)return;clearTimeout(tq);tq=setTimeout(()=>{const h=Math.round(P.chat.getBoundingClientRect().height);S.style.setProperty('--chH',h+'px');P.chat.style.height='';salva({chH:h})},400)}).observe(P.chat);
+})();
 /* ---------- player de música: mostra e controla o que está tocando no PC (Spotify, YouTube Music, navegador…)
    via o programinha pc/orbe-musica.ps1, que responde em http://localhost:8791. Arrastável; a posição fica salva. ---------- */
 (()=>{const API='http://localhost:8791',fone=matchMedia('(pointer:coarse)').matches;
