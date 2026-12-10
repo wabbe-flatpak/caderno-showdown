@@ -907,7 +907,7 @@ const duelo=p=>{const eu=p.time_eu||(p.data==="09/12"&&p.conta==="walbbeerr"?D.t
  return `<div class="duelo">${tem?`<div><span class="lb">${p.conta==="Claude"?"Claude":"walbbeerr"}</span>${mons(eu)}</div>`:""}${p.time_op?`<div><span class="lb">${tem?"vs ":""}${esc((p.op||"").replace(/ \(\d+\)$/,""))}</span>${mons(p.time_op)}</div>`:""}</div>`};
 const cardPt=(p,i)=>`<article class="pt glass r${p.res}"><i class="faixa" aria-hidden="true"></i>
  <div class="pt-h"><span class="res ${p.res==="?"?"Q":p.res}">${p.res==="V"?"Vitória":p.res==="D"?"Derrota":"Resultado ?"}</span><strong>x ${esc(p.op)}</strong>${(d=>d==null?"":`<span class="dl ${d>=0?"up":"dn"}" title="Rating">${d>=0?"+":""}${d}</span>`)(dlt(p))}${p.vivo?'<span class="vivo" title="Lido agora do Showdown">ao vivo</span>':""}</div>
- <div class="pt-m"><span><i class="ti ti-user"></i>${esc(conta(p))}</span><span><i class="ti ti-calendar"></i>${esc(p.data)}</span>${p.t?`<span><i class="ti ti-clock"></i>${new Date(p.t*1000).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</span>`:""}${p.rating?`<span><i class="ti ti-chart-line"></i>${esc(p.rating)}</span>`:""}</div>
+ <div class="pt-m"><span><i class="ti ti-user"></i>${esc(conta(p))}</span><span class="pt-fmt"><i class="ti ti-tournament"></i>${esc(fmtP(p))}</span><span><i class="ti ti-calendar"></i>${esc(p.data)}</span>${p.t?`<span><i class="ti ti-clock"></i>${new Date(p.t*1000).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</span>`:""}${p.rating?`<span><i class="ti ti-chart-line"></i>${esc(p.rating)}</span>`:""}</div>
  ${duelo(p)}
  <p>${esc(p.destaque)}</p>
  <div class="row"><button class="btn-liq sm mag" data-liq="999" data-sh="${i}"><i class="ti ti-share"></i>Compartilhar</button>${p.replay?`<a class="btn g sm" href="${esc(p.replay)}" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>Showdown</a><button class="btn g sm" data-rp="${i}"><i class="ti ti-player-play"></i>Ver aqui</button>`:""}</div>
@@ -930,7 +930,8 @@ document.addEventListener("click",e=>{
 function meusTimes(){let ts=null;try{ts=JSON.parse(localStorage.getItem("orbe-times")||"null")}catch(e){}
  if(!ts||!ts.length)return [{nome:"Claude Sol Chuva",fmt:"Doubles Ubers",mons:D.times[0].mons}];
  return ts.map(x=>({nome:x.nome,fmt:(x.formato||"").replace(/^gen9/,"").replace("doublesubers","Doubles Ubers"),mons:(x.texto||"").replace(/\r/g,"").split(/\n\s*\n/).map(b=>{let l=(b.trim().split("\n")[0]||"").split(" @ ")[0].replace(/ \((M|F)\)$/,"");const m=l.match(/\(([^()]+)\)$/);return (m?m[1]:l).trim().toLowerCase().replace(/[^a-z0-9-]/g,"")}).filter(Boolean)}))}
-let filtro="todas",filtroMon="";
+let filtro="todas",filtroMon="",filtroFmt=localStorage.getItem("orbe-filtro-fmt")||"";
+const fmtP=p=>p.fmt||"Doubles Ubers";
 const V={
 inicio(){
  const [cv,cd]=cont(P.filter(p=>p.conta==="Claude"));
@@ -958,10 +959,11 @@ inicio(){
 },
 partidas(){
  const f=[["todas","Todas"],["walbbeerr","walbbeerr"],["Claude","Claude"],["V","Vitórias"],["D","Derrotas"]];
- const lista=P.map((p,i)=>[p,i]).filter(([p])=>(filtro==="todas"||p.conta===filtro||p.res===filtro)&&(!filtroMon||(p.time_op||[]).includes(filtroMon)));
+ const lista=P.map((p,i)=>[p,i]).filter(([p])=>(filtro==="todas"||p.conta===filtro||p.res===filtro)&&(!filtroMon||(p.time_op||[]).includes(filtroMon))&&(!filtroFmt||fmtP(p)===filtroFmt));
+ const fmts=Object.entries(P.reduce((o,p)=>(o[fmtP(p)]=(o[fmtP(p)]||0)+1,o),{})).sort((a,b)=>b[1]-a[1]);
  const opMons=[...new Set(P.flatMap(p=>p.time_op||[]))].sort();
  return `<h1 style="margin-bottom:6px">Partidas</h1><p class="note" style="margin-bottom:12px">${liveOk?"Replays das duas contas lidos agora do Showdown, mais o histórico anotado. Só aparecem partidas com replay salvo.":local?"Carregando os replays do Showdown...":"No site do GitHub esta lista se atualiza sozinha com os replays do Showdown."}${liveErr?" "+esc(liveErr):""}</p>${estatisticas()}${ameacas()}<div class="filtros">${f.map(([k,n])=>`<button data-f="${k}" class="${filtro===k?"on":""}">${n}</button>`).join("")}</div>
- <div class="fmon"><label class="note" for="fm-s">Contra o Pokémon</label><select id="fm-s"><option value="">Qualquer um</option>${opMons.map(m=>`<option${m===filtroMon?" selected":""}>${esc(m)}</option>`).join("")}</select>${filtroMon?`<span class="soft">${lista.length} partida(s)</span>`:""}</div>
+ <div class="fmon"><label class="note" for="ff-s">Formato</label><select id="ff-s"><option value="">Todos (${P.length})</option>${fmts.map(([f,n])=>`<option value="${esc(f)}"${f===filtroFmt?" selected":""}>${esc(f)} (${n})</option>`).join("")}</select><label class="note" for="fm-s">Contra o Pokémon</label><select id="fm-s"><option value="">Qualquer um</option>${opMons.map(m=>`<option${m===filtroMon?" selected":""}>${esc(m)}</option>`).join("")}</select>${filtroMon||filtroFmt?`<span class="soft">${lista.length} partida(s)</span>`:""}</div>
  <div class="lista">${lista.map(([p,i])=>cardPt(p,i)).join("")||'<p class="soft">Nenhuma partida nesse filtro.</p>'}</div>
  <h2 style="margin:26px 0 12px">Histórico dos times</h2><div class="grid2">${D.times.map(t=>`<div class="tm glass"><h3>${esc(t.nome)}</h3><p class="note">${esc(t.sub)}</p>${mons(t.mons)}</div>`).join("")}</div>
  <details class="doc glass" style="margin-top:12px"><summary><b>Notas dos times</b></summary>${D.timesHtml}</details>`;
@@ -1037,12 +1039,14 @@ async function carregarAoVivo(){
  try{
   const [rs,reps]=await Promise.all([
    Promise.all(CONTAS.map(([id])=>j(`https://pokemonshowdown.com/users/${id}.json`).then(d=>[id,d.ratings&&d.ratings[FMT]]).catch(()=>[id,null]))),
-   Promise.all(CONTAS.map(([id])=>j(`https://replay.pokemonshowdown.com/search.json?user=${id}&format=${FMT}`).catch(()=>[])))]);
+   /* todos os formatos (mais recentes) + Doubles Ubers (mais antigos desse formato) */
+   Promise.all(CONTAS.map(([id])=>Promise.all([j(`https://replay.pokemonshowdown.com/search.json?user=${id}`).catch(()=>[]),j(`https://replay.pokemonshowdown.com/search.json?user=${id}&format=${FMT}`).catch(()=>[])]).then(([a,b])=>a.concat(b))))]);
   for(const [id,r] of rs)if(r)R[id]=r;
   const vistos=new Set,lista=[];
   reps.forEach((arr,k)=>arr.forEach(x=>{if(!vistos.has(x.id)){vistos.add(x.id);lista.push([x,CONTAS[k]])}}));
   lista.sort((a,b)=>b[0].uploadtime-a[0].uploadtime);
-  const det=await Promise.all(lista.slice(0,24).map(([x,c])=>j(`https://replay.pokemonshowdown.com/${x.id}.json`).then(d=>[x,c,d]).catch(()=>[x,c,null])));
+  let CR={};try{CR=JSON.parse(localStorage.getItem("orbe-replays-v1"))||{}}catch(e){}
+  const det=await Promise.all(lista.slice(0,150).map(([x,c])=>CR[x.id]?[x,c,{log:CR[x.id]}]:j(`https://replay.pokemonshowdown.com/${x.id}.json`).then(d=>[x,c,d]).catch(()=>[x,c,null])));
   const vivos=det.map(([x,[id,nome],d])=>{
    const eu=x.players.find(p=>sid(p).replace(/-/g,"")===id)||nome,op=x.players.find(p=>p!==eu)||"?";
    const log=d?d.log:"";const win=(log.match(/\|win\|(.+)/)||[])[1]||"";
@@ -1051,11 +1055,14 @@ async function carregarAoVivo(){
    const meu=lado?[...log.matchAll(new RegExp("\\|poke\\|"+(lado==="p1"?"p2":"p1")+"\\|([^,|]+)","g"))].map(m=>m[1]):[];
    const rat=(log.match(new RegExp(eu.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"'s rating: (\\d+) &rarr; <strong>(\\d+)</strong>"))||[]);
    const dt=new Date(x.uploadtime*1000);
-   return {vivo:1,t:x.uploadtime,data:String(dt.getDate()).padStart(2,"0")+"/"+String(dt.getMonth()+1).padStart(2,"0"),conta:id==="walbbeerr"?"walbbeerr":"Claude",
+   return {vivo:1,t:x.uploadtime,fmt:String(x.format||"").replace(/^\[Gen \d+[^\]]*\]\s*/,""),data:String(dt.getDate()).padStart(2,"0")+"/"+String(dt.getMonth()+1).padStart(2,"0"),conta:id==="walbbeerr"?"walbbeerr":"Claude",
     op:op+(x.rating?` (${x.rating})`:""),res:win?(win===eu?"V":"D"):"?",rating:rat[1]?`${rat[1]} → ${rat[2]}`:"",
     time_op:time.map(sid),time_eu:meu.map(sid),destaque:d?`${(log.match(/\|turn\|(\d+)/g)||[]).length} turnos · replay salvo no Showdown`:"Replay salvo no Showdown",
     replay:"https://replay.pokemonshowdown.com/"+x.id};
   });
+  /* guarda só as linhas que a lista usa (jogadores, time, vencedor, turnos, rating) */
+  for(const [x,,d] of det)if(d&&!CR[x.id])CR[x.id]=d.log.split("\n").filter(l=>/^\|(player|poke|win|turn)\||rating:/.test(l)).join("\n");
+  try{localStorage.setItem("orbe-replays-v1",JSON.stringify(CR))}catch(e){}
   const ids=new Set(vivos.map(v=>v.replay));
   const tk=p=>p.t||(m=>m?new Date(2026,+m[2]-1,+m[1],23,59).getTime()/1000:0)(/(\d\d)\/(\d\d)/.exec(p.data));
   P=vivos.concat(D.partidas.filter(p=>!ids.has(p.replay))).map((p,i)=>[p,i]).sort((x,y)=>tk(y[0])-tk(x[0])||x[1]-y[1]).map(x=>x[0]);
@@ -1128,7 +1135,7 @@ function ligaCalc(){
   for(const [k,m] of [["a",a.a],["b",a.b]])if(m){const sel=$("#sp-"+k);sel.value=BASES[m.nome]?m.nome:"";if(!BASES[m.nome])$("#sb-"+k).value=m.spe}
   toast(`Analisando ${a.a?.nome||"?"} x ${a.b?.nome||"?"}`)}}catch(e){}calcVel();calcAcc();calcEv();
 }
-$("#view").addEventListener("change",e=>{if(e.target.id==="fm-s"){filtroMon=e.target.value;go(true)}});
+$("#view").addEventListener("change",e=>{if(e.target.id==="fm-s"){filtroMon=e.target.value;go(true)}if(e.target.id==="ff-s"){filtroFmt=e.target.value;localStorage.setItem("orbe-filtro-fmt",filtroFmt);go(true)}});
 $("#view").addEventListener("input",e=>{
  if(e.target.closest("#sp-a,#sp-b,[id^=sb-],[id^=se-],[id^=si-],[id^=sn-],[id^=sg-],[id^=sx-]"))calcVel();
  if(e.target.closest("#a-p,#a-n,#a-k,#a-sp"))calcAcc();
@@ -1234,7 +1241,7 @@ $("#view").addEventListener("pointerleave",()=>{document.querySelectorAll(".gtip
 /* ameaças: o que mais aparece nas derrotas */
 /* estatísticas: vitórias por time, por Pokémon e por rival (barras simples, % de vitória) */
 function estatisticas(){
- const base=P.filter(p=>(p.res==="V"||p.res==="D")&&(filtro==="walbbeerr"||filtro==="Claude"?p.conta===filtro:true));if(base.length<3)return "";
+ const base=P.filter(p=>(p.res==="V"||p.res==="D")&&(!filtroFmt||fmtP(p)===filtroFmt)&&(filtro==="walbbeerr"||filtro==="Claude"?p.conta===filtro:true));if(base.length<3)return "";
  const ts=meusTimes().concat(D.times.map(t=>({nome:t.nome,mons:t.mons})));
  const nomeTime=eu=>{let m=null,n=0;for(const t of ts){const c=t.mons.filter(x=>eu.includes(x)).length;if(c>n){n=c;m=t.nome}}return n>=4?m:"Outros times"};
  const soma=(fn)=>{const o={};for(const p of base)for(const k of fn(p)){const x=o[k]=o[k]||{v:0,j:0};x.j++;if(p.res==="V")x.v++}return Object.entries(o)};
