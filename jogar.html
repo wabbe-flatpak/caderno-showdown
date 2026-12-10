@@ -573,7 +573,14 @@ body.tb-aberto{overflow:hidden}
  .lb-split{display:block;align-self:stretch;cursor:col-resize;border-radius:4px;position:relative}
  .lb-split::after{content:"";position:absolute;inset:0 4px;border-radius:2px;background:rgb(255 255 255/.06);transition:background .2s}
  .lb-split:hover::after,.lb-split.on::after{background:#ffd60a}
- .lb-col .lb-chat{height:var(--chH,520px)}
+ .lb-col .lb-chat{height:var(--chH,100%)}
+ /* lobby cabe na janela: a página não rola, cada coluna rola sozinha */
+ body:has(#vLobby:not(.hide)){overflow:hidden}body:has(#vLobby:not(.hide)) main.wrap{padding-bottom:0!important}
+ #vLobby.lobby{height:calc(100dvh - var(--lbTop,80px) - 14px);grid-template-rows:minmax(0,1fr) auto;align-items:stretch}
+ .lb-col{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:2px 4px 2px 2px;min-height:0}
+ .lb-col .lb-chat{max-height:100%}
+ body.tem-mp .lb-col[data-col="2"]{padding-bottom:calc(var(--mpH,96px) + 20px)}
+ .lb-split{min-height:0}
 }
 /* ===== player de música: cartão de vidro líquido (lente do HUD), capa à esquerda, arrastável ===== */
 .mp{position:fixed;z-index:70;width:440px;max-width:calc(100vw - 16px);padding:14px;border-radius:30px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;touch-action:none;user-select:none;cursor:grab;color:#f6f3e6;--soft:rgb(246 243 230/.7)}
@@ -1040,6 +1047,8 @@ $('#vivoAtt').onclick=vivoPede;setInterval(()=>{if(!$('#vLobby').classList.conta
  const salva=o=>localStorage.setItem(K,JSON.stringify({...le(),cols:C.map(c=>[...c.querySelectorAll(':scope>[data-p]')].map(e=>e.dataset.p)),...o}));
  monta();new MutationObserver(vazias).observe(S,{subtree:true,attributes:true,attributeFilter:['class']});
  rs.onclick=()=>{localStorage.removeItem(K);monta()};
+ const topo=()=>{if(!S.classList.contains('hide')){scrollTo(0,0);S.style.setProperty('--lbTop',Math.round(S.getBoundingClientRect().top)+'px')}};
+ addEventListener('resize',topo);new MutationObserver(topo).observe(S,{attributes:true,attributeFilter:['class']});setTimeout(topo,0);
  /* arrastar painel */
  let ar=null;
  S.addEventListener('click',e=>{if(e.target.closest('.lb-grip'))e.preventDefault()},true);
