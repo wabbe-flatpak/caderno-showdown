@@ -70,7 +70,8 @@ main{padding-top:18px;display:grid;gap:14px}
 @media(min-width:900px){#vLobby{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
  #vLobby>.card:first-child{grid-row:span 6}
  #vLobby>.row:last-child{justify-content:flex-end}
- #vLobby #bBuscar{width:100%}#vLobby>.row:last-child{flex-direction:column;align-items:stretch}}
+ #vLobby #bBuscar{width:100%}
+#bBuscar{transition:background .2s,transform .2s}#bBuscar:hover{transform:none!important}#bBuscar:active{transform:scale(.98)!important}#vLobby>.row:last-child{flex-direction:column;align-items:stretch}}
 .fmt{text-align:left;padding:14px;border-radius:18px;background:var(--chip);border:1.5px solid transparent;display:grid;gap:4px;transition:transform .3s var(--mola)}
 .fmt:active{transform:scale(.97)}.fmt.on{border-color:var(--acc);background:var(--accbg)}
 .fmt b{font-family:Sora;font-size:14.5px}.fmt small{color:var(--soft);font-size:12px}
@@ -612,7 +613,7 @@ body.sel-aberto{overflow:hidden}
  </div>
  <div class="card hide" id="desafios"></div>
  <div class="card"><h2>Desafiar alguém</h2><div class="row" style="flex-wrap:nowrap"><input id="dNome" placeholder="Nome do usuário"><button class="btn" id="bDesafiar"><span class="ti ti-swords"></span>Desafiar</button></div><p class="note">Usa o formato e o time escolhidos acima.</p></div>
- <div class="row"><button class="btn-liq jogar prisma mag mag-forte" data-liq="999" id="bBuscar" style="min-height:58px;padding:0 30px"><span class="aura"></span><span class="ti ti-search"></span>Procurar partida</button><span class="soft" id="buscaTx"></span></div>
+ <div class="row"><button class="btn-liq jogar" data-liq="999" id="bBuscar" style="min-height:50px;padding:0 26px"><span class="ti ti-search"></span>Procurar partida</button><span class="soft" id="buscaTx"></span></div>
 </section>
 
 <!-- ===== TIMES ===== -->
