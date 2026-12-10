@@ -90,5 +90,5 @@ $('#esMin').onclick = $('#esSom').onclick = () => { minimizado = true; el.hidden
 pill.onclick = () => { minimizado = false; pill.hidden = true; el.hidden = false; luta(); };
 $('#esCancela').onclick = () => enviar('', '/cancelsearch');
 addEventListener('keydown', e => { if (e.key === 'Escape' && !el.hidden) $('#esMin').click(); });
-setInterval(() => { const quer = !!buscando && !salaAtiva; if (quer !== rodando) mostra(quer); if (rodando) relogio(); }, 400);
+setInterval(() => { const quer = !!buscando && !(salaAtiva && B[salaAtiva] && !B[salaAtiva].fim); if (quer !== rodando) mostra(quer); if (rodando) relogio(); }, 400);
 })();
