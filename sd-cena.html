@@ -67,18 +67,19 @@ html[data-t=dark] .statbar strong{color:#f6f3e6;text-shadow:#000 1px 1px 0,#000 
 .oc.sai{animation:ocSai .3s ease both}
 @keyframes ocEntra{from{opacity:0;transform:translateY(-4px)}}@keyframes ocSai{to{opacity:0}}
 /* laterais: só o rating (e o placar contra o rival), em texto */
-.ok{position:absolute;width:96px;text-align:center;color:#f6f3e6;transition:opacity .6s}
-#ohEu{left:2px;top:14px}#ohRival{right:2px;top:180px}
-.ok b{display:block;font:800 12pt Unbounded,sans-serif;line-height:1.2;font-variant-numeric:tabular-nums;filter:drop-shadow(0 1px 1px rgb(0 0 0/.6));transition:color .6s}
-.ok .dl{font:800 7.5pt Manrope,sans-serif}.ok .dl.up{color:#5dff8a}.ok .dl.dn{color:#ff7a7a}
-.ok .vs{font:700 7.5pt Manrope,sans-serif;opacity:.85;filter:drop-shadow(0 1px 1px rgb(0 0 0/.6))}
-.ok.ganhou b{color:#ffd60a}.ok.perdeu{opacity:.55}
+/* laterais: rating e placar logo abaixo dos ícones do time, na largura e no tamanho de letra do nome */
+.ok{position:absolute;width:100px;text-align:center;color:var(--vtx);font:800 8pt Manrope,sans-serif;line-height:13px;transition:opacity .6s}
+.ok b{font:inherit;font-variant-numeric:tabular-nums;transition:color .6s}
+.ok .dl{margin-left:3px}.ok .dl.up{color:#1f9d4c}.ok .dl.dn{color:#d23a3a}
+html[data-t=dark] .ok .dl.up{color:#5dff8a}html[data-t=dark] .ok .dl.dn{color:#ff7a7a}
+.ok .vs{font-weight:700;opacity:.8}
+.ok.ganhou b{color:#c99a00}html[data-t=dark] .ok.ganhou b{color:#ffd60a}.ok.perdeu{opacity:.55}
 .ok.vez{animation:okVez 1s ease}@keyframes okVez{40%{transform:translateY(-2px)}}
 .ok.bate{animation:okBate .6s ease}@keyframes okBate{40%{opacity:.4}}
 /* "Turno" só em texto: vidro branco transparente, sem fundo */
 .battle .turn{opacity:1!important;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;left:112px!important;top:8px!important;
  font:800 15pt Unbounded,sans-serif!important;letter-spacing:.03em;color:transparent!important;
- background-image:linear-gradient(180deg,rgb(255 255 255/1) 0%,rgb(255 255 255/.8) 46%,rgb(235 240 255/.62) 54%,rgb(255 255 255/.95) 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;
+ background-image:linear-gradient(180deg,rgb(255 255 255/1) 0%,rgb(255 255 255/.96) 46%,rgb(238 242 255/.88) 54%,rgb(255 255 255/1) 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;
  -webkit-text-stroke:.8px rgb(255 255 255/.95);filter:drop-shadow(0 0 1px rgb(0 0 0/.55)) drop-shadow(0 1.5px 2px rgb(0 0 0/.5))}
 </style>
 </head>
@@ -151,17 +152,27 @@ function campo() {
     if (e.innerHTML !== h) e.innerHTML = h;
   }
 }
+/* encosta o texto logo abaixo dos ícones do time daquele lado (mesma coluna do nome) */
+function posiciona(el, bar) {
+  const t = document.querySelector(bar + ' .trainer'); if (!t) return;
+  let fim = 0; for (const e of t.querySelectorAll('.teamicons, .teamicons *')) { const r = e.getBoundingClientRect(); if (r.height) fim = Math.max(fim, r.bottom); }
+  const w = wrap.getBoundingClientRect(), k = w.width / 640, a = t.getBoundingClientRect();
+  let y = ((fim || a.bottom) - w.top) / k + 4; const h = el.offsetHeight || 28;
+  if (y + h > 356) { const n = t.querySelector('strong'); y = ((n || t).getBoundingClientRect().top - w.top) / k - h - 4; } // não cabe embaixo: fica logo acima do nome
+  el.style.left = Math.round((a.left - w.left) / k) + 'px'; el.style.top = Math.round(y) + 'px';
+}
 function cartao(el, lado, rival) {
   if (!lado) { el.style.display = 'none'; return; } el.style.display = '';
   const caidos = lado.pokemon.filter(p => p.fainted || p.hp === 0).length, nr = novoRating[lado.name], rt = nr ? nr[1] : lado.rating;
   const ant = ultHud[el.id];
   if (ant && ant.caidos < caidos) { el.classList.remove('bate'); void el.offsetWidth; el.classList.add('bate'); }
   ultHud[el.id] = {caidos};
+  posiciona(el, lado === battle.nearSide ? '.leftbar' : '.rightbar');
   el.classList.toggle('ganhou', !!vencedor && vencedor === lado.name); el.classList.toggle('perdeu', !!vencedor && vencedor !== lado.name);
   const chave = [rt, nr && nr.join(), rival && info.vs && info.vs.v + '-' + info.vs.d].join('|');
   if (el.dataset.k === chave) return; el.dataset.k = chave;
   const d = nr ? nr[1] - nr[0] : 0;
-  el.innerHTML = `<b>${rt ? esc(rt) : ''}</b>${nr ? `<span class="dl ${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '+' : ''}${d}</span>` : ''}`
+  el.innerHTML = `<div>${rt ? `<b>${esc(rt)}</b>` : ''}${nr ? `<span class="dl ${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '+' : ''}${d}</span>` : ''}</div>`
     + (rival && info.vs && (info.vs.v || info.vs.d) ? `<div class="vs">você ${info.vs.v}V · ${info.vs.d}D</div>` : '');
   if (nr) { const bEl = el.querySelector('b'); let v = nr[0]; const passo = () => { v += Math.sign(nr[1] - v) * Math.max(1, Math.round(Math.abs(nr[1] - v) / 6)); bEl.textContent = v; if (v !== nr[1]) setTimeout(passo, 60); }; bEl.textContent = nr[0]; setTimeout(passo, 400); }
 }
