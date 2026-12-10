@@ -399,7 +399,19 @@ body.vb .top:hover,body.vb .top:focus-within{opacity:1;transform:none}
 .tb2 .st input:hover,.tb2 .st input:focus{transform:scale(1.06,.94)}
 @media(max-width:520px){.tb-lin{grid-template-columns:74px 1fr auto}.tb-duo{grid-template-columns:1fr}.tb2 .st{grid-template-columns:34px 1fr 32px 46px 40px;gap:6px}}
 /* ===== teambuilder: fila em vidro + bolha de vidro para editar ===== */
-.tb-troca{display:flex;gap:10px;align-items:end}.tb-troca .fld{flex:1;min-width:0}
+.tb-filtro{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}.tb-filtro:empty{display:none}
+.tb-filtro button{padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:800;color:var(--soft);background:var(--chip);border:1px solid var(--line);cursor:pointer}
+.tb-filtro button i{font-style:normal;opacity:.6;margin-left:2px}.tb-filtro button.on{background:#ffd60a;color:#121212;border-color:#ffd60a}
+.tb-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:8px;margin-top:12px}
+.tb-ti{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 10px;border-radius:14px;background:var(--chip);border:1px solid var(--line);color:var(--ink);text-align:left;cursor:pointer;font:inherit;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.tb-ti:hover{transform:translateY(-2px);border-color:color-mix(in srgb,#ffd60a 50%,var(--line))}.tb-ti.on{border-color:#ffd60a;box-shadow:0 0 0 1px #ffd60a}
+.tb-sig{flex:none;padding:2px 7px;border-radius:7px;font-size:11px;font-weight:900;letter-spacing:.02em;background:color-mix(in srgb,#ffd60a 18%,transparent);color:light-dark(#8a6a00,#ffd60a);border:1px solid color-mix(in srgb,#ffd60a 40%,transparent)}
+.tb-ti>b{flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-mini{display:flex;flex:none}.tb-mini .spr{width:24px;height:24px;margin:-4px -5px}
+.al-box>summary{cursor:pointer;list-style:none;user-select:none}.al-box>summary::-webkit-details-marker{display:none}
+.al-n{min-width:22px;padding:1px 7px;border-radius:999px;background:#ff4d6d;color:#fff;font-size:12px;font-weight:900;text-align:center}
+.al-seta{margin-left:auto;transition:transform .25s}.al-box[open] .al-seta{transform:rotate(180deg)}
+.alertas-l{display:grid;gap:6px;margin-top:8px}
 #mCartas.slots{display:block}
 .tb-fila{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:12px;border-radius:24px;overflow:visible!important}
 .tb-pk{position:relative;display:grid;justify-items:center;gap:4px;padding:8px 4px 10px;border-radius:18px;background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;transition:transform .35s cubic-bezier(.3,1.6,.5,1),background .25s}
@@ -617,7 +629,11 @@ body.sel-aberto{overflow:hidden}
 </section>
 
 <section id="vTimes" class="hide" style="display:grid;gap:14px">
- <div class="tb-troca"><label class="fld"><span>Time</span><select id="tEscolhe" aria-label="Escolher time"></select></label><button class="btn" id="bNovo"><span class="ti ti-plus"></span>Novo</button></div>
+ <div class="card tb-times">
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0">Times</h2><button class="btn" id="bNovo"><span class="ti ti-plus"></span>Novo</button></div>
+  <div class="tb-filtro" id="tFiltro" role="group" aria-label="Filtrar por formato"></div>
+  <div class="tb-lista" id="tLista"></div>
+ </div>
  <div class="tlist" id="listaTimes" style="display:none"></div>
  <div class="card hide" id="editor">
   <div class="grid2">
@@ -882,8 +898,18 @@ $('#bDesafiar').onclick=()=>{const u=$('#dNome').value.trim();if(!u)return toast
 /* ---------- teambuilder ---------- */
 let edit=-1,modo='cartas';
 function desenharTimes(){$('#listaTimes').innerHTML=TIMES.map((t,i)=>cartaoTime(t,i,i===edit)).join('')||'<p class="soft">Nenhum time.</p>';
- $('#tEscolhe').innerHTML=TIMES.length?TIMES.map((t,i)=>`<option value="${i}" ${i===edit?'selected':''}>${esc(t.nome)} · ${esc(fmt(t.formato).nome)}</option>`).join(''):'<option>Nenhum time: crie um em Novo</option>'}
-$('#tEscolhe').onchange=e=>{if(TIMES[+e.target.value])abrir(+e.target.value)};
+ tbListaDesenha()}
+/* sigla curta do formato: "[Gen 9] Doubles Ubers" vira "DUbers", "VGC 2026 Reg M-D" vira "VGC M-D" */
+function sigla(f){let n=(fmt(f).nome||f||'').replace(/\[[^\]]*\]\s*/g,'').trim();const g=(fmt(f).nome||'').match(/\[([^\]]*)\]/)?.[1]||'';
+ if(/vgc/i.test(n))return (/champions/i.test(g)?'Ch ':'')+'VGC '+((n.match(/Reg(?:ulation)?\s*([\w-]+)/i)||[])[1]||(n.match(/\d{4}/)||[''])[0]);
+ return n.replace(/Random Battle/i,'Random').replace(/Doubles\s*/i,'D').replace(/National Dex\s*/i,'NatDex ').replace(/\s+/g,'').slice(0,12)||'?'}
+let tbFiltro=localStorage.getItem('orbe-filtro-times')||'';
+function tbListaDesenha(){const fs=[...new Set(TIMES.map(t=>t.formato))];if(tbFiltro&&!fs.includes(tbFiltro))tbFiltro='';
+ $('#tFiltro').innerHTML=fs.length?`<button data-f="" class="${tbFiltro?'':'on'}">Todos <i>${TIMES.length}</i></button>`+fs.map(f=>`<button data-f="${esc(f)}" class="${tbFiltro===f?'on':''}" title="${esc(fmt(f).nome)}">${esc(sigla(f))} <i>${TIMES.filter(t=>t.formato===f).length}</i></button>`).join(''):'';
+ const vis=TIMES.map((t,i)=>[t,i]).filter(([t])=>!tbFiltro||t.formato===tbFiltro);
+ $('#tLista').innerHTML=vis.map(([t,i])=>`<button class="tb-ti ${i===edit?'on':''}" data-t="${i}" title="${esc(fmt(t.formato).nome)}"><span class="tb-sig">${esc(sigla(t.formato))}</span><b>${esc(t.nome)}</b><span class="tb-mini">${lerTexto(t.texto).map(m=>mini(m.especie)).join('')}</span></button>`).join('')||'<p class="soft">Nenhum time. Crie um em Novo.</p>'}
+$('#tFiltro').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;tbFiltro=b.dataset.f;localStorage.setItem('orbe-filtro-times',tbFiltro);tbListaDesenha()};
+$('#tLista').onclick=e=>{const b=e.target.closest('.tb-ti');if(b)abrir(+b.dataset.t)};
 $('#listaTimes').onclick=e=>{const b=e.target.closest('.titem');if(b)abrir(+b.dataset.t)};
 $('#bNovo').onclick=()=>{TIMES.push({nome:'Time novo',formato:fmtAtual,texto:''});salvarTimes();abrir(TIMES.length-1)};
 function abrir(i){edit=i;tbAberto=-1;const t=TIMES[i];$('#editor').classList.remove('hide');$('#tNome').value=t.nome;fmtSel();$('#tTexto').value=t.texto;desenharTimes();desenharCartas();trocaModo(modo)}
@@ -1089,7 +1115,7 @@ porHash();addEventListener('hashchange',porHash);
 <script>window.SDCena = !!document.getElementById("campo")</script>
 <script src="arena-fx.js?v=4"></script>
 <script src="arena-sd.js?v=5"></script>
-<script src="arena-plus.js?v=5"></script>
+<script src="arena-plus.js?v=6"></script>
 <script src="espera.js?v=2"></script>
 <script src="seletor.js?v=10"></script>
 </body>

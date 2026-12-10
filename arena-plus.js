@@ -139,11 +139,12 @@ function alertas(time, formato) {
   }
   return out;
 }
+addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('al-box')) window.alAberto = e.target.open }, true);
 function desenhaAlertas() {
   if (typeof edit === 'undefined' || edit < 0 || !TIMES[edit]) return; let box = $('#alertas');
   if (!box) { box = document.createElement('div'); box.id = 'alertas'; box.className = 'alertas'; $('#mCartas').before(box); }
   const a = alertas(lerTexto(TIMES[edit].texto || ''), TIMES[edit].formato);
-  box.innerHTML = a.length ? `<b class="al-t"><i class="ti ti-alert-triangle"></i> Alertas do time</b>${a.map(([c, t]) => `<div class="al ${c}">${t}</div>`).join('')}` : '<div class="al ok"><i class="ti ti-circle-check"></i> Sem alertas: fraquezas cobertas, tem controle de velocidade e nenhum EV desperdiçado.</div>';
+  box.innerHTML = a.length ? `<details class="al-box"${window.alAberto ? ' open' : ''}><summary class="al-t"><i class="ti ti-alert-triangle"></i> Alertas do time <span class="al-n">${a.length}</span><i class="ti ti-chevron-down al-seta"></i></summary><div class="alertas-l">${a.map(([c, t]) => `<div class="al ${c}">${t}</div>`).join('')}</div></details>` : '<div class="al ok"><i class="ti ti-circle-check"></i> Sem alertas: fraquezas cobertas, tem controle de velocidade e nenhum EV desperdiçado.</div>';
 }
 const _cartas = desenharCartas; desenharCartas = function () { _cartas(); desenhaAlertas(); };
 const _grav = gravar; gravar = function (t) { _grav(t); desenhaAlertas(); };
