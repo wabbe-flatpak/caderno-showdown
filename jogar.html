@@ -351,22 +351,24 @@ body.vb .top:hover,body.vb .top:focus-within{opacity:1;transform:none}
 .st b.subiu{color:#3ddc84}.st.arrastando .stb{outline:2px solid #3ddc84;outline-offset:2px}
 .st-cab{font-size:10.5px;font-weight:700;color:var(--soft);margin-bottom:-2px}.st-cab span:nth-child(2){grid-column:2/4;opacity:.8}.st-cab span:nth-child(3),.st-cab span:nth-child(4){text-align:center}
 /* ===== teambuilder: vidro líquido colorido forte nos golpes e nas barras de EV/IV (some no "Alto desempenho") ===== */
-:root.liq #mCartas .mvx{--tc2:color-mix(in srgb,var(--tc) 55%,#fff);position:relative;isolation:isolate;overflow:hidden;border:1.5px solid transparent!important;border-radius:16px;min-height:56px;
- background:
-  radial-gradient(60% 38% at 28% 12%,rgb(255 255 255/.5),rgb(255 255 255/.12) 45%,transparent 70%) padding-box,
-  radial-gradient(130% 150% at 50% 50%,transparent 42%,color-mix(in srgb,var(--tc) 22%,transparent) 72%,color-mix(in srgb,var(--tc) 55%,transparent) 100%) padding-box,
-  linear-gradient(light-dark(rgb(255 255 255/.18),rgb(255 255 255/.03)),light-dark(rgb(255 255 255/.18),rgb(255 255 255/.03))) padding-box!important;border-color:transparent!important;
- -webkit-backdrop-filter:blur(6px) saturate(1.8);backdrop-filter:blur(6px) saturate(1.8);
- box-shadow:inset 0 0 14px -2px color-mix(in srgb,var(--tc) 75%,transparent),inset 0 -6px 14px -8px var(--tc2),0 0 18px -4px color-mix(in srgb,var(--tc) 70%,transparent),0 0 2px var(--tc)!important;
- transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .3s,filter .3s}
-:root.liq #mCartas .mvx::before{content:"";position:absolute;inset:-1.5px;border-radius:inherit;padding:1.5px;pointer-events:none;
- background:linear-gradient(150deg,#fff,var(--tc2) 22%,var(--tc) 50%,color-mix(in srgb,var(--tc) 35%,transparent) 72%,var(--tc2));
+:root.liq #mCartas .mvx{--tc2:color-mix(in srgb,var(--tc) 55%,#fff);position:relative;isolation:isolate;overflow:hidden;border:0!important;border-radius:18px;min-height:58px;
+ background:linear-gradient(160deg,rgb(34 28 40/.72),rgb(14 11 18/.82))!important;
+ -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+ box-shadow:inset 0 1px 0 rgb(255 255 255/.14),0 14px 28px -16px rgb(0 0 0/.8),0 0 0 .5px rgb(0 0 0/.4)!important;
+ transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .3s}
+/* a luz colorida atrás do vidro: um arco na cor do tipo, desfocado, saindo pela direita */
+:root.liq #mCartas .mvx::after{content:"";position:absolute;inset:-30% -25% -30% 30%;z-index:-1;pointer-events:none;filter:blur(6px) saturate(1.3);
+ background:radial-gradient(70% 90% at 95% 55%,transparent 34%,color-mix(in srgb,var(--tc) 80%,transparent) 46%,var(--tc2) 52%,rgb(255 255 255/.85) 54%,var(--tc2) 56%,color-mix(in srgb,var(--tc) 75%,transparent) 63%,transparent 78%),
+  radial-gradient(60% 60% at 85% 100%,color-mix(in srgb,var(--tc) 55%,transparent),transparent 70%);
+ transform:translate(calc((var(--mxp,.7) - .7) * 18%),0);transition:transform .5s ease}
+/* borda de vidro: aro fino claro, mais aceso em cima e onde a luz bate */
+:root.liq #mCartas .mvx::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:1;
+ background:linear-gradient(135deg,rgb(255 255 255/.42),rgb(255 255 255/.08) 35%,rgb(255 255 255/.04) 55%,color-mix(in srgb,var(--tc2) 60%,transparent) 85%,rgb(255 255 255/.3));
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-:root.liq #mCartas .mvx>b{color:var(--ink)!important;text-shadow:0 0 10px color-mix(in srgb,var(--tc) 60%,transparent)}
-:root.liq #mCartas .mvx .mvi b{color:var(--soft)!important;text-shadow:none}
-:root.liq #mCartas .mvx::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
- background:radial-gradient(120px circle at var(--mx,25%) var(--my,0%),color-mix(in srgb,var(--tc) 35%,rgb(255 255 255/.25)),transparent 65%)}
-:root.liq #mCartas .mvx:hover{transform:translateY(-2px) scale(1.02);box-shadow:inset 0 0 18px -2px var(--tc),0 0 26px -2px color-mix(in srgb,var(--tc) 85%,transparent),0 0 3px var(--tc)!important}
+:root.liq #mCartas .mvx>b{position:relative;z-index:2;color:#fff!important;text-shadow:0 1px 3px rgb(0 0 0/.6)}
+:root.liq #mCartas .mvx .mvi{position:relative;z-index:2}
+:root.liq #mCartas .mvx .mvi b{color:rgb(255 255 255/.7)!important;text-shadow:0 1px 2px rgb(0 0 0/.6)}
+:root.liq #mCartas .mvx:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgb(255 255 255/.2),0 18px 30px -14px color-mix(in srgb,var(--tc) 60%,#000)!important}
 :root.liq #mCartas .mvx:active{transform:scale(.97)}
 :root.liq #mCartas .mvx.vz{background:linear-gradient(180deg,rgb(255 255 255/.12),rgb(255 255 255/.03)) padding-box,linear-gradient(135deg,rgb(255 255 255/.5),rgb(255 255 255/.08),rgb(255 255 255/.4)) border-box!important;box-shadow:inset 0 1px 0 rgb(255 255 255/.3)!important;border-style:dashed!important}
 :root.liq #mCartas .mvx.vz>b{color:var(--soft)!important;text-shadow:none}
@@ -383,8 +385,8 @@ body.vb .top:hover,body.vb .top:focus-within{opacity:1;transform:none}
 :root.liq #mCartas .st input{border:1.5px solid transparent!important;border-radius:999px!important;color:var(--ink);
  background:linear-gradient(180deg,rgb(255 255 255/.22),rgb(255 255 255/.04)) padding-box,linear-gradient(135deg,rgb(255 255 255/.7),rgb(255 255 255/.08),rgb(255 255 255/.4)) border-box!important;
  box-shadow:inset 0 1px 0 rgb(255 255 255/.4),0 4px 10px -6px rgb(0 0 0/.6)}
-:root.liq #mCartas .st input[data-ev]:not([value="0"]){color:var(--ink)!important;background:radial-gradient(70% 45% at 35% 10%,rgb(255 255 255/.45),transparent 70%) padding-box,radial-gradient(140% 160% at 50% 50%,transparent 40%,color-mix(in srgb,#3ddc84 45%,transparent)) padding-box!important;border-color:#3ddc84!important;box-shadow:inset 0 0 10px -2px #3ddc84,0 0 14px -3px #3ddc84!important;text-shadow:0 0 8px #3ddc84}
-:root.liq #mCartas .st input[data-iv]:not([value="31"]){color:var(--ink)!important;background:radial-gradient(70% 45% at 35% 10%,rgb(255 255 255/.45),transparent 70%) padding-box,radial-gradient(140% 160% at 50% 50%,transparent 40%,color-mix(in srgb,#ff4d6d 45%,transparent)) padding-box!important;border-color:#ff4d6d!important;box-shadow:inset 0 0 10px -2px #ff4d6d,0 0 14px -3px #ff4d6d!important;text-shadow:0 0 8px #ff4d6d}
+:root.liq #mCartas .st input[data-ev]:not([value="0"]){color:#fff!important;border:0!important;background:radial-gradient(70% 90% at 100% 100%,color-mix(in srgb,#c8ffe0 70%,transparent),color-mix(in srgb,#3ddc84 55%,transparent) 35%,transparent 75%),radial-gradient(50% 60% at 0% 0%,rgb(255 255 255/.12),transparent 70%),linear-gradient(160deg,rgb(34 28 40/.75),rgb(14 11 18/.85))!important;box-shadow:inset 0 0 0 1px rgb(255 255 255/.14),inset 0 1px 0 rgb(255 255 255/.3),0 6px 14px -8px #3ddc84!important;text-shadow:0 1px 2px rgb(0 0 0/.7)}
+:root.liq #mCartas .st input[data-iv]:not([value="31"]){color:#fff!important;border:0!important;background:radial-gradient(70% 90% at 100% 100%,color-mix(in srgb,#ffd0d8 70%,transparent),color-mix(in srgb,#ff4d6d 55%,transparent) 35%,transparent 75%),radial-gradient(50% 60% at 0% 0%,rgb(255 255 255/.12),transparent 70%),linear-gradient(160deg,rgb(34 28 40/.75),rgb(14 11 18/.85))!important;box-shadow:inset 0 0 0 1px rgb(255 255 255/.14),inset 0 1px 0 rgb(255 255 255/.3),0 6px 14px -8px #ff4d6d!important;text-shadow:0 1px 2px rgb(0 0 0/.7)}
 /* ===== seletor do teambuilder ===== */
 .pk{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:6px 10px;border-radius:12px;background:var(--chip);border:1px solid var(--line);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:border-color .2s,background .2s}
 .pk:hover{border-color:var(--acc)}.pk>.ti{margin-left:auto;color:var(--soft);flex:none}
@@ -937,6 +939,6 @@ porHash();addEventListener('hashchange',porHash);
 <script src="arena-sd.js?v=5"></script>
 <script src="arena-plus.js?v=5"></script>
 <script src="espera.js?v=2"></script>
-<script src="seletor.js?v=6"></script>
+<script src="seletor.js?v=7"></script>
 </body>
 </html>

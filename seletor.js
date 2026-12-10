@@ -176,5 +176,5 @@ const solta = e => { if (!arr || (e && e.pointerId !== arr.id)) return; const a 
 addEventListener('pointerup', solta); addEventListener('pointercancel', solta);
 /* brilho dos golpes segue o dedo/mouse */
 $('#mCartas').addEventListener('pointermove', e => { const m = e.target.closest('.mvx'); if (!m) return; const r = m.getBoundingClientRect();
-  m.style.setProperty('--mx', (e.clientX - r.left) + 'px'); m.style.setProperty('--my', (e.clientY - r.top) + 'px'); }, {passive: true});
+  m.style.setProperty('--mxp', ((e.clientX - r.left) / r.width).toFixed(2)); }, {passive: true});
 })();
