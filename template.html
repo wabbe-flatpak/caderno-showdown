@@ -671,7 +671,7 @@ async function verReplay(p){
  RP={...lerReplay(d.log),i:1,play:null,p};
  const eu=p.conta==="Claude"?"youlosetoclaude":"walbbeerr",pl=[...d.log.matchAll(/\|player\|(p[12])\|([^|\n]+)/g)].find(m=>sid(m[2]).replace(/-/g,"")===eu);
  const VEL={lenta:"Lenta",normal:"Normal",rapida:"Rápida",turbo:"Turbo"};
- $("#drp-c").innerHTML=`<div class="sdr"><div class="sdr-tela"><iframe id="sdr-f" src="sd-cena.html" title="Replay da partida"></iframe></div>
+ $("#drp-c").innerHTML=`<div class="sdr"><div class="sdr-cima"><div class="sdr-tela"><iframe id="sdr-f" src="sd-cena.html" title="Replay da partida"></iframe></div><div class="sdr-log" id="sdr-log" aria-label="Log da partida" aria-live="off"></div></div>
  <div class="sdr-ctl"><div class="sdr-g"><button class="sdr-b" data-sdr="reset" title="Do começo" aria-label="Do começo"><i class="ti ti-player-skip-back"></i></button><button class="sdr-b" data-sdr="-1" title="Turno anterior" aria-label="Turno anterior"><i class="ti ti-player-track-prev"></i></button><button class="sdr-b sdr-play" data-sdr="play" title="Pausar/tocar" aria-label="Pausar ou tocar"><i class="ti ti-player-pause"></i></button><button class="sdr-b" data-sdr="1" title="Próximo turno" aria-label="Próximo turno"><i class="ti ti-player-track-next"></i></button><button class="sdr-b" data-sdr="fim" title="Ir para o fim" aria-label="Ir para o fim"><i class="ti ti-player-skip-forward"></i></button></div>
  <span class="sdr-t" id="sdr-t">Carregando…</span>
  <div class="sdr-v" role="radiogroup" aria-label="Velocidade">${Object.entries(VEL).map(([k,n])=>`<button role="radio" data-sdv="${k}" aria-checked="${k==="normal"}">${n}</button>`).join("")}</div>
@@ -680,6 +680,7 @@ async function verReplay(p){
  f.addEventListener("load",()=>{try{const S=f.contentWindow.SD;S.replay(d.id||"replay",d.log.split("\n"),pl?pl[1]:"p1");RP.sd=S;clearTimeout(t);tickRP()}catch(e){clearTimeout(t);volta()}});
 }
 function tickRP(){clearInterval(RP.tk);RP.tk=setInterval(()=>{const t=$("#sdr-t");if(!t||!RP.sd){clearInterval(RP.tk);return}let e;try{e=RP.sd.estado()}catch(x){return}if(!e)return;
+ const lg=$("#sdr-log");if(lg){let h="";try{h=RP.sd.log()}catch(x){}if(h!==RP.lh){RP.lh=h;const fim=lg.scrollHeight-lg.scrollTop-lg.clientHeight<40;lg.innerHTML=h;if(fim)lg.scrollTop=lg.scrollHeight}}
  t.textContent=(e.fim?"Fim · ":"")+(e.turno?"Turno "+e.turno:"Início")+(e.total?" de "+e.total:"");$(".sdr-play").innerHTML=`<i class="ti ti-player-${e.pausado||e.fim?"play":"pause"}"></i>`},300)}
 document.addEventListener("click",e=>{
  const b=e.target.closest("[data-sdr]");if(b&&RP&&RP.sd){const v=b.dataset.sdr,S=RP.sd;

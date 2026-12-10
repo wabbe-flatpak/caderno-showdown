@@ -9,9 +9,9 @@
 <link rel="stylesheet" href="https://play.pokemonshowdown.com/style/font-awesome.css">
 <link rel="stylesheet" href="https://play.pokemonshowdown.com/style/battle.css">
 <style>
-html,body{margin:0;padding:0;background:transparent;overflow:hidden}
+html,body{margin:0;padding:0;background:#000;color-scheme:dark;overflow:hidden;height:100%}
 #wrap{width:640px;height:360px;transform-origin:0 0}
-.battle{position:relative;width:640px;height:360px;margin:0!important}
+.battle{position:relative!important;top:0!important;left:0!important;width:640px;height:360px;margin:0!important}
 .battle-log{display:none}
 </style>
 <script>window.exports = window;</script>
@@ -68,7 +68,9 @@ window.SD = {
     battle.messageShownTime = d[v]; battle.messageFadeTime = f[v]; battle.scene.updateAcceleration(); },
   estado() { return battle ? {turno: battle.turn, pausado: battle.paused, fim: !!battle.ended, total: (battle.stepQueue || []).filter(l => l.startsWith('|turn|')).length} : null; },
 };
-const escala = () => { wrap.style.transform = `scale(${innerWidth / 640})`; };
+const escala = () => { const k = Math.min(innerWidth / 640, innerHeight / 360); wrap.style.transform = `translate(${(innerWidth - 640 * k) / 2}px,${(innerHeight - 360 * k) / 2}px) scale(${k})`; };
+/* log da partida (texto do próprio Showdown) para a página de fora mostrar */
+window.SD.log = () => { const e = document.querySelector('.battle-log .inner') || document.querySelector('.battle-log'); return e ? e.innerHTML : ''; };
 addEventListener('resize', escala); escala(); audAplica(audLe());
 </script>
 </body>

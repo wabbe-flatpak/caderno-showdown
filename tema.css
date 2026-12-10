@@ -500,3 +500,13 @@ dialog.dx:has(.sdr){max-width:min(1020px,96vw)}dialog.dx:has(.sdr) .sh{overflow-
 .tb.novo{align-items:center;justify-content:center;min-height:150px}
 details.doc summary{cursor:pointer;padding:4px 0}
 .doc h3,.doc h2{color:light-dark(#121212,#ffd60a)!important}
+/* replay: cena + log lado a lado */
+dialog.dx:has(.sdr){max-width:min(1320px,97vw)}
+.sdr-cima{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px}
+.sdr-log{height:0;min-height:100%;overflow-y:auto;border-radius:18px;padding:10px 14px;background:light-dark(rgb(0 0 0/.05),rgb(255 255 255/.05));border:1px solid var(--vbd);font-size:13px;line-height:1.45;color:var(--ink)}
+.sdr-log h2{font-size:14px;margin:12px 0 4px;padding-top:8px;border-top:1px solid var(--vbd);color:light-dark(#121212,#ffd60a)}
+.sdr-log h2:first-child{border-top:0;margin-top:0}
+.sdr-log .battle-history{margin:2px 0}.sdr-log small{opacity:.7}.sdr-log .spacer{height:4px}
+.sdr-log .chat{margin:2px 0;opacity:.85}.sdr-log em,.sdr-log abbr{font-style:normal;text-decoration:none}
+.sdr-log .message-error{color:var(--bad)}
+@media(max-width:900px){.sdr-cima{grid-template-columns:1fr}.sdr-log{height:200px;min-height:0}}
