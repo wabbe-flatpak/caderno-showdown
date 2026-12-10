@@ -351,23 +351,33 @@ body.vb .top:hover,body.vb .top:focus-within{opacity:1;transform:none}
 .st b.subiu{color:#3ddc84}.st.arrastando .stb{outline:2px solid #3ddc84;outline-offset:2px}
 .st-cab{font-size:10.5px;font-weight:700;color:var(--soft);margin-bottom:-2px}.st-cab span:nth-child(2){grid-column:2/4;opacity:.8}.st-cab span:nth-child(3),.st-cab span:nth-child(4){text-align:center}
 /* ===== teambuilder: vidro líquido colorido forte nos golpes e nas barras de EV/IV (some no "Alto desempenho") ===== */
-:root.liq #mCartas .mvx{--tc2:color-mix(in srgb,var(--tc) 55%,#fff);position:relative;isolation:isolate;overflow:hidden;border:0!important;border-radius:18px;min-height:58px;
- background:linear-gradient(160deg,rgb(34 28 40/.72),rgb(14 11 18/.82))!important;
- -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
- box-shadow:inset 0 0 0 1px rgb(255 255 255/.1),inset 0 1px 0 rgb(255 255 255/.28),inset 1px 0 0 rgb(255 255 255/.08),0 14px 28px -16px rgb(0 0 0/.8)!important;
+:root.liq #mCartas .mvx{--tc2:color-mix(in srgb,var(--tc) 55%,#fff);position:relative;isolation:isolate;overflow:hidden;border:0!important;border-radius:20px;min-height:58px;
+ background:
+  radial-gradient(120% 90% at 50% 120%,color-mix(in srgb,var(--tc) 55%,transparent),transparent 62%),
+  radial-gradient(90% 120% at 50% 50%,color-mix(in srgb,var(--tc) 10%,rgb(255 255 255/.04)),transparent 75%),
+  linear-gradient(180deg,rgb(255 255 255/.06),rgb(10 10 14/.35))!important;
+ -webkit-backdrop-filter:blur(14px) saturate(1.8);backdrop-filter:blur(14px) saturate(1.8);
+ box-shadow:
+  inset 0 0 0 1px rgb(255 255 255/.16),
+  inset 0 1.5px 0 rgb(255 255 255/.45),
+  inset 0 -10px 16px -8px var(--tc2),
+  inset 0 0 18px -6px color-mix(in srgb,var(--tc) 70%,transparent),
+  inset 6px 0 12px -10px rgb(255 255 255/.5),inset -6px 0 12px -10px rgb(255 255 255/.35),
+  0 0 22px -8px color-mix(in srgb,var(--tc) 80%,transparent),
+  0 12px 24px -16px rgb(0 0 0/.8)!important;
  transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .3s}
-/* a luz colorida atrás do vidro: um arco na cor do tipo, desfocado, saindo pela direita */
-:root.liq #mCartas .mvx::after{content:"";position:absolute;inset:0 -12% 0 18%;z-index:-1;pointer-events:none;
- background:linear-gradient(100deg,var(--tc2),var(--tc) 45%,color-mix(in srgb,var(--tc) 70%,#ff3d9a) 80%,var(--tc2));
- -webkit-mask:url(img/luz.png) right center/auto 100% no-repeat;mask:url(img/luz.png) right center/auto 100% no-repeat;
- transform:translate(calc((var(--mxp,.7) - .7) * 14%),0);transition:transform .5s ease}
-/* borda de vidro: aro fino claro, mais aceso em cima e onde a luz bate */
-:root.liq #mCartas .mvx::before{content:"";position:absolute;inset:0 -12% 0 18%;pointer-events:none;z-index:0;mix-blend-mode:screen;opacity:.9;
- background:url(img/luz-core.png) right center/auto 100% no-repeat;transform:translate(calc((var(--mxp,.7) - .7) * 14%),0);transition:transform .5s ease}
-:root.liq #mCartas .mvx>b{position:relative;z-index:2;color:#fff!important;text-shadow:0 1px 3px rgb(0 0 0/.6)}
+/* reflexo curvo de cima, como a luz batendo num globo de vidro */
+:root.liq #mCartas .mvx::before{content:"";position:absolute;left:7%;right:7%;top:2px;height:48%;border-radius:999px 999px 60% 60%/100% 100% 40% 40%;pointer-events:none;z-index:1;
+ background:linear-gradient(180deg,rgb(255 255 255/.42),rgb(255 255 255/.1) 55%,transparent);
+ -webkit-mask:radial-gradient(120% 140% at 50% 0%,#000 55%,transparent 72%);mask:radial-gradient(120% 140% at 50% 0%,#000 55%,transparent 72%)}
+/* brilho de dentro: luz da cor do tipo que acompanha o dedo/mouse, e um ponto de luz no canto */
+:root.liq #mCartas .mvx::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(70% 110% at calc(var(--mxp,.75) * 100%) 85%,color-mix(in srgb,var(--tc2) 55%,transparent),transparent 65%),
+  radial-gradient(6px 4px at 14% 22%,rgb(255 255 255/.9),transparent 100%);transition:background-position .3s}
+:root.liq #mCartas .mvx>b{position:relative;z-index:2;color:#fff!important;text-shadow:0 1px 3px rgb(0 0 0/.55),0 0 12px color-mix(in srgb,var(--tc) 50%,transparent)}
 :root.liq #mCartas .mvx .mvi{position:relative;z-index:2}
-:root.liq #mCartas .mvx .mvi b{color:rgb(255 255 255/.7)!important;text-shadow:0 1px 2px rgb(0 0 0/.6)}
-:root.liq #mCartas .mvx:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgb(255 255 255/.2),0 18px 30px -14px color-mix(in srgb,var(--tc) 60%,#000)!important}
+:root.liq #mCartas .mvx .mvi b{color:rgb(255 255 255/.75)!important;text-shadow:0 1px 2px rgb(0 0 0/.6)}
+:root.liq #mCartas .mvx:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px rgb(255 255 255/.22),inset 0 1.5px 0 rgb(255 255 255/.55),inset 0 -12px 18px -8px var(--tc2),inset 0 0 22px -6px var(--tc),0 0 30px -6px color-mix(in srgb,var(--tc) 90%,transparent),0 14px 26px -16px rgb(0 0 0/.8)!important}
 :root.liq #mCartas .mvx:active{transform:scale(.97)}
 :root.liq #mCartas .mvx.vz{background:linear-gradient(180deg,rgb(255 255 255/.12),rgb(255 255 255/.03)) padding-box,linear-gradient(135deg,rgb(255 255 255/.5),rgb(255 255 255/.08),rgb(255 255 255/.4)) border-box!important;box-shadow:inset 0 1px 0 rgb(255 255 255/.3)!important;border-style:dashed!important}
 :root.liq #mCartas .mvx.vz>b{color:var(--soft)!important;text-shadow:none}
