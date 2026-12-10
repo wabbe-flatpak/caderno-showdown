@@ -284,6 +284,8 @@ dialog::backdrop{background:rgb(0 0 0/.35)}
 #campo.sd>*:not(.sd-cena):not(.sd-aud){display:none!important}#campo.sd .sd-aud{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:6px 12px;background:#0b0b0d;color:#f6f3e6}#campo.sd .sd-aud-t{margin-right:auto;font-size:12px;opacity:.6;font-weight:700}#campo.sd .sd-aud input{width:120px;accent-color:#ffd60a}#campo.sd .sd-aud .sdr-b{display:grid;place-items:center;border-radius:50%;border:1px solid rgb(255 255 255/.2);cursor:pointer}#campo.sd .sd-aud .sdr-b[aria-pressed=false]{opacity:.55}
 .sd-log{font-size:13px;line-height:1.45}.sd-log h2{font-size:13.5px;margin:10px 0 3px;padding-top:6px;border-top:1px solid rgb(127 127 127/.25);color:light-dark(#121212,#ffd60a)}.sd-log h2:first-child{border-top:0;margin-top:0}.sd-log .battle-history{margin:2px 0}.sd-log small{opacity:.7}.sd-log .spacer{height:4px}.sd-log .chat{margin:3px 0}.sd-log .chat strong{color:light-dark(#3f7d00,#b9f53c)}.sd-log em,.sd-log abbr{font-style:normal;text-decoration:none}#campo.sd .sd-aud .sdr-b{width:34px;height:34px;font-size:17px;color:#f6f3e6;border-color:rgb(255 255 255/.2);background:rgb(255 255 255/.06)}#campo.sd{position:relative;display:flex!important;flex-direction:column}#campo.sd::before,#campo.sd::after{display:none!important}
 .sd-cena{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+/* a cena encolhe para caber com os golpes na tela, sem precisar rolar */
+@media(min-width:761px){.sd-cena{width:min(100%,max(480px,calc((100dvh - 350px) * 16 / 9)));margin:0 auto}#campo.sd{background:#0b0b0d}}
 .bolha.vidro{background:color-mix(in srgb,var(--surf) 92%,transparent)!important;backdrop-filter:blur(14px)}
 /* tema claro: golpes com texto escuro (branco some no fundo claro) */
 :root[data-theme=light] .mvb.tipo{background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 38%,#fff),color-mix(in srgb,var(--tc) 55%,#fff))!important;color:#121212!important;text-shadow:none!important;border:1px solid color-mix(in srgb,var(--tc) 70%,#000 10%)!important}
@@ -563,8 +565,9 @@ body.tb-aberto{overflow:hidden}
 .mp button{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:rgb(255 255 255/.08);border:1px solid rgb(255 255 255/.16);color:var(--ink);cursor:pointer;font-size:16px}
 .mp button:hover{background:rgb(255 255 255/.18)}.mp .mp-play{width:40px;height:40px;background:#ffd60a;color:#121212;border-color:#ffd60a;font-size:19px}
 .mp-ctl{display:flex;align-items:center;gap:6px}.mp-ctl input[type=range]{flex:1;min-width:0;accent-color:#ffd60a}
-.mp-bar{width:100%;accent-color:#ffd60a;height:4px;margin:0}
-.mp label.mp-add{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:rgb(255 255 255/.08);border:1px solid rgb(255 255 255/.16);cursor:pointer}.mp label.mp-add input{display:none}
+.mp-bar{height:4px;border-radius:3px;background:rgb(255 255 255/.14);overflow:hidden}.mp-bar i{display:block;height:100%;width:0;background:#ffd60a;border-radius:3px;transition:width .5s linear}
+.mp-t{margin-left:auto;color:var(--soft);font-size:11px;font-variant-numeric:tabular-nums}
+.mp.off .mp-ctl,.mp.off .mp-bar,.mp.off .mp-play{display:none}.mp[hidden]{display:none}
 /* ===== seletor do teambuilder ===== */
 .pk{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:6px 10px;border-radius:12px;background:var(--chip);border:1px solid var(--line);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:border-color .2s,background .2s}
 .pk:hover{border-color:var(--acc)}.pk>.ti{margin-left:auto;color:var(--soft);flex:none}
@@ -980,30 +983,33 @@ function vivoDesenha(j){const R=Object.entries((j&&j.rooms)||{}).sort((a,b)=>(b[
  $('#vivoL').innerHTML=R.length?R.map(([r,x])=>`<a href="https://play.pokemonshowdown.com/${esc(r)}" target="_blank" rel="noopener" title="Assistir no Showdown"><b>${esc(x.p1||'?')}<span class="vs">vs</span>${esc(x.p2||'?')}</b>${x.minElo?`<small>${x.minElo}+</small>`:''}<span class="ti ti-eye"></span></a>`).join(''):'<p class="soft">Ninguém jogando esse formato agora.</p>'}
 $('#vivoAtt').onclick=vivoPede;setInterval(()=>{if(!$('#vLobby').classList.contains('hide')&&!document.hidden)vivoPede()},30000);
 
-/* ---------- player de música (músicas de batalha que o próprio Showdown usa; dá pra adicionar arquivos do PC) ---------- */
-(()=>{const SD='https://play.pokemonshowdown.com/audio/';
- const FX=[['bw-trainer','Treinador · Black/White'],['bw-rival','Rival · Black/White'],['bw-subway-trainer','Battle Subway · B/W'],['bw2-rival','Rival · Black 2/White 2'],['bw2-kanto-gym-leader','Líder de Kanto · B2/W2'],['bw2-homika-dogars','Roxie · B2/W2'],['dpp-trainer','Treinador · Diamond/Pearl'],['dpp-rival','Rival · Diamond/Pearl'],['hgss-johto-trainer','Treinador de Johto · HG/SS'],['hgss-kanto-trainer','Treinador de Kanto · HG/SS'],['xy-trainer','Treinador · X/Y'],['xy-rival','Rival · X/Y'],['oras-trainer','Treinador · ORAS'],['oras-rival','Rival · ORAS'],['sm-trainer','Treinador · Sun/Moon'],['sm-rival','Rival · Sun/Moon'],['colosseum-miror-b','Miror B. · Colosseum'],['xd-miror-b','Miror B. · XD'],['spl-elite4','Elite 4 · SPL']].map(([f,n])=>({n,u:SD+f+'.mp3'}));
- let L=[...FX],i=+(localStorage.getItem('orbe-mp-i')||Math.floor(Math.random()*FX.length))%L.length;const a=new Audio();a.preload='none';a.volume=+(localStorage.getItem('orbe-mp-vol')||.35);
- const el=document.createElement('div');el.className='mp vidro'+(localStorage.getItem('orbe-mp-min')==='1'?' min':'');el.id='musica';el.dataset.liq='24';el.dataset.liqForte='';el.setAttribute('role','region');el.setAttribute('aria-label','Player de música');
- el.innerHTML=`<div class="mp-cab" title="Arraste para mover"><span class="mp-disco" aria-hidden="true"></span><span class="mp-tx"><b id="mpN"></b><small id="mpS">Música de batalha</small></span><button class="mp-play" data-mp="play" aria-label="Tocar"><span class="ti ti-player-play-filled"></span></button><button data-mp="min" aria-label="Recolher player"><span class="ti ti-minus"></span></button></div>
- <input class="mp-bar" id="mpBar" type="range" min="0" max="1000" value="0" aria-label="Posição da música">
- <div class="mp-ctl"><button data-mp="ant" aria-label="Anterior"><span class="ti ti-player-skip-back-filled"></span></button><button data-mp="prox" aria-label="Próxima"><span class="ti ti-player-skip-forward-filled"></span></button><span class="ti ti-volume" aria-hidden="true"></span><input id="mpVol" type="range" min="0" max="1" step=".01" value="${a.volume}" aria-label="Volume"><label class="mp-add" title="Adicionar músicas do PC"><span class="ti ti-folder-plus"></span><input type="file" accept="audio/*" multiple></label></div>`;
+/* ---------- player de música: mostra e controla o que está tocando no PC (Spotify, YouTube Music, navegador…)
+   via o programinha pc/orbe-musica.ps1, que responde em http://localhost:8791. Arrastável; a posição fica salva. ---------- */
+(()=>{const API='http://localhost:8791',fone=matchMedia('(pointer:coarse)').matches;
+ const el=document.createElement('div');el.className='mp vidro'+(localStorage.getItem('orbe-mp-min')==='1'?' min':'');el.id='musica';el.dataset.liq='24';el.dataset.liqForte='';el.setAttribute('role','region');el.setAttribute('aria-label','Música tocando no PC');el.hidden=true;
+ el.innerHTML=`<div class="mp-cab" title="Arraste para mover"><span class="mp-disco" aria-hidden="true"></span><span class="mp-tx"><b id="mpN">Música do PC</b><small id="mpS">procurando…</small></span><button class="mp-play" data-mp="toggle" aria-label="Tocar ou pausar"><span class="ti ti-player-play-filled"></span></button><button data-mp="min" aria-label="Recolher player"><span class="ti ti-minus"></span></button></div>
+ <div class="mp-bar"><i id="mpBar"></i></div>
+ <div class="mp-ctl"><button data-mp="prev" aria-label="Anterior"><span class="ti ti-player-skip-back-filled"></span></button><button data-mp="next" aria-label="Próxima"><span class="ti ti-player-skip-forward-filled"></span></button><small id="mpT" class="mp-t"></small></div>`;
  document.body.append(el);
- const q=s=>el.querySelector(s),nome=()=>{q('#mpN').textContent=L[i].n},toca=()=>{if(a.src!==L[i].u)a.src=L[i].u;a.play().catch(()=>{})},muda=d=>{i=(i+d+L.length)%L.length;localStorage.setItem('orbe-mp-i',i);nome();const t=!a.paused;a.src=L[i].u;if(t)toca()};
- nome();
- a.onplay=()=>{el.classList.add('toca');q('[data-mp=play]').innerHTML='<span class="ti ti-player-pause-filled"></span>';q('[data-mp=play]').setAttribute('aria-label','Pausar')};
- a.onpause=()=>{el.classList.remove('toca');q('[data-mp=play]').innerHTML='<span class="ti ti-player-play-filled"></span>';q('[data-mp=play]').setAttribute('aria-label','Tocar')};
- a.onended=()=>{muda(1);toca()};a.onerror=()=>{if(a.src)setTimeout(()=>{muda(1);toca()},400)};
- a.ontimeupdate=()=>{if(a.duration&&!q('#mpBar').matches(':active'))q('#mpBar').value=a.currentTime/a.duration*1000};
- q('#mpBar').oninput=e=>{if(a.duration)a.currentTime=e.target.value/1000*a.duration};
- q('#mpVol').oninput=e=>{a.volume=+e.target.value;localStorage.setItem('orbe-mp-vol',a.volume)};
- q('input[type=file]').onchange=e=>{const fs=[...e.target.files];if(!fs.length)return;const novos=fs.map(f=>({n:f.name.replace(/\.[^.]+$/,''),u:URL.createObjectURL(f)}));L=[...novos,...L];i=0;nome();a.src=L[0].u;toca();q('#mpS').textContent='Do seu PC'};
- el.addEventListener('click',e=>{const b=e.target.closest('[data-mp]');if(!b)return;const v=b.dataset.mp;
-  if(v==='play')a.paused?toca():a.pause();else if(v==='prox')muda(1);else if(v==='ant')muda(-1);
-  else if(v==='min'){el.classList.toggle('min');localStorage.setItem('orbe-mp-min',el.classList.contains('min')?'1':'0');prende()}});
+ const q=s=>el.querySelector(s),mmss=x=>{x=Math.max(0,Math.floor(x||0));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
+ const appNome=a=>{a=String(a||'');if(/spotify/i.test(a))return 'Spotify';if(/brave/i.test(a))return 'Brave';if(/chrome/i.test(a))return 'Chrome';if(/msedge|edge/i.test(a))return 'Edge';if(/firefox/i.test(a))return 'Firefox';if(/zune|music/i.test(a))return 'Música';return a.split(/[!_]/)[0].replace(/\.exe$/i,'')};
+ let on=false,ult=null,t0=0;
+ function mostra(j){ult=j;t0=performance.now();el.hidden=false;el.classList.toggle('off',!j||!j.tem);
+  if(!j){q('#mpN').textContent='Música do PC desligada';q('#mpS').textContent='Abra "Ligar Orbe Musica" (pasta pc)';el.classList.remove('toca');return}
+  if(!j.tem){q('#mpN').textContent='Nada tocando';q('#mpS').textContent='Dê play no Spotify, YouTube Music…';el.classList.remove('toca');q('#mpBar').style.width='0%';q('#mpT').textContent='';return}
+  q('#mpN').textContent=j.titulo||'Sem título';q('#mpS').textContent=[j.artista,appNome(j.app)].filter(Boolean).join(' · ');
+  el.classList.toggle('toca',j.tocando);q('[data-mp=toggle]').innerHTML=`<span class="ti ti-player-${j.tocando?'pause':'play'}-filled"></span>`;anda()}
+ function anda(){const j=ult;if(!j||!j.tem)return;const pos=j.pos+(j.tocando?(performance.now()-t0)/1000:0);
+  q('#mpBar').style.width=(j.fim?Math.min(100,pos/j.fim*100):0)+'%';q('#mpT').textContent=j.fim?mmss(pos)+' / '+mmss(j.fim):''}
+ setInterval(anda,500);
+ async function busca(){if(document.hidden)return;try{const r=await fetch(API+'/now',{cache:'no-store'});mostra(await r.json());on=true}catch(e){on=false;if(fone&&!ult)return;mostra(null)}}
+ (function laco(){busca().finally(()=>setTimeout(laco,on?1500:10000))})();
+ el.addEventListener('click',async e=>{const b=e.target.closest('[data-mp]');if(!b)return;const v=b.dataset.mp;
+  if(v==='min'){el.classList.toggle('min');localStorage.setItem('orbe-mp-min',el.classList.contains('min')?'1':'0');prende();return}
+  if(!on)return;try{await fetch(API+'/cmd?a='+v,{cache:'no-store'})}catch(x){}setTimeout(busca,350)});
  /* arrastar pelo cabeçalho; posição fica salva */
- const prende=()=>{const r=el.getBoundingClientRect();let x=parseFloat(el.style.left),y=parseFloat(el.style.top);x=Math.max(8,Math.min(innerWidth-r.width-8,x));y=Math.max(8,Math.min(innerHeight-r.height-8,y));el.style.left=x+'px';el.style.top=y+'px'};
- const pos=JSON.parse(localStorage.getItem('orbe-mp-pos')||'null');el.style.left=(pos?pos[0]:innerWidth-320)+'px';el.style.top=(pos?pos[1]:innerHeight-190)+'px';requestAnimationFrame(prende);addEventListener('resize',prende);
+ const prende=()=>{if(el.hidden)return;const r=el.getBoundingClientRect();let x=parseFloat(el.style.left),y=parseFloat(el.style.top);x=Math.max(8,Math.min(innerWidth-r.width-8,x));y=Math.max(8,Math.min(innerHeight-r.height-8,y));el.style.left=x+'px';el.style.top=y+'px'};
+ const pos=JSON.parse(localStorage.getItem('orbe-mp-pos')||'null');el.style.left=(pos?pos[0]:innerWidth-320)+'px';el.style.top=(pos?pos[1]:innerHeight-170)+'px';addEventListener('resize',prende);new ResizeObserver(prende).observe(el);
  let ar=null;q('.mp-cab').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=el.getBoundingClientRect();ar={dx:e.clientX-r.left,dy:e.clientY-r.top};el.classList.add('arrasta');q('.mp-cab').setPointerCapture(e.pointerId)});
  q('.mp-cab').addEventListener('pointermove',e=>{if(!ar)return;el.style.left=(e.clientX-ar.dx)+'px';el.style.top=(e.clientY-ar.dy)+'px';prende()});
  const solta=()=>{if(!ar)return;ar=null;el.classList.remove('arrasta');localStorage.setItem('orbe-mp-pos',JSON.stringify([parseFloat(el.style.left),parseFloat(el.style.top)]))};
