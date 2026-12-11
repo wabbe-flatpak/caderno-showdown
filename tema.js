@@ -243,7 +243,7 @@
       ${linha('desemp', 'Alto desempenho', 'Desliga o vidro líquido, a lente do mouse e as animações pesadas. Bom para notebook ou celular mais simples.')}
       <div class="cfg-t"><b>Tema</b><small>Automático segue o claro/escuro do aparelho.</small></div>
       <div class="cfg-seg" role="radiogroup" aria-label="Tema"><button role="radio" data-tema="auto"><i class="ti ti-device-desktop"></i>Automático</button><button role="radio" data-tema="light"><i class="ti ti-sun"></i>Claro</button><button role="radio" data-tema="dark"><i class="ti ti-moon"></i>Escuro</button></div>
-      ${document.getElementById('mCartas') ? `<div class="cfg-t"><b>Idioma das habilidades</b><small>Nome e descrição das habilidades no teambuilder.</small></div><div class="cfg-lang" role="radiogroup" aria-label="Idioma">${[['pt','Português'],['en','English'],['es','Español'],['fr','Français'],['de','Deutsch'],['it','Italiano'],['ja','日本語'],['ko','한국어'],['zh','中文']].map(([c,n]) => `<button role="radio" data-lang="${c}" lang="${c}">${n}</button>`).join('')}</div>` : ''}
+      ${`<div class="cfg-t"><b>Idioma</b><small>O site inteiro, as habilidades do teambuilder e a tradução do chat.</small></div><div class="cfg-lang" role="radiogroup" aria-label="Idioma">${[['pt','Português'],['en','English'],['es','Español'],['fr','Français'],['de','Deutsch'],['it','Italiano'],['ja','日本語'],['ko','한국어'],['zh','中文']].map(([c,n]) => `<button role="radio" data-lang="${c}" lang="${c}" translate="no">${n}</button>`).join('')}</div>`}
       ${fino ? linha('lente', 'Lente do mouse', 'O ponto de vidro no lugar do cursor e a lupa segurando Shift.') : ''}
       ${linha('som', 'Sons dos botões', 'O “bloop” ao apertar os botões de vidro.')}
       ${document.getElementById('campo') ? `<div class="cfg-t"><b>Som da batalha</b><small>Vale para as batalhas e replays da Arena.</small></div>${linha('bmus', 'Música', 'A música do Showdown durante a batalha.')}${linha('bsfx', 'Efeitos sonoros', 'Golpes, gritos e sons da batalha.')}<label class="cfg-l cfg-vol"><span><b>Volume</b></span><input type="range" min="0" max="100" data-bvol aria-label="Volume da batalha"></label>` : ''}`;
@@ -275,7 +275,7 @@
       if (e.target.closest('.cfg-x')) return abre(false);
       const b = e.target.closest('.cfg-l[data-k]'), tm = e.target.closest('[data-tema]');
       if (tm) aplicaTema(tm.dataset.tema);
-      const lg = e.target.closest('[data-lang]'); if (lg) { L.setItem('orbe-idioma', lg.dataset.lang); dispatchEvent(new Event('orbe-idioma')); }
+      const lg = e.target.closest('[data-lang]'); if (lg && lg.dataset.lang !== (L.getItem('orbe-idioma') || 'pt')) { L.setItem('orbe-idioma', lg.dataset.lang); dispatchEvent(new Event('orbe-idioma')); setTimeout(() => location.reload(), 150); }
       if (b) {
         const k = b.dataset.k;
         if (k === 'desemp') window.Liquido && Liquido.define(!Liquido.ligado());
@@ -411,4 +411,33 @@
     p.querySelector('[data-instala]').onclick = async () => { const x = pedido; pedido = null; x.prompt(); await x.userChoice.catch(() => {}); p.querySelector('[data-instala]')?.remove(); }; };
   addEventListener('appinstalled', () => document.querySelector('[data-instala]')?.remove());
   setTimeout(poe, 1500);
+})();
+
+/* ===== idioma do site: troca os textos em português pelos do idioma escolhido (i18n/<idioma>.json).
+   Vale para o que já está na página e para o que aparece depois (MutationObserver). ===== */
+(() => {
+  const lang = localStorage.getItem('orbe-idioma') || 'pt'; if (lang === 'pt') return;
+  document.documentElement.lang = lang;
+  let D = null, DN = null; const num = t => t.replace(/\d+/g, '#');
+  const tr = t => { const k = t.replace(/\s+/g, ' ').trim(); if (!k || !/\p{L}/u.test(k)) return null;
+    const bordas = x => t.match(/^\s*/)[0] + x + t.match(/\s*$/)[0];
+    if (D[k]) return bordas(D[k]);
+    const n = DN[num(k)]; if (n) { const ns = k.match(/\d+/g); let i = 0; return bordas(n.replace(/#/g, () => ns[i++] ?? '#')); }
+    return null; };
+  const PULA = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE', 'INPUT', 'SELECT']);
+  const ATTR = ['title', 'aria-label', 'placeholder', 'alt'];
+  const el = e => { for (const a of ATTR) { const v = e.getAttribute && e.getAttribute(a); if (v) { const x = tr(v); if (x && x !== v) e.setAttribute(a, x); } } };
+  const anda = r => {
+    if (r.nodeType === 3) { const p = r.parentNode; if (!p || PULA.has(p.nodeName) || p.closest?.('[translate=no],#chMsgs')) return; const x = tr(r.nodeValue); if (x && x !== r.nodeValue) r.nodeValue = x; return; }
+    if (r.nodeType !== 1 || PULA.has(r.nodeName) && r.nodeName !== 'INPUT' && r.nodeName !== 'SELECT' || r.closest('[translate=no],#chMsgs')) return;
+    el(r); if (r.nodeName === 'INPUT' || r.nodeName === 'SELECT') { r.querySelectorAll?.('option,optgroup').forEach(o => { if (o.label) { const x = tr(o.label); if (x) o.label = x; } }); return; }
+    for (const c of r.childNodes) anda(c);
+  };
+  fetch((window.ORBE_BASE || '') + 'i18n/' + lang + '.json').then(r => r.ok ? r.json() : null).then(j => {
+    if (!j) return; D = j; DN = {}; for (const [k, v] of Object.entries(j)) if (/\d/.test(k)) DN[num(k)] = v.replace(/\d+/g, '#');
+    const vai = () => { anda(document.body); document.title = tr(document.title) || document.title; };
+    if (document.body) vai(); else addEventListener('DOMContentLoaded', vai);
+    new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') anda(m.target); else if (m.type === 'attributes') el(m.target); else m.addedNodes.forEach(anda); } })
+      .observe(document.documentElement, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTR});
+  }).catch(() => {});
 })();

@@ -97,7 +97,7 @@ main{padding-top:18px;display:grid;gap:14px}
 .lb-site{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;color:var(--soft);font-size:13px;font-weight:700;text-decoration:none;border:1px dashed var(--line)}.lb-site:hover{color:var(--ink);border-color:var(--ink)}.lb-site .ti:last-child{margin-left:auto}
 /* chat */
 .lb-chat{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;height:340px}
-.lb-chat .lb-msgs{padding:8px 10px}.lb-chat .lb-msgs p{font-size:13px}
+.lb-chat .lb-msgs{padding:8px 10px}.ch-trad small{margin-left:4px;opacity:.5;font-size:11px}.ch-tr{min-width:0;padding-inline:10px;font-weight:800}.ch-tr[aria-pressed=true]{background:rgb(255 214 10/.22);color:var(--acc,#ffd60a)}.lb-chat .lb-msgs p{font-size:13px}
 .lb-abas{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:center}
 .lb-abas button{flex:none;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:800;color:var(--soft);background:var(--chip);border:1px solid var(--line);cursor:pointer}
 .lb-abas button.on{background:#ffd60a;color:#121212;border-color:#ffd60a}
@@ -670,7 +670,7 @@ body.sel-aberto{overflow:hidden}
 }
 </style>
 <link rel="stylesheet" href="tema.css?v=9">
-<script src="tema.js?v=6" defer></script>
+<script src="tema.js?v=7" defer></script>
 </head>
 <body>
 <header class="top"><nav class="vidro" data-liq="999">
@@ -727,7 +727,7 @@ body.sel-aberto{overflow:hidden}
  <div class="card lb-chat" data-p="chat">
   <div class="lb-abas" id="chAbas" role="tablist"></div>
   <div class="lb-msgs" id="chMsgs" aria-live="polite"></div>
-  <form class="lb-env" id="chForm"><input id="chTx" placeholder="Escreva no chat…" autocomplete="off"><button class="btn" aria-label="Enviar"><span class="ti ti-send"></span></button></form>
+  <form class="lb-env" id="chForm"><button type="button" class="btn ch-tr" id="chTrad" aria-pressed="false" title="Traduzir o chat automaticamente para o idioma do site"><span class="ti ti-language"></span></button><input id="chTx" placeholder="Escreva no chat…" autocomplete="off"><button type="button" class="btn ch-tr" id="chEn" title="Passar o que você escreveu para inglês (confira e envie)">EN</button><button class="btn" aria-label="Enviar"><span class="ti ti-send"></span></button></form>
  </div>
  </div>
 </section>
@@ -1015,6 +1015,17 @@ function desenharLobby(){$('#destaques').innerHTML=DESTAQUES.filter(d=>!FORMATOS
  let g='',h='';for(const f of FORMATOS.filter(f=>f.busca)){if(f.secao!==g){if(g)h+='</optgroup>';g=f.secao;h+=`<optgroup label="${esc(g)}">`}h+=`<option value="${f.id}">${esc(f.nome)}</option>`}
  $('#fmtSel').innerHTML=FORMATOS.length?h+'</optgroup>':`<option>${esc(fmtAtual)} (conectando…)</option>`;if(FORMATOS.length)$('#fmtSel').value=fmtAtual;desenharTimesLobby()}
 
+/* ---------- tradutor do chat: traduz as mensagens dos outros para o idioma do site e passa o seu texto para inglês ---------- */
+const TR={on:localStorage.getItem('orbe-chat-trad')==='1',cache:new Map(),fila:new Set(),pend:0};
+async function traduz(t,para){const k=para+'|'+t;if(TR.cache.has(k))return TR.cache.get(k);
+ const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&dt=t&tl='+para+'&q='+encodeURIComponent(t)).then(r=>r.json());
+ const v={t:(r[0]||[]).map(x=>x[0]).join(''),de:r[2]||''};TR.cache.set(k,v);if(TR.cache.size>800)TR.cache.delete(TR.cache.keys().next().value);return v}
+const idiomaSite=()=>{const l=localStorage.getItem('orbe-idioma')||'pt';return l==='zh'?'zh-CN':l};
+function chatTxt(m,eu){const o=esc(m.txt);if(!TR.on||eu||m.txt.startsWith('/')||!/\p{L}{2}/u.test(m.txt))return o;
+ const v=TR.cache.get(idiomaSite()+'|'+m.txt);
+ if(!v){if(!TR.fila.has(m.txt)){TR.fila.add(m.txt);traduz(m.txt,idiomaSite()).then(()=>{clearTimeout(TR.pend);TR.pend=setTimeout(()=>chatDesenha(true),120)}).catch(()=>{}).finally(()=>TR.fila.delete(m.txt))}return o}
+ if(!v.t||v.de.split('-')[0]===idiomaSite().split('-')[0]||v.t.trim().toLowerCase()===m.txt.trim().toLowerCase())return o;
+ return `<span class="ch-trad" title="Original (${esc(v.de)}): ${o}">${esc(v.t)}<small class="ti ti-language"></small></span>`}
 /* ---------- chat do lobby: salas do Showdown + mensagens privadas ---------- */
 const CH={salas:['lobby','portugus'],nome:{lobby:'Lobby',portugus:'Português'},abas:{},aba:localStorage.getItem('orbe-chat-aba')||'r:lobby',nlida:{}};
 const corNome=n=>{let h=0;for(const c of id(n))h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 70% 65%)`};
@@ -1032,13 +1043,17 @@ function chatDesenha(msgs=true){if(!$('#chAbas'))return;
   `<input id="chNovo" placeholder="+ Conversar com…" aria-label="Abrir conversa privada com um usuário">`;
  if(!msgs)return;const box=$('#chMsgs'),noFim=box.scrollHeight-box.scrollTop-box.clientHeight<60,L=CH.abas[CH.aba]||[];
  box.innerHTML=L.length?L.map(m=>{const eu=id(m.quem)===id(EU.nome),me=m.txt.startsWith('/me ');const d=new Date(m.ts*1000);
-  return `<p class="${eu?'eu':''}"><time>${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</time><b style="${eu?'':`color:${corNome(m.quem)}`}">${esc(m.quem)}</b>${me?'<i>'+esc(m.txt.slice(4))+'</i>':esc(m.txt)}</p>`}).join(''):
+  return `<p class="${eu?'eu':''}"><time>${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</time><b style="${eu?'':`color:${corNome(m.quem)}`}">${esc(m.quem)}</b>${me?'<i>'+esc(m.txt.slice(4))+'</i>':chatTxt(m,eu)}</p>`}).join(''):
   `<p class="vazio">${CH.aba.startsWith('pm:')?'Nenhuma mensagem ainda. Diga oi!':ws&&ws.readyState===1?'Entrando na sala…':'Conectando ao Showdown…'}</p>`;
  if(noFim)box.scrollTop=box.scrollHeight;
  $('#chTx').placeholder=EU.logado?(CH.aba.startsWith('pm:')?'Mensagem para '+CH.aba.slice(3)+'…':'Escreva em '+(CH.nome[CH.aba.slice(2)]||CH.aba.slice(2))+'…'):'Entre na sua conta para escrever';}
 $('#chAbas').onclick=e=>{const b=e.target.closest('[data-aba]');if(!b)return;if(e.target.closest('[data-fecha-pm]')){delete CH.abas[b.dataset.aba];delete CH.nlida[b.dataset.aba];chatDesenha();return}
  CH.aba=b.dataset.aba;delete CH.nlida[CH.aba];localStorage.setItem('orbe-chat-aba',CH.aba);chatDesenha()};
 $('#chAbas').addEventListener('keydown',e=>{if(e.target.id!=='chNovo'||e.key!=='Enter')return;const n=e.target.value.trim();if(!n)return;const k='pm:'+n;CH.abas[k]=CH.abas[k]||[];CH.aba=k;chatDesenha();$('#chTx').focus()});
+$('#chTrad').setAttribute('aria-pressed',String(TR.on));
+$('#chTrad').onclick=()=>{TR.on=!TR.on;localStorage.setItem('orbe-chat-trad',TR.on?'1':'0');$('#chTrad').setAttribute('aria-pressed',String(TR.on));chatDesenha(true)};
+$('#chEn').onclick=async()=>{const i=$('#chTx'),t=i.value.trim();if(!t||t.startsWith('/'))return;const b=$('#chEn');b.disabled=true;
+ try{const v=await traduz(t,'en');if(v.t)i.value=v.t}catch(e){i.placeholder='Não deu para traduzir agora'}b.disabled=false;i.focus()};
 $('#chForm').onsubmit=e=>{e.preventDefault();const t=$('#chTx').value.trim();if(!t)return;
  if(!EU.logado){aviso('Entre na sua conta do Showdown para escrever no chat.');return}
  if(CH.aba.startsWith('pm:'))enviar('','/msg '+CH.aba.slice(3)+', '+t);else enviar(CH.aba.slice(2),t);$('#chTx').value=''};
@@ -1110,16 +1125,20 @@ $('#vivoAtt').onclick=vivoPede;setInterval(()=>{if(!$('#vLobby').classList.conta
    const u=(r.results&&r.results[0]&&r.results[0].artworkUrl100||'').replace('100x100bb','300x300bb');CAPAS[k]=u;const ks=Object.keys(CAPAS);if(ks.length>200)delete CAPAS[ks[0]];localStorage.setItem('orbe-mp-capas',JSON.stringify(CAPAS));poe(u)}catch(e){}}
  let on=false,ult=null,t0=0,puxa=null;
  function mostra(j){ult=j;t0=performance.now();el.hidden=false;el.classList.toggle('off',!j||!j.tem);
-  if(!j||!j.tem){q('#mpN').textContent=j?'Nada tocando':'Música do PC desligada';q('#mpS').textContent=j?'Dê play no Spotify, YouTube Music…':'Abra "Ligar Orbe Musica" (pasta pc)';capaDe='';q('#mpCapa').innerHTML='<span class="ti ti-music"></span>';return}
+  if(!j||!j.tem){q('#mpN').textContent=j?'Nada tocando':'Música do PC desligada';q('#mpS').textContent=j?'Dê play no Spotify, YouTube Music…':(tentou?'Se o navegador perguntar, permita o acesso à rede local':'Toque aqui para conectar');capaDe='';q('#mpCapa').innerHTML='<span class="ti ti-music"></span>';return}
   q('#mpN').textContent=j.titulo||'Sem título';q('#mpS').textContent=[j.artista,appNome(j.app)].filter(Boolean).join(' · ');capa(j);
   el.querySelectorAll('[data-mp=toggle]').forEach(b=>b.innerHTML=`<span class="ti ti-player-${j.tocando?'pause':'play'}-filled"></span>`);
   q('[data-mp=shuffle]').classList.toggle('on',!!j.aleatorio);const rp=q('[data-mp=repeat]');rp.classList.toggle('on',j.repetir==='List'||j.repetir==='Track');rp.innerHTML=`<span class="ti ti-${j.repetir==='Track'?'repeat-once':'repeat'}"></span>`;anda()}
  function anda(){const j=ult;if(!j||!j.tem)return;let pos=puxa!=null?puxa:j.pos+(j.tocando?(performance.now()-t0)/1000:0);if(j.fim)pos=Math.min(pos,j.fim);
   const pc=j.fim?pos/j.fim*100:0;q('#mpBar i').style.width=pc+'%';q('#mpBar b').style.left=pc+'%';q('#mpP').textContent=mmss(pos);q('#mpF').textContent=j.fim?mmss(j.fim):'–'}
  setInterval(anda,250);
- async function busca(){if(document.hidden)return;try{const r=await fetch(API+'/now',{cache:'no-store'});mostra(await r.json());on=true}catch(e){on=false;if(fone&&!ult)return;mostra(null)}}
+ async function busca(){if(document.hidden)return;try{const r=await fetch(API+'/now',{cache:'no-store',targetAddressSpace:'loopback'});mostra(await r.json());on=true}catch(e){on=false;if(fone&&!ult)return;mostra(null)}}
  (function laco(){busca().finally(()=>setTimeout(laco,on?1500:10000))})();
- const cmd=async a=>{if(!on)return;try{await fetch(API+'/cmd?a='+a,{cache:'no-store'})}catch(x){}setTimeout(busca,350)};
+ const cmd=async a=>{if(!on)return;try{await fetch(API+'/cmd?a='+a,{cache:'no-store',targetAddressSpace:'loopback'})}catch(x){}setTimeout(busca,350)};
+ /* desligado: um clique liga o programa do PC (link orbe-musica://, registrado por pc/ligar-com-windows.ps1) e pede ao navegador a permissão de rede local */
+ let tentou=false;el.addEventListener('click',e=>{if(on||e.target.closest('[data-mp=min]'))return;tentou=true;
+  const f=document.createElement('iframe');f.style.display='none';f.src='orbe-musica://ligar';document.body.append(f);setTimeout(()=>f.remove(),3000);
+  busca();setTimeout(busca,1500);setTimeout(busca,4000)});
  el.addEventListener('click',e=>{const b=e.target.closest('[data-mp]');if(!b)return;const v=b.dataset.mp;
   if(v==='min'){el.classList.toggle('min');localStorage.setItem('orbe-mp-min',el.classList.contains('min')?'1':'0');return}cmd(v)});
  /* barra: clicar ou arrastar a bolinha muda a posição da música */
