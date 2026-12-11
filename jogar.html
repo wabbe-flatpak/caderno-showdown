@@ -98,6 +98,16 @@ main{padding-top:18px;display:grid;gap:14px}
 /* chat */
 .lb-chat{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;height:340px}
 .lb-chat .lb-msgs{padding:8px 10px}.ch-trad small{margin-left:4px;opacity:.5;font-size:11px}.ch-tr{min-width:0;padding-inline:10px;font-weight:800}.ch-alvo{width:22px;min-width:0;padding:0;margin-left:-4px;border:0;background:transparent;color:inherit;opacity:.7;cursor:pointer;font-size:12px;appearance:auto}.ch-tr[aria-pressed=true]{background:rgb(255 214 10/.22);color:var(--acc,#ffd60a)}.lb-chat .lb-msgs p{font-size:13px}
+.ch-salas{color:#ffd60a!important;border-style:dashed!important}
+.lb-chat{position:relative}.ch-salas-l{position:absolute;z-index:20;left:12px;right:12px;top:54px;max-height:min(420px,70%);display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:18px;background:#161618;border:1px solid var(--line);box-shadow:0 20px 50px -20px rgb(0 0 0/.9)}
+.ch-salas-l[hidden]{display:none}.ch-salas-l .row{display:flex;gap:6px}.ch-salas-l input{flex:1;min-width:0}
+.ch-salas-l ul{list-style:none;margin:0;padding:0;overflow:auto;display:grid;gap:4px;scrollbar-width:thin}
+.ch-salas-l li button{width:100%;display:grid;grid-template-columns:1fr auto;gap:0 10px;text-align:left;padding:8px 10px;border-radius:12px;background:var(--chip);border:1px solid transparent;color:inherit;cursor:pointer}
+.ch-salas-l li button:hover{border-color:#ffd60a}.ch-salas-l li button.on{border-color:rgb(255 214 10/.5)}
+.ch-salas-l li b{font-size:13px}.ch-salas-l li .soft{grid-column:1;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ch-salas-l li i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:12px;color:var(--soft);display:flex;gap:4px;align-items:center}
+.lb-news{display:grid;gap:8px}.lb-news .lb-tcab b{display:flex;align-items:center;gap:6px}.lb-news .lb-tcab .ti-news{color:#ffd60a}
+.nw{border-radius:12px;background:var(--chip);padding:8px 10px}.nw summary{cursor:pointer;display:grid;gap:2px;list-style:none}.nw summary::-webkit-details-marker{display:none}
+.nw summary b{font-size:13px}.nw summary .soft{font-size:11px}.nw-t{font-size:12.5px;line-height:1.45;margin-top:6px;color:var(--soft);overflow-wrap:anywhere}.nw-t p{margin:0 0 6px}.nw-t a{color:#ffd60a}.nw-t img{max-width:100%;height:auto;border-radius:8px}
 .lb-abas{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:center}
 .lb-abas button{flex:none;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:800;color:var(--soft);background:var(--chip);border:1px solid var(--line);cursor:pointer}
 .lb-abas button.on{background:#ffd60a;color:#121212;border-color:#ffd60a}
@@ -731,9 +741,11 @@ body.sel-aberto{overflow:hidden}
   <a class="lb-site" href="./" data-p="site"><span class="ti ti-world"></span>Orbe Showdown: perfil, guia e estatísticas<span class="ti ti-arrow-up-right"></span></a>
  </div>
  <div class="lb-dir">
+ <div class="card lb-news" data-p="news"><div class="lb-tcab"><b><span class="ti ti-news"></span> Notícias do Showdown</b><a class="btn sm" href="https://pokemonshowdown.com/news/" target="_blank" rel="noopener" aria-label="Todas as notícias"><span class="ti ti-arrow-up-right"></span></a></div><div id="newsL"><p class="soft">Carregando…</p></div></div>
  <div class="card lb-vivo" data-p="vivo"><div class="lb-tcab"><b><span class="ti ti-broadcast"></span> Ao vivo no formato</b><button class="btn sm" id="vivoAtt" aria-label="Atualizar"><span class="ti ti-refresh"></span></button></div><div class="lb-vlista" id="vivoL"><p class="soft">Carregando…</p></div></div>
  <div class="card lb-chat" data-p="chat">
   <div class="lb-abas" id="chAbas" role="tablist"></div>
+  <div class="ch-salas-l" id="chSalas" hidden><div class="row"><input placeholder="Procurar sala…" aria-label="Procurar sala"><button class="btn sm" data-x aria-label="Fechar"><span class="ti ti-x"></span></button></div><ul></ul></div>
   <div class="lb-msgs" id="chMsgs" aria-live="polite"></div>
   <form class="lb-env" id="chForm"><button type="button" class="btn ch-tr" id="chTrad" data-tr-tg aria-pressed="false" title="Traduzir o chat automaticamente para o idioma do site"><span class="ti ti-language"></span></button><input id="chTx" placeholder="Escreva no chat…" autocomplete="off"><button type="button" class="btn ch-tr" id="chEn" data-en-de="#chTx" title="Passar o que você escreveu para inglês (confira e envie)">EN</button><button class="btn" aria-label="Enviar"><span class="ti ti-send"></span></button></form>
  </div>
@@ -952,7 +964,7 @@ function receber(d){let sala='';if(d[0]==='>'){const i=d.indexOf('\n');sala=d.sl
    else if(/^\/(cancelchallenge|reject)/.test(m)||m==='/challenge'){delete DES[de];desenharDesafios()}
    else if(!/^\/(?!me )/.test(m)){const para=p[3].trim().replace(/^[ +%@*#&~]/,''),outro=id(de)===id(EU.nome)?para:de;chatAdd('pm:'+outro,de,m)}break}
   case 'updatechallenges':{const j=JSON.parse(p[2]||'{}');for(const k in DES)delete DES[k];Object.assign(DES,j.challengesFrom||{});desenharDesafios();break}
-  case 'queryresponse':if(p[2]==='roomlist'){try{vivoDesenha(JSON.parse(p.slice(3).join('|')))}catch(e){}}break;
+  case 'queryresponse':if(p[2]==='rooms'){try{salasDesenha(JSON.parse(p.slice(3).join('|')))}catch(e){}}if(p[2]==='roomlist'){try{vivoDesenha(JSON.parse(p.slice(3).join('|')))}catch(e){}}break;
   case 'nametaken':aviso('Não deu pra usar esse nome: '+(p[3]||''));break}}}
 
 /* ---------- login ---------- */
@@ -1047,19 +1059,32 @@ function chatTxt(m,eu,velha){const o=esc(m.txt);if(!TR.on||eu||velha&&!TR.cache.
  if(!v.t||v.de.split('-')[0]===idiomaSite().split('-')[0]||v.t.trim().toLowerCase()===m.txt.trim().toLowerCase())return o;
  return `<span class="ch-trad" title="Original (${esc(v.de)}): ${o}">${esc(v.t)}<small class="ti ti-language"></small></span>`}
 /* ---------- chat do lobby: salas do Showdown + mensagens privadas ---------- */
-const CH={salas:['lobby','portugus'],nome:{lobby:'Lobby',portugus:'Português'},abas:{},aba:localStorage.getItem('orbe-chat-aba')||'r:lobby',nlida:{}};
+const CH_EXTRA=(()=>{try{return JSON.parse(localStorage.getItem('orbe-chat-salas'))||[]}catch(e){return []}})();
+const CH={salas:['lobby','portugus',...CH_EXTRA.map(r=>r.id)],nome:{lobby:'Lobby',portugus:'Português',...Object.fromEntries(CH_EXTRA.map(r=>[r.id,r.t]))},abas:{},aba:localStorage.getItem('orbe-chat-aba')||'r:lobby',nlida:{}};
 const corNome=n=>{let h=0;for(const c of id(n))h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 70% 65%)`};
 function chatAdd(aba,quem,txt,ts){const L=CH.abas[aba]||(CH.abas[aba]=[]);L.push({quem,txt,ts:ts||Date.now()/1000});if(L.length>250)L.shift();
  if(aba!==CH.aba&&aba.startsWith('pm:')&&id(quem)!==id(EU.nome))CH.nlida[aba]=(CH.nlida[aba]||0)+1;chatDesenha(aba===CH.aba)}
+/* outras salas de chat do Showdown: lista com /cmd rooms, entrar abre uma aba (fica salva), o X sai da sala */
+const CH_FIXAS=['lobby','portugus'];
+function salasSalva(){localStorage.setItem('orbe-chat-salas',JSON.stringify(CH.salas.filter(r=>!CH_FIXAS.includes(r)).map(r=>({id:r,t:CH.nome[r]||r}))))}
+function salaEntra(r,t){r=id(r);if(!r)return;if(!CH.salas.includes(r)){CH.salas.push(r);CH.nome[r]=t||r;salasSalva();enviar('','/join '+r)}CH.aba='r:'+r;localStorage.setItem('orbe-chat-aba',CH.aba);$('#chSalas').hidden=true;chatDesenha()}
+function salaSai(r){if(CH_FIXAS.includes(r))return;CH.salas=CH.salas.filter(x=>x!==r);delete CH.abas['r:'+r];salasSalva();if(ws&&ws.readyState===1)enviar(r,'/leave');if(CH.aba==='r:'+r)CH.aba='r:lobby';chatDesenha()}
+function salasAbre(){const d=$('#chSalas');d.hidden=!d.hidden;if(d.hidden)return;d.querySelector('ul').innerHTML='<li class="soft">Carregando salas…</li>';if(ws&&ws.readyState===1)enviar('','/cmd rooms');else d.querySelector('ul').innerHTML='<li class="soft">Conectando ao Showdown…</li>'}
+function salasDesenha(j){const d=$('#chSalas');if(!d||d.hidden)return;const L=[...(j.chat||[]),...(j.official||[]),...(j.pspl||[])].filter((r,i,a)=>a.findIndex(x=>x.title===r.title)===i).sort((a,b)=>(b.userCount||0)-(a.userCount||0));
+ const f=id(d.querySelector('input').value);
+ d.querySelector('ul').innerHTML=L.filter(r=>!f||id(r.title).includes(f)||id(r.desc).includes(f)).map(r=>`<li><button data-sala="${esc(id(r.title))}" data-t="${esc(r.title)}" class="${CH.salas.includes(id(r.title))?'on':''}"><b>${esc(r.title)}</b><span class="soft">${esc(r.desc||'')}</span><i><span class="ti ti-users"></span>${r.userCount||0}</i></button></li>`).join('')||'<li class="soft">Nenhuma sala.</li>';d._j=j}
 function chatSala(sala,linhas){if(!CH.salas.includes(sala))return false;const k='r:'+sala;
  for(const l of linhas){const p=l.split('|');
   if(p[1]==='init'){CH.abas[k]=[]}
+  else if(p[1]==='title'&&p[2]&&!['lobby','portugus'].includes(sala)){CH.nome[sala]=p[2]}
+  else if(p[1]==='noinit'){salaSai(sala);return true}
   else if(p[1]==='c:'){const m=p.slice(4).join('|');if(!/^\/(raw|html|uhtml|log|announce)/.test(m))(CH.abas[k]||(CH.abas[k]=[])).push({quem:p[3].trim().replace(/^[ +%@*#&~]/,''),txt:m,ts:+p[2]})}
   else if(p[1]==='c'){const m=p.slice(3).join('|');if(!/^\/(raw|html|uhtml|log|announce)/.test(m))(CH.abas[k]||(CH.abas[k]=[])).push({quem:p[2].trim().replace(/^[ +%@*#&~]/,''),txt:m,ts:Date.now()/1000})}}
  const L=CH.abas[k];if(L&&L.length>250)L.splice(0,L.length-250);chatDesenha(k===CH.aba);return true}
 function chatDesenha(msgs=true){if(!$('#chAbas'))return;
  const abas=[...CH.salas.map(r=>'r:'+r),...Object.keys(CH.abas).filter(k=>k.startsWith('pm:'))];if(!abas.includes(CH.aba))CH.aba='r:lobby';
- $('#chAbas').innerHTML=abas.map(k=>`<button role="tab" data-aba="${esc(k)}" class="${k===CH.aba?'on':''}" aria-selected="${k===CH.aba}">${k.startsWith('pm:')?'<span class="ti ti-message"></span>'+esc(k.slice(3)):'<span class="ti ti-hash"></span>'+esc(CH.nome[k.slice(2)]||k.slice(2))}${CH.nlida[k]?`<i class="nlida">${CH.nlida[k]}</i>`:''}${k.startsWith('pm:')?'<span class="ti ti-x x" data-fecha-pm></span>':''}</button>`).join('')+
+ $('#chAbas').innerHTML=abas.map(k=>`<button role="tab" data-aba="${esc(k)}" class="${k===CH.aba?'on':''}" aria-selected="${k===CH.aba}">${k.startsWith('pm:')?'<span class="ti ti-message"></span>'+esc(k.slice(3)):'<span class="ti ti-hash"></span>'+esc(CH.nome[k.slice(2)]||k.slice(2))}${CH.nlida[k]?`<i class="nlida">${CH.nlida[k]}</i>`:''}${k.startsWith('pm:')?'<span class="ti ti-x x" data-fecha-pm></span>':CH_FIXAS.includes(k.slice(2))?'':'<span class="ti ti-x x" data-fecha-sala></span>'}</button>`).join('')+
+  `<button class="ch-salas" data-salas title="Outras salas de chat" aria-label="Outras salas de chat"><span class="ti ti-plus"></span>Salas</button>`+
   `<input id="chNovo" placeholder="+ Conversar com…" aria-label="Abrir conversa privada com um usuário">`;
  if(!msgs)return;const box=$('#chMsgs'),noFim=box.scrollHeight-box.scrollTop-box.clientHeight<60,L=CH.abas[CH.aba]||[];
  box.innerHTML=L.length?L.map((m,ix)=>{const eu=id(m.quem)===id(EU.nome),me=m.txt.startsWith('/me ');const d=new Date(m.ts*1000);
@@ -1067,7 +1092,7 @@ function chatDesenha(msgs=true){if(!$('#chAbas'))return;
   `<p class="vazio">${CH.aba.startsWith('pm:')?'Nenhuma mensagem ainda. Diga oi!':ws&&ws.readyState===1?'Entrando na sala…':'Conectando ao Showdown…'}</p>`;
  if(noFim)box.scrollTop=box.scrollHeight;
  $('#chTx').placeholder=EU.logado?(CH.aba.startsWith('pm:')?'Mensagem para '+CH.aba.slice(3)+'…':'Escreva em '+(CH.nome[CH.aba.slice(2)]||CH.aba.slice(2))+'…'):'Entre na sua conta para escrever';}
-$('#chAbas').onclick=e=>{const b=e.target.closest('[data-aba]');if(!b)return;if(e.target.closest('[data-fecha-pm]')){delete CH.abas[b.dataset.aba];delete CH.nlida[b.dataset.aba];chatDesenha();return}
+$('#chAbas').onclick=e=>{if(e.target.closest('[data-salas]')){salasAbre();return}const b=e.target.closest('[data-aba]');if(!b)return;if(e.target.closest('[data-fecha-sala]')){salaSai(b.dataset.aba.slice(2));return}if(e.target.closest('[data-fecha-pm]')){delete CH.abas[b.dataset.aba];delete CH.nlida[b.dataset.aba];chatDesenha();return}
  CH.aba=b.dataset.aba;delete CH.nlida[CH.aba];localStorage.setItem('orbe-chat-aba',CH.aba);chatDesenha()};
 $('#chAbas').addEventListener('keydown',e=>{if(e.target.id!=='chNovo'||e.key!=='Enter')return;const n=e.target.value.trim();if(!n)return;const k='pm:'+n;CH.abas[k]=CH.abas[k]||[];CH.aba=k;chatDesenha();$('#chTx').focus()});
 /* tradutor: um liga/desliga só (lobby, batalha e transmissão) e botões EN em cada caixa de texto */
@@ -1101,11 +1126,21 @@ $('#chForm').onsubmit=e=>{e.preventDefault();const t=$('#chTx').value.trim();if(
 function vivoPede(){if(ws&&ws.readyState===1)enviar('','/cmd roomlist '+fmtAtual)}
 function vivoDesenha(j){const R=Object.entries((j&&j.rooms)||{}).sort((a,b)=>(b[1].minElo||0)-(a[1].minElo||0)).slice(0,24);
  $('#vivoL').innerHTML=R.length?R.map(([r,x])=>`<a href="https://play.pokemonshowdown.com/${esc(r)}" target="_blank" rel="noopener" title="Assistir aqui no Orbe (Ctrl+clique abre no Showdown)"><b>${esc(x.p1||'?')}<span class="vs">vs</span>${esc(x.p2||'?')}</b>${x.minElo?`<small>${x.minElo}+</small>`:''}<span class="ti ti-eye"></span></a>`).join(''):'<p class="soft">Ninguém jogando esse formato agora.</p>'}
+$('#chSalas').addEventListener('click',e=>{const b=e.target.closest('[data-sala]');if(b){salaEntra(b.dataset.sala,b.dataset.t);return}if(e.target.closest('[data-x]'))$('#chSalas').hidden=true});
+$('#chSalas input').addEventListener('input',()=>{const d=$('#chSalas');if(d._j)salasDesenha(d._j)});
+$('#chSalas input').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim())salaEntra(e.target.value.trim(),e.target.value.trim());if(e.key==='Escape')$('#chSalas').hidden=true});
+/* notícias: as mesmas da tela inicial do Pokémon Showdown (pokemonshowdown.com/news.json) */
+(async()=>{const box=$('#newsL');try{const L=await fetch('https://pokemonshowdown.com/news.json').then(r=>r.json());
+ const limpa=h=>{const d=new DOMParser().parseFromString(h||'','text/html');d.querySelectorAll('script,style,iframe,object,embed,form').forEach(x=>x.remove());
+  d.body.querySelectorAll('*').forEach(x=>{[...x.attributes].forEach(a=>{if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value))x.removeAttribute(a.name)});if(x.tagName==='A'){x.target='_blank';x.rel='noopener'}});return d.body.innerHTML};
+ const dt=t=>new Date(t*1000).toLocaleDateString(document.documentElement.lang||undefined,{day:'numeric',month:'short'});
+ box.innerHTML=L.slice(0,6).map(n=>`<details class="nw"${n===L[0]?' open':''}><summary><b>${esc(n.title)}</b><span class="soft">${esc(n.author||'')} · ${dt(n.date)}</span></summary><div class="nw-t">${limpa(n.summaryHTML)}${n.detailsHTML?`<a href="https://pokemonshowdown.com/news/${esc(n.id)}" target="_blank" rel="noopener">Ler mais</a>`:''}</div></details>`).join('')}
+ catch(e){box.innerHTML='<p class="soft">Não deu para carregar as notícias.</p>'}})();
 $('#vivoAtt').onclick=vivoPede;setInterval(()=>{if(!$('#vLobby').classList.contains('hide')&&!document.hidden)vivoPede()},30000);
 
 
 /* ---------- lobby montável (tipo painéis do Photoshop): arraste pelo puxador no topo de cada painel ---------- */
-(()=>{const S=$('#vLobby'),K='orbe-lobby-layout',PAD=[['bat','desafios','des','site'],['chat'],['vivo']];
+(()=>{const S=$('#vLobby'),K='orbe-lobby-layout',PAD=[['bat','desafios','des','site'],['chat'],['vivo','news']];
  const P={};S.querySelectorAll('[data-p]').forEach(el=>{P[el.dataset.p]=el;const g=document.createElement('button');g.className='lb-grip';g.type='button';g.title='Arraste para mover este painel';g.setAttribute('aria-label','Mover painel');el.prepend(g)});
  S.innerHTML='';const C=[0,1,2].map(i=>{const c=document.createElement('div');c.className='lb-col';c.dataset.col=i;return c});
  const sp=i=>{const d=document.createElement('div');d.className='lb-split';d.dataset.s=i;d.title='Arraste para mudar a largura';return d};
