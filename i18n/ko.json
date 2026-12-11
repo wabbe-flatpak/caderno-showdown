@@ -886,5 +886,17 @@
 "soft dt-nota": "소프트 드트-노트",
 "← → move · ↑ gira · ↓ desce · espaço larga": "← → 이동 · ↑ 회전 · ↓ 내려가기 · 공백 확장",
 "Apoie o Showdown: jogue também no site oficial": "Showdown을 지원하세요: 공식 사이트에서도 게임하세요",
-"Girar": "회전"
+"Girar": "회전",
+"Batalha ao lado": "가까이 싸움",
+"Imagem grande demais para guardar. Tente uma menor.": "이미지가 너무 큼. 더 작은 이미지를 사용해 보세요.",
+"Imagem sua": "내 이미지",
+"Liga o cronômetro do Showdown no começo de cada batalha sua.": "각 싸움의 시작에 Showdown 타이머를 켭니다.",
+"Ligar o timer sozinho": "타이머 개별 켜기",
+"Nova batalha aberta ao lado": "새로운 가까이 싸움 열기",
+"Outras batalhas": "다른 싸움",
+"Wallpaper: um cenário de batalha do Showdown ou uma imagem sua.": "배경: Showdown 싸움 장면 또는 내 이미지",
+"clique para jogar": "게임 클릭",
+"dlg-times dlg-pers": "dlg-times dlg-pers",
+"ps-wall ps-wall-p": "ps-wall ps-wall-p",
+"sua vez": "당신의 차례"
 }

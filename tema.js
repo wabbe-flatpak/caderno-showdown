@@ -246,11 +246,11 @@
       ${`<div class="cfg-t"><b>Idioma</b><small>O site inteiro, as habilidades do teambuilder e a tradução do chat.</small></div><div class="cfg-lang" role="radiogroup" aria-label="Idioma">${[['pt','Português'],['en','English'],['es','Español'],['fr','Français'],['de','Deutsch'],['it','Italiano'],['ja','日本語'],['ko','한국어'],['zh','中文']].map(([c,n]) => `<button role="radio" data-lang="${c}" lang="${c}" translate="no">${n}</button>`).join('')}</div>`}
       ${fino ? linha('lente', 'Lente do mouse', 'O ponto de vidro no lugar do cursor e a lupa segurando Shift.') : ''}
       ${linha('som', 'Sons dos botões', 'O “bloop” ao apertar os botões de vidro.')}
-      ${document.getElementById('campo') ? `<div class="cfg-t"><b>Som da batalha</b><small>Vale para as batalhas e replays da Arena.</small></div>${linha('bmus', 'Música', 'A música do Showdown durante a batalha.')}${linha('bsfx', 'Efeitos sonoros', 'Golpes, gritos e sons da batalha.')}<label class="cfg-l cfg-vol"><span><b>Volume</b></span><input type="range" min="0" max="100" data-bvol aria-label="Volume da batalha"></label>` : ''}`;
+      ${document.getElementById('campo') ? `<div class="cfg-t"><b>Som da batalha</b><small>Vale para as batalhas e replays da Arena.</small></div>${linha('bmus', 'Música', 'A música do Showdown durante a batalha.')}${linha('bsfx', 'Efeitos sonoros', 'Golpes, gritos e sons da batalha.')}${linha('atimer', 'Ligar o timer sozinho', 'Liga o cronômetro do Showdown no começo de cada batalha sua.')}<label class="cfg-l cfg-vol"><span><b>Volume</b></span><input type="range" min="0" max="100" data-bvol aria-label="Volume da batalha"></label>` : ''}`;
     document.body.append(p);
     const aud = () => Object.assign({mus: false, sfx: true, vol: 40}, (() => { try { return JSON.parse(L.getItem('orbe-sd-audio') || '{}'); } catch (e) { return {}; } })());
     const audGrava = o => { L.setItem('orbe-sd-audio', JSON.stringify(Object.assign(aud(), o))); dispatchEvent(new Event('orbe-sd-audio')); };
-    const estado = { desemp: () => !(window.Liquido && Liquido.ligado()), lente: () => L.getItem('orbe-lente') !== '0', som: () => L.getItem('orbe-som') !== '0', bmus: () => !!aud().mus, bsfx: () => aud().sfx !== false };
+    const estado = { desemp: () => !(window.Liquido && Liquido.ligado()), lente: () => L.getItem('orbe-lente') !== '0', som: () => L.getItem('orbe-som') !== '0', bmus: () => !!aud().mus, bsfx: () => aud().sfx !== false, atimer: () => L.getItem('orbe-autotimer') === '1' };
     const pinta = () => {
       p.querySelectorAll('.cfg-l[data-k]').forEach(b => b.setAttribute('aria-checked', String(estado[b.dataset.k]())));
       const vo = p.querySelector('[data-bvol]'); if (vo) vo.value = aud().vol;
@@ -279,6 +279,7 @@
       if (b) {
         const k = b.dataset.k;
         if (k === 'desemp') window.Liquido && Liquido.define(!Liquido.ligado());
+        if (k === 'atimer') L.setItem('orbe-autotimer', estado.atimer() ? '0' : '1');
         if (k === 'lente') { const on = !estado.lente(); L.setItem('orbe-lente', on ? '1' : '0'); H.classList.toggle('sem-lente', !on); }
         if (k === 'som') L.setItem('orbe-som', estado.som() ? '0' : '1');
         if (k === 'bmus') audGrava({mus: !estado.bmus()}); if (k === 'bsfx') audGrava({sfx: !estado.bsfx()});
@@ -311,7 +312,10 @@
    Vale para todas as páginas que carregam tema.js. A cor é trocada reescrevendo as regras de CSS já carregadas. */
 (() => {
   const H = document.documentElement, K = 'orbe-pers';
-  const PADRAO = {cor: '#ffd60a', fonte: 'Orbe', texto: 1, cantos: 1, fundo: 'pontos', anim: 'normal', cursor: 'site'};
+  const PADRAO = {cor: '#ffd60a', fonte: 'Orbe', texto: 1, cantos: 1, fundo: 'pontos', wall: '', anim: 'normal', cursor: 'site'};
+  /* wallpapers: cenários de batalha do próprio Showdown; "proprio" é uma imagem do usuário (guardada à parte, em orbe-wall) */
+  const WALLS = ['beach', 'city', 'desert', 'forest', 'meadow', 'icecave', 'deepsea', 'skypillar', 'library', 'earthycave'];
+  const wallUrl = w => w === 'proprio' ? (localStorage.getItem('orbe-wall') || '') : WALLS.includes(w) ? `https://play.pokemonshowdown.com/sprites/gen6bgs/bg-${w}.jpg` : '';
   const FONTES = {Orbe: '', Unbounded: 'Unbounded:wght@600;700;800', Sora: 'Sora:wght@600;700;800', 'Space Grotesk': 'Space+Grotesk:wght@600;700', 'Press Start 2P': 'Press+Start+2P', Fraunces: 'Fraunces:wght@700;800;900', Bungee: 'Bungee'};
   const le = () => { try { return {...PADRAO, ...JSON.parse(localStorage.getItem(K) || '{}')}; } catch (e) { return {...PADRAO}; } };
   const hex = h => { h = h.replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
@@ -380,13 +384,58 @@
     if (!padrao || tocado) { css(); attrs(document); tocado = true; }
     H.style.zoom = cfg.texto === 1 ? '' : cfg.texto;
     H.classList.toggle('fundo-liso', cfg.fundo === 'liso');
+    const wu = cfg.fundo === 'wall' ? wallUrl(cfg.wall) : '';
+    H.classList.toggle('fundo-wall', !!wu); if (wu) H.style.setProperty('--wall', `url("${wu}")`); else H.style.removeProperty('--wall');
     H.classList.toggle('calmo', cfg.anim === 'reduzida');
     H.classList.toggle('cur-sis', cfg.cursor === 'sistema');
     H.style.setProperty('--pers-cor', cfg.cor);
   };
   const salva = o => { localStorage.setItem(K, JSON.stringify({...le(), ...o})); aplica(); dispatchEvent(new Event('orbe-pers')); };
   const reseta = () => { localStorage.removeItem(K); aplica(); dispatchEvent(new Event('orbe-pers')); };
-  window.OrbePers = {le, salva, reseta, aplica, PADRAO, FONTES};
+
+  /* o painel de personalização (o mesmo no site e na Arena). Muda na hora; quem mostra o painel escuta "orbe-pers-ui" para redesenhar */
+  const escH = t => String(t ?? '').replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[ch]));
+  const secoes = () => { const c = le(), tema = localStorage.getItem('orbe-tema') || 'auto';
+    const op = (k, v, t, ic) => `<button class="ps-op" role="radio" data-ps="${k}" data-pv="${v}" aria-checked="${String(c[k]) === String(v)}">${ic ? `<i class="ti ${ic}"></i>` : ''}${t}</button>`;
+    const cores = [['#ffd60a', 'Amarelo Orbe'], ['#ff9f1c', 'Laranja'], ['#ff6b6b', 'Coral'], ['#ff7eb6', 'Rosa'], ['#c49bff', 'Lilás'], ['#7cc4ff', 'Céu'], ['#5ee6c8', 'Menta'], ['#9be15d', 'Limão'], ['#f4f1e4', 'Pérola']];
+    const wOn = w => c.fundo === 'wall' && c.wall === w;
+    return `<section class="ps-sec glass"><h3><i class="ti ti-droplet"></i>Cor de destaque</h3><p class="note">A cor da faixa do topo, dos botões, da pokébola e dos detalhes.</p>
+  <div class="ps-ops" data-pers-fixo>${cores.map(([v, t]) => `<button class="ps-cor" role="radio" data-ps="cor" data-pv="${v}" aria-checked="${c.cor.toLowerCase() === v}" title="${t}" aria-label="${t}" style="background:${v}"></button>`).join('')}
+  <label class="ps-livre"><input type="color" id="ps-cor-livre" value="${escH(c.cor)}">Outra cor</label></div></section>
+ <section class="ps-sec glass"><h3><i class="ti ti-sun-moon"></i>Tema</h3><div class="ps-ops">
+  ${[['auto', 'Automático', 'ti-device-desktop'], ['light', 'Claro', 'ti-sun'], ['dark', 'Escuro', 'ti-moon']].map(([v, t, i]) => `<button class="ps-op" role="radio" data-pstema="${v}" aria-checked="${tema === v}"><i class="ti ${i}"></i>${t}</button>`).join('')}</div></section>
+ <section class="ps-sec glass"><h3><i class="ti ti-typography"></i>Fonte dos títulos</h3><div class="ps-ops">
+  ${Object.keys(FONTES).map(f => `<button class="ps-op ps-fonte" role="radio" data-ps="fonte" data-pv="${f}" aria-checked="${c.fonte === f}" style="font-family:'${f === 'Orbe' ? 'Archivo' : f}',sans-serif">${f === 'Orbe' ? 'Orbe (padrão)' : f === 'Press Start 2P' ? 'Pixel' : f}</button>`).join('')}</div></section>
+ <section class="ps-sec glass"><h3><i class="ti ti-text-size"></i>Tamanho de tudo</h3><div class="ps-ops">
+  ${op('texto', .9, 'Pequeno')}${op('texto', 1, 'Normal')}${op('texto', 1.1, 'Grande')}${op('texto', 1.2, 'Bem grande')}</div></section>
+ <section class="ps-sec glass"><h3><i class="ti ti-border-corner-rounded"></i>Cantos</h3><div class="ps-ops">
+  ${op('cantos', 1, 'Redondos', 'ti-circle')}${op('cantos', .55, 'Suaves', 'ti-border-corner-rounded')}${op('cantos', .15, 'Retos', 'ti-square')}</div></section>
+ <section class="ps-sec glass"><h3><i class="ti ti-photo"></i>Fundo</h3><div class="ps-ops">
+  ${op('fundo', 'pontos', 'Pontinhos', 'ti-grid-dots')}${op('fundo', 'liso', 'Liso', 'ti-square-rounded')}</div>
+  <p class="note">Wallpaper: um cenário de batalha do Showdown ou uma imagem sua.</p>
+  <div class="ps-walls" data-pers-fixo>${WALLS.map(w => `<button class="ps-wall" role="radio" data-pswall="${w}" aria-checked="${wOn(w)}" aria-label="${w}" style="background-image:url(${wallUrl(w)})"></button>`).join('')}
+  <label class="ps-wall ps-wall-p" role="radio" aria-checked="${wOn('proprio')}" title="Imagem sua"${localStorage.getItem('orbe-wall') ? ` style="background-image:url(${localStorage.getItem('orbe-wall')})"` : ''}><input type="file" accept="image/*" id="ps-wall-arq" hidden><i class="ti ti-upload"></i><span>Imagem sua</span></label></div></section>
+ <section class="ps-sec glass"><h3><i class="ti ti-sparkles"></i>Movimento e cursor</h3><div class="ps-ops">
+  ${op('anim', 'normal', 'Animações normais', 'ti-player-play')}${op('anim', 'reduzida', 'Animações reduzidas', 'ti-player-pause')}</div>
+  <div class="ps-ops">${op('cursor', 'site', 'Cursor do site', 'ti-pointer')}${op('cursor', 'sistema', 'Cursor do sistema', 'ti-click')}</div>
+  <p class="note">Vidro líquido, lente do mouse e sons ficam em <a href="#" data-cfg>Configurações</a>.</p></section>`; };
+  const ui = () => dispatchEvent(new Event('orbe-pers-ui'));
+  const temaPoe = t => { if (t === 'auto') delete H.dataset.theme; else H.dataset.theme = t; localStorage.setItem('orbe-tema', t); };
+  document.addEventListener('click', e => { const b = e.target.closest('[data-ps],[data-pstema],[data-pswall],#ps-reset'); if (!b) return;
+    if (b.id === 'ps-reset') { reseta(); temaPoe('auto'); ui(); return; }
+    if (b.dataset.pstema) { temaPoe(b.dataset.pstema); ui(); return; }
+    if (b.dataset.pswall) { salva({fundo: 'wall', wall: b.dataset.pswall}); ui(); return; }
+    const k = b.dataset.ps, v = b.dataset.pv; salva({[k]: ['texto', 'cantos'].includes(k) ? +v : v}); ui(); });
+  document.addEventListener('input', e => { if (e.target.id === 'ps-cor-livre') salva({cor: e.target.value}); });
+  document.addEventListener('change', e => { if (e.target.id === 'ps-cor-livre') ui();
+    /* imagem própria: reduzida para no máx. 1920 px em JPEG, para caber no armazenamento do navegador */
+    if (e.target.id === 'ps-wall-arq' && e.target.files[0]) { const im = new Image(); im.onload = () => { const k = Math.min(1, 1920 / Math.max(im.width, im.height)), cv = document.createElement('canvas');
+      cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(im.src);
+      let d = cv.toDataURL('image/jpeg', .82); if (d.length > 3e6) d = cv.toDataURL('image/jpeg', .6);
+      try { localStorage.setItem('orbe-wall', d); salva({fundo: 'wall', wall: 'proprio'}); } catch (er) { alert('Imagem grande demais para guardar. Tente uma menor.'); } ui(); };
+      im.src = URL.createObjectURL(e.target.files[0]); } });
+  document.addEventListener('click', e => { const l = e.target.closest('.ps-wall-p'); if (l && !e.target.closest('input')) { e.preventDefault(); l.querySelector('input').click(); } });
+  window.OrbePers = {le, salva, reseta, aplica, secoes, PADRAO, FONTES};
   const ini = () => {
     aplica();
     const novos = new Set();

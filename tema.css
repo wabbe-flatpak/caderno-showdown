@@ -530,6 +530,12 @@ dialog.dx:has(.sdr){max-width:min(1320px,97vw)}
 .ps-cor{width:40px;height:40px;border-radius:50%;padding:0;border:3px solid light-dark(#fff,#1b1b1f);box-shadow:0 0 0 1.5px light-dark(rgb(0 0 0/.18),rgb(255 255 255/.2));cursor:pointer;position:relative}
 .ps-cor[aria-checked=true]{box-shadow:0 0 0 3px var(--ink)}
 .ps-cor[aria-checked=true]::after{content:"";position:absolute;inset:11px;border-radius:50%;background:#121212;opacity:.75}
+.ps-walls{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.ps-wall{position:relative;aspect-ratio:16/10;border-radius:12px;border:2px solid transparent;padding:0;background:#222 center/cover;cursor:pointer;display:grid;place-content:center;justify-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--soft)}
+.ps-wall[aria-checked=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg)}.ps-wall-p{background-color:light-dark(#eee,#1b1b1f);border:2px dashed var(--line)}.ps-wall-p[style] span,.ps-wall-p[style] i{text-shadow:0 1px 3px #000;color:#fff}
+/* wallpaper: a imagem fica fixa atrás de tudo, escurecida para o texto continuar legível */
+:root.fundo-wall body{background:transparent!important}
+:root.fundo-wall body::before{inset:0;opacity:1!important;background:linear-gradient(light-dark(rgb(255 255 255/.5),rgb(10 10 12/.55)),light-dark(rgb(255 255 255/.5),rgb(10 10 12/.55))),var(--wall) center/cover no-repeat!important}
 .ps-livre{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:var(--soft)}.ps-livre input{width:40px;height:40px;border:0;padding:0;background:none;border-radius:50%;cursor:pointer}
 .ps-fonte{font-size:16px}
 .ps-prev{position:sticky;top:96px;padding:18px;border-radius:24px;display:grid;gap:12px}

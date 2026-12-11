@@ -300,12 +300,7 @@ document.addEventListener("error",e=>{const i=e.target;if(i.tagName!=="IMG"||i.d
 const mons=a=>`<div class="mons">${(a||[]).map(n=>spr(n)).join("")}</div>`;
 $("#hoje").textContent=D.hoje;
 const menuHtml=`<a href="#personalizar"><i class="ti ti-palette"></i>Personalizar</a><a href="#tela"><i class="ti ti-device-tv"></i>Modo vídeo</a>`+D.topicos.map(t=>`<a href="#${t.id}"><i class="ti ${t.ico}"></i>${esc(t.nome)}</a>`).join("")+`<a href="#" data-cfg><i class="ti ti-settings"></i>Configurações</a>`;
-document.addEventListener("click",e=>{const b=e.target.closest("[data-ps],[data-pstema],#ps-reset");if(!b||!window.OrbePers)return;
- if(b.id==="ps-reset"){OrbePers.reseta();const t="auto";delete document.documentElement.dataset.theme;localStorage.setItem("orbe-tema",t);go(true);return}
- if(b.dataset.pstema){const t=b.dataset.pstema;if(t==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;localStorage.setItem("orbe-tema",t);go(true);return}
- const k=b.dataset.ps,v=b.dataset.pv;OrbePers.salva({[k]:["texto","cantos"].includes(k)?+v:v});go(true)});
-document.addEventListener("input",e=>{if(e.target.id==="ps-cor-livre"&&window.OrbePers){OrbePers.salva({cor:e.target.value})}});
-document.addEventListener("change",e=>{if(e.target.id==="ps-cor-livre")go(true)});
+addEventListener("orbe-pers-ui",()=>{if(location.hash==="#personalizar")go(true)});
 $("#mais-m").innerHTML=menuHtml;$("#tmais-m").innerHTML=menuHtml;
 for(const [b,m] of [["#mais-b","#mais-m"],["#tmais-b","#tmais-m"]]){
  $(b).addEventListener("click",e=>{e.stopPropagation();const h=$(m).classList.toggle("hide");$(b).setAttribute("aria-expanded",String(!h))});
@@ -389,28 +384,9 @@ times(){
 },
 personalizar(){
  const P_=window.OrbePers;if(!P_){setTimeout(()=>location.hash==="#personalizar"&&go(true),80);return "<p>Carregando…</p>"}const c=P_.le();
- const op=(k,v,t,ic,ex)=>`<button class="ps-op${ex||""}" role="radio" data-ps="${k}" data-pv="${v}" aria-checked="${String(c[k])===String(v)}">${ic?`<i class="ti ${ic}"></i>`:""}${t}</button>`;
- const cores=[["#ffd60a","Amarelo Orbe"],["#ff9f1c","Laranja"],["#ff6b6b","Coral"],["#ff7eb6","Rosa"],["#c49bff","Lilás"],["#7cc4ff","Céu"],["#5ee6c8","Menta"],["#9be15d","Limão"],["#f4f1e4","Pérola"]];
- const tema=localStorage.getItem("orbe-tema")||"auto";
  return `<h1 style="margin-bottom:6px">Personalizar</h1><p class="note" style="margin-bottom:16px">Muda o site e a Arena na hora. Fica salvo neste navegador.</p>
  <div class="ps"><div style="display:grid;gap:14px">
- <section class="ps-sec glass"><h3><i class="ti ti-droplet"></i>Cor de destaque</h3><p class="note">A cor da faixa do topo, dos botões, da pokébola e dos detalhes.</p>
-  <div class="ps-ops" data-pers-fixo>${cores.map(([v,t])=>`<button class="ps-cor" role="radio" data-ps="cor" data-pv="${v}" aria-checked="${c.cor.toLowerCase()===v}" title="${t}" aria-label="${t}" style="background:${v}"></button>`).join("")}
-  <label class="ps-livre"><input type="color" id="ps-cor-livre" value="${esc(c.cor)}">Outra cor</label></div></section>
- <section class="ps-sec glass"><h3><i class="ti ti-sun-moon"></i>Tema</h3><div class="ps-ops">
-  ${[["auto","Automático","ti-device-desktop"],["light","Claro","ti-sun"],["dark","Escuro","ti-moon"]].map(([v,t,i])=>`<button class="ps-op" role="radio" data-pstema="${v}" aria-checked="${tema===v}"><i class="ti ${i}"></i>${t}</button>`).join("")}</div></section>
- <section class="ps-sec glass"><h3><i class="ti ti-typography"></i>Fonte dos títulos</h3><div class="ps-ops">
-  ${Object.keys(P_.FONTES).map(f=>`<button class="ps-op ps-fonte" role="radio" data-ps="fonte" data-pv="${f}" aria-checked="${c.fonte===f}" style="font-family:'${f==="Orbe"?"Archivo":f}',sans-serif">${f==="Orbe"?"Orbe (padrão)":f==="Press Start 2P"?"Pixel":f}</button>`).join("")}</div></section>
- <section class="ps-sec glass"><h3><i class="ti ti-text-size"></i>Tamanho de tudo</h3><div class="ps-ops">
-  ${op("texto",.9,"Pequeno")}${op("texto",1,"Normal")}${op("texto",1.1,"Grande")}${op("texto",1.2,"Bem grande")}</div></section>
- <section class="ps-sec glass"><h3><i class="ti ti-border-corner-rounded"></i>Cantos</h3><div class="ps-ops">
-  ${op("cantos",1,"Redondos","ti-circle")}${op("cantos",.55,"Suaves","ti-border-corner-rounded")}${op("cantos",.15,"Retos","ti-square")}</div></section>
- <section class="ps-sec glass"><h3><i class="ti ti-grid-dots"></i>Fundo</h3><div class="ps-ops">
-  ${op("fundo","pontos","Pontinhos","ti-grid-dots")}${op("fundo","liso","Liso","ti-square-rounded")}</div></section>
- <section class="ps-sec glass"><h3><i class="ti ti-sparkles"></i>Movimento e cursor</h3><div class="ps-ops">
-  ${op("anim","normal","Animações normais","ti-player-play")}${op("anim","reduzida","Animações reduzidas","ti-player-pause")}</div>
-  <div class="ps-ops">${op("cursor","site","Cursor do site","ti-pointer")}${op("cursor","sistema","Cursor do sistema","ti-click")}</div>
-  <p class="note">Vidro líquido, lente do mouse e sons ficam em <a href="#" data-cfg>Configurações</a>.</p></section>
+ ${P_.secoes()}
  </div>
  <aside class="ps-prev glass"><b>Prévia</b><div class="pv-ban"><h2>Orbe Showdown</h2><p>Doubles Ubers · Arena</p></div>
   <div class="pv-chips"><span class="pv-chip">ao vivo</span><span class="pv-chip">vitória</span></div><div class="pv-bar"><i></i></div>

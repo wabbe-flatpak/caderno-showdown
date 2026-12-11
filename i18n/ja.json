@@ -886,5 +886,17 @@
 "soft dt-nota": "ソフト DT-ノート",
 "← → move · ↑ gira · ↓ desce · espaço larga": "← → 移動 · ↑ 回転 · ↓ 下降 · 空白 打ち出",
 "Apoie o Showdown: jogue também no site oficial": "Orbeをサポートしてください：公式サイトでもプレイしてください",
-"Girar": "回転"
+"Girar": "回転",
+"Batalha ao lado": "サイドバトル",
+"Imagem grande demais para guardar. Tente uma menor.": "画像が大きすぎます。小さくしてください。",
+"Imagem sua": "あなたの画像",
+"Liga o cronômetro do Showdown no começo de cada batalha sua.": "毎回あなたのバトルの開始時にShowdownのタイマーをオンにします。",
+"Ligar o timer sozinho": "タイマーを独自にオンにする",
+"Nova batalha aberta ao lado": "新しいサイドバトルを開く",
+"Outras batalhas": "他のバトル",
+"Wallpaper: um cenário de batalha do Showdown ou uma imagem sua.": "ウォールペーパー：Showdownのバトルシーンまたはあなたの画像。",
+"clique para jogar": "プレイへクリック",
+"dlg-times dlg-pers": "dlg-times dlg-pers",
+"ps-wall ps-wall-p": "ps-wall ps-wall-p",
+"sua vez": "あなたのターン"
 }

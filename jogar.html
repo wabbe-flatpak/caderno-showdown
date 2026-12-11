@@ -153,7 +153,7 @@ html,html *{scrollbar-width:none!important}html::-webkit-scrollbar,html *::-webk
 .timeline{display:flex;gap:2px;flex-wrap:wrap}
 /* times */
 .tlist{display:grid;gap:8px}.lb-tcab .btn+.btn{margin-left:6px}.lb-tcab #bTodosTimes{margin-left:auto}.lb-bat .lb-tcab{flex-wrap:wrap;row-gap:6px}.lb-bat .lb-tcab>b{flex:1 0 auto;margin-right:8px}
-dialog.dlg-times{max-width:min(560px,calc(100% - 24px))}dialog.dlg-times::backdrop{background:rgb(0 0 0/.6);backdrop-filter:blur(4px)}.dlg-times .card{box-sizing:border-box;width:100%;max-height:80dvh;padding:16px;border-radius:24px;background:#18181b;border:1px solid var(--line);overflow:hidden;display:grid;grid-template-rows:auto auto 1fr auto;gap:10px}.dt-cab{display:flex;align-items:center;justify-content:space-between}.dt-cab b{font-size:18px}.dt-lista{overflow-y:auto;overflow-x:hidden;display:grid;gap:14px;align-content:start;min-height:0}.dt-g{display:grid;gap:6px}.dt-nota{margin:0;font-size:12px}
+dialog.dlg-times{max-width:min(560px,calc(100% - 24px))}dialog.dlg-pers{max-width:min(640px,calc(100% - 24px))}.dlg-pers .card{grid-template-rows:auto 1fr auto}.dlg-pers .ps-sec{padding:12px 14px;border-radius:18px}dialog.dlg-times::backdrop{background:rgb(0 0 0/.6);backdrop-filter:blur(4px)}.dlg-times .card{box-sizing:border-box;width:100%;max-height:80dvh;padding:16px;border-radius:24px;background:#18181b;border:1px solid var(--line);overflow:hidden;display:grid;grid-template-rows:auto auto 1fr auto;gap:10px}.dt-cab{display:flex;align-items:center;justify-content:space-between}.dt-cab b{font-size:18px}.dt-lista{overflow-y:auto;overflow-x:hidden;display:grid;gap:14px;align-content:start;min-height:0}.dt-g{display:grid;gap:6px}.dt-nota{margin:0;font-size:12px}
 .titem{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--chip);text-align:left;width:100%}
 .titem .spr{width:44px;height:44px;margin:-4px -3px}
 /* time escolhido: vidro líquido amarelado, borda inteira (sem contorno cortado pela rolagem) e ✓ */
@@ -331,6 +331,18 @@ dialog::backdrop{background:rgb(0 0 0/.35)}
 .pvm:hover{transform:translateY(-3px)}.pvm img{height:auto!important;width:auto;max-height:72px;max-width:84px;image-rendering:pixelated;filter:drop-shadow(0 4px 4px rgb(0 0 0/.4))}
 .pvm span{font:700 11.5px Manrope;color:#fff;text-shadow:0 1px 3px #000;text-align:center;line-height:1.2}
 @media (max-width:820px){.pvg{grid-template-columns:repeat(3,minmax(0,1fr))}.pvm img{max-height:52px}#campo.previa{height:auto;min-height:420px}#campo.previa .lado{position:static;padding:40px 10px 10px!important}#campo.previa>div:nth-child(2){position:static;display:grid;gap:12px;padding-bottom:50px}}
+/* várias batalhas (arena-lado.js): abas em cima e, em tela larga, as outras batalhas num painel ao lado */
+.bt-abas{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.bt-abas[hidden]{display:none}
+.bt-abas button{display:flex;align-items:center;gap:6px;flex:none;max-width:260px;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:var(--chip);color:inherit;font:600 12.5px/1 inherit;cursor:pointer}
+.bt-abas button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bt-abas button[aria-selected=true]{background:#ffd60a;color:#121212;border-color:#ffd60a}
+.bt-abas em,.bt-mini.vez small{font-style:normal;color:#ff4d6d;font-weight:800}.bt-abas button.vez{border-color:#ff4d6d}.bt-abas em{font-size:11px}
+.bt-lado{display:none}
+@media(min-width:1280px){#vBatalha.com-lado{display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:14px;align-items:start}#vBatalha.com-lado>.bt-abas{grid-column:1/-1}
+ #vBatalha.com-lado>.bt-lado{display:grid;gap:10px;grid-column:2;grid-row:2;position:sticky;top:84px}}
+.bt-lado-h{margin:0;display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px}.bt-lado-h small{color:var(--soft);font-weight:500}
+.bt-mini{display:grid;gap:6px;padding:8px;border-radius:16px;border:1.5px solid var(--line);background:var(--chip);color:inherit;text-align:left;cursor:pointer}.bt-mini:hover{border-color:var(--ink)}.bt-mini.vez{border-color:#ff4d6d}
+.bt-mini-c{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;pointer-events:none}.bt-mini-c iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.bt-mini-t{display:grid;gap:2px;min-width:0}.bt-mini-t b{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bt-mini-t small{font-size:11.5px;color:var(--soft)}
 /* campo = cena do Pokémon Showdown (arena-sd.js) */
 #campo.sd{height:auto!important;min-height:0!important;padding:0!important;background:#000!important;overflow:hidden}
 #campo.sd>*:not(.sd-cena):not(.sd-aud){display:none!important}#campo.sd .sd-aud{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:6px 12px;background:#0b0b0d;color:#f6f3e6}#campo.sd .sd-aud-t{margin-right:auto;font-size:12px;opacity:.6;font-weight:700}#campo.sd .sd-aud input{width:120px;accent-color:#ffd60a}#campo.sd .sd-aud .sdr-b{display:grid;place-items:center;border-radius:50%;border:1px solid rgb(255 255 255/.2);cursor:pointer}#campo.sd .sd-aud .sdr-b[aria-pressed=false]{opacity:.55}
@@ -712,8 +724,8 @@ body.sel-aberto{overflow:hidden}
  .sel-h{padding-top:4px}.sel-op{min-height:58px}
 }
 </style>
-<link rel="stylesheet" href="tema.css?v=9">
-<script src="tema.js?v=8" defer></script>
+<link rel="stylesheet" href="tema.css?v=10">
+<script src="tema.js?v=9" defer></script>
 </head>
 <body>
 <header class="top"><nav class="vidro" data-liq="999">
@@ -787,7 +799,7 @@ body.sel-aberto{overflow:hidden}
 <!-- ===== PERFIL ===== -->
 <section id="vPerfil" class="hide pf">
  <div class="card pf-cab"><div class="pf-av"><img id="pfAv" alt=""></div><div><h2 id="pfNome"></h2><p class="soft" id="pfSub"></p>
-  <div class="row"><a class="btn" href="./#personalizar"><span class="ti ti-palette"></span>Personalizar o site</a><button class="btn" data-cfg><span class="ti ti-settings"></span>Configurações</button><button class="btn" id="pfSair"><span class="ti ti-logout"></span>Sair da conta</button></div></div></div>
+  <div class="row"><button class="btn" id="pfPers"><span class="ti ti-palette"></span>Personalizar</button><button class="btn" data-cfg><span class="ti ti-settings"></span>Configurações</button><button class="btn" id="pfSair"><span class="ti ti-logout"></span>Sair da conta</button></div></div></div>
  <div class="card"><h3 style="margin-top:0">Status</h3>
   <div class="row"><input id="pfSt" maxlength="52" placeholder="Ex.: testando time novo" style="flex:1;min-width:180px"><button class="btn" id="pfStOk">Salvar</button><button class="btn" id="pfStX">Limpar</button></div>
   <p class="note">Aparece para quem abrir seu perfil no Showdown.</p>
@@ -856,6 +868,8 @@ body.sel-aberto{overflow:hidden}
 </section>
 </main>
 
+<dialog id="dlgPers" class="dlg-times dlg-pers"><div class="card"><div class="dt-cab"><b>Personalizar</b><button class="btn sm" id="psFecha" aria-label="Fechar"><span class="ti ti-x"></span></button></div>
+ <div class="dt-lista" id="psCorpo"></div><div class="row" style="justify-content:space-between;align-items:center"><span class="soft dt-nota">Muda o site e a Arena na hora. Fica salvo neste navegador.</span><button class="btn sm" id="ps-reset"><span class="ti ti-restore"></span>Voltar ao padrão</button></div></div></dialog>
 <dialog id="dlgTimes" class="dlg-times"><div class="card"><div class="dt-cab"><b>Todos os times</b><button class="btn sm" id="dtFecha" aria-label="Fechar"><span class="ti ti-x"></span></button></div>
  <input class="input" id="dtBusca" placeholder="Buscar por nome, formato ou Pokémon" autocomplete="off"><div class="dt-lista" id="dtLista"></div>
  <p class="soft dt-nota">Escolher um time de outro formato troca o formato junto.</p></div></dialog>
@@ -1419,6 +1433,11 @@ function dtDesenha(){const q=$('#dtBusca').value.trim().toLowerCase(),G={};
  TIMES.forEach((t,i)=>{const ms=lerTexto(t.texto);if(q&&!(t.nome+' '+fmt(t.formato).nome+' '+ms.map(m=>m.especie).join(' ')).toLowerCase().includes(q))return;(G[t.formato]=G[t.formato]||[]).push(cartaoTime(t,i,i===timeAtual))});
  const ks=Object.keys(G).sort((a,b)=>(b===fmtAtual)-(a===fmtAtual)||fmt(a).nome.localeCompare(fmt(b).nome));
  $('#dtLista').innerHTML=ks.map(k=>`<div class="dt-g"><div class="es-k">${esc(fmt(k).nome)} · ${G[k].length}</div><div class="tlist">${G[k].join('')}</div></div>`).join('')||'<p class="soft">Nenhum time encontrado.</p>'}
+/* personalização dentro da Arena (o mesmo painel do site, sem sair daqui) */
+const psDesenha=()=>{if(window.OrbePers)$('#psCorpo').innerHTML=OrbePers.secoes()};
+$('#pfPers').onclick=()=>{psDesenha();$('#dlgPers').showModal()};$('#psFecha').onclick=()=>$('#dlgPers').close();
+$('#dlgPers').addEventListener('click',e=>{if(e.target===$('#dlgPers'))$('#dlgPers').close();if(e.target.closest('[data-cfg]'))$('#dlgPers').close()});
+addEventListener('orbe-pers-ui',()=>{if($('#dlgPers').open){const y=$('#psCorpo').scrollTop;psDesenha();$('#psCorpo').scrollTop=y}});
 $('#bTodosTimes').onclick=()=>{$('#dtBusca').value='';dtDesenha();$('#dlgTimes').showModal()};
 $('#dtFecha').onclick=()=>$('#dlgTimes').close();$('#dtBusca').oninput=dtDesenha;
 $('#dlgTimes').onclick=e=>{if(e.target===$('#dlgTimes'))return $('#dlgTimes').close();const b=e.target.closest('.titem');if(!b)return;const i=+b.dataset.t,t=TIMES[i];
@@ -1570,7 +1589,9 @@ function batalha(sala,linhas){let b=B[sala];if(!b){b=B[sala]={sala,eu:'',jog:{},
   switch(c){
    case 'init':break;case 'title':b.titulo=p[2];break;case 'gametype':b.tipo=p[2];break;
    case 'player':if(p[3]){b.jog[p[2]]=p[3];if(id(p[3])===id(EU.nome))b.eu=p[2]}break;
-   case 'request':if(p[2]){b.req=JSON.parse(p[2]);b.escolha=[];if(b.req.side)b.eu=b.req.side.id}break;
+   case 'request':if(p[2]){b.req=JSON.parse(p[2]);b.escolha=[];if(b.req.side)b.eu=b.req.side.id;
+    /* timer automático (Configurações): liga uma vez, no primeiro pedido de jogada da batalha */
+    if(!b.timerAuto&&b.req.side&&!b.fim&&localStorage.getItem('orbe-autotimer')==='1'){b.timerAuto=true;enviar(sala,'/timer on')}}break;
    case 'teampreview':lg('Escolha a ordem do time','r');break;
    case 'poke':(b.prev=b.prev||{})[p[2]]=(b.prev[p[2]]||[]).concat(p[3].split(',')[0]);break;
    case 'switch':case 'drag':case 'replace':{const pos=p[2].slice(0,3).replace(':','');b.ativos[pos]={nome:nomeId(p[2]),esp:p[3].split(',')[0],hp:hpDe(p[4]),tera:''};lg(`${b.jog[pos.slice(0,2)]||pos} enviou ${p[3].split(',')[0]}`);break}
@@ -1672,6 +1693,7 @@ porHash();addEventListener('hashchange',porHash);
 <script>window.SDCena = !!document.getElementById("campo")</script>
 <script src="arena-fx.js?v=4"></script>
 <script src="arena-sd.js?v=13"></script>
+<script src="arena-lado.js?v=1"></script>
 <script src="arena-plus.js?v=7"></script>
 <script>
 /* PC: a tela de batalha cabe na janela sem rolar (só a coluna da direita rola); a cena fica o maior possível, nunca menor que 640×360 (tamanho original do Showdown) */
