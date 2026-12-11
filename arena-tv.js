@@ -39,6 +39,7 @@ dialog.otv::backdrop{background:rgb(4 4 8/.82);backdrop-filter:blur(6px)}
    <div class="otv-lado"><p class="otv-k">Lances</p><div class="otv-feed" id="tvFeed" aria-live="off"></div><p class="otv-k">Chat da sala</p><div class="otv-chat" id="tvChat"></div><form class="otv-env" id="tvEnv"><button type="button" class="btn ch-tr" data-tr-tg aria-pressed="false" title="Traduzir o chat automaticamente"><span class="ti ti-language"></span></button><input id="tvTx" autocomplete="off" maxlength="300" placeholder="Escreva no chat da sala…" aria-label="Mensagem para o chat da sala"><button type="button" class="btn ch-tr" id="tvEn" data-en-de="#tvTx" title="Passar para inglês (confira e envie)">EN</button><button class="btn" aria-label="Enviar"><span class="ti ti-send"></span></button></form></div>
    <div class="otv-rodape"><span id="tvSt">Entrando na sala…</span><span id="tvFmt"></span></div></div>`;
   document.body.append(dlg);
+  if (typeof alvoMonta === 'function') alvoMonta();
   const q = s => dlg.querySelector(s), sd = () => TV.pronto && q('#tvF').contentWindow && q('#tvF').contentWindow.SD;
   const nome = s => String(s || '').split(': ').slice(1).join(': ') || s;
   const fim = (box, html) => { const e = q(box), noFim = e.scrollHeight - e.scrollTop - e.clientHeight < 40; e.insertAdjacentHTML('beforeend', html); while (e.children.length > 200) e.firstChild.remove(); if (noFim) e.scrollTop = e.scrollHeight; };
