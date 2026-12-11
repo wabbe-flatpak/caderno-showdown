@@ -32,6 +32,7 @@ dialog.otv::backdrop{background:rgb(4 4 8/.82);backdrop-filter:blur(6px)}
   const dlg = document.createElement('dialog'); dlg.className = 'otv'; dlg.setAttribute('aria-label', 'Assistindo ao vivo');
   dlg.innerHTML = `<div class="otv-box">
    <div class="otv-top"><span class="otv-live"><i></i>AO VIVO</span><div class="otv-vs" id="tvVs"></div>
+    <button class="btn" id="tvSom" title="Tirar o som da transmissão" aria-pressed="false"><span class="ti ti-volume"></span></button>
     <button class="btn" id="tvLado" title="Ver do outro lado"><span class="ti ti-arrows-exchange"></span></button>
     <a class="btn" id="tvExt" target="_blank" rel="noopener" title="Abrir no Showdown"><span class="ti ti-external-link"></span></a>
     <button class="btn" id="tvX" aria-label="Sair da transmissão"><span class="ti ti-x"></span></button></div>
@@ -62,13 +63,17 @@ dialog.otv::backdrop{background:rgb(4 4 8/.82);backdrop-filter:blur(6px)}
     else if (c === '-terastallize') fim('#tvFeed', `<p>${esc(nome(p[2]))} terastalizou: <b>${esc(p[3])}</b></p>`);
     else if (c === 'j' || c === 'J' || c === 'l' || c === 'L') return;
   }
-  const monta = () => { const s = sd(); if (!s) return; s.lado(TV.lado); s.nova(TV.sala, TV.L.filter(l => !l.startsWith('|request|'))); };
+  /* som só da transmissão: mudo fica salvo e não mexe no som das suas batalhas */
+  let mudo = localStorage.getItem('orbe-tv-mudo') === '1';
+  const somAplica = () => { const w = q('#tvF').contentWindow; try { if (mudo) w.BattleSound.setMute(true); else if (w.SD) w.SD.audio(); } catch (e) {}
+    const b = q('#tvSom'); b.setAttribute('aria-pressed', mudo); b.title = mudo ? 'Ligar o som da transmissão' : 'Tirar o som da transmissão'; b.innerHTML = `<span class="ti ti-volume${mudo ? '-off' : ''}"></span>`; };
+  const monta = () => { const s = sd(); if (!s) return; s.lado(TV.lado); s.nova(TV.sala, TV.L.filter(l => !l.startsWith('|request|'))); somAplica(); };
   function linhas(ls) {
     const novas = []; for (const l of ls) { if (!l || l.startsWith('|request|') || l.startsWith('|deinit')) continue; TV.L.push(l); novas.push(l); }
     const comeco = ls.some(l => l.startsWith('|init|'));
     novas.forEach(l => le(l, !comeco || l.startsWith('|turn|')));
     if (comeco) { q('#tvFeed').innerHTML = TV.turno ? `<span class="otv-t">ENTROU NO TURNO ${TV.turno}</span>` : ''; monta(); }
-    else { const s = sd(); if (s) novas.forEach(l => s.add(l)); }
+    else { const s = sd(); if (s) { novas.forEach(l => s.add(l)); if (mudo) somAplica(); } }
     placar();
   }
   const _b = batalha;
@@ -86,6 +91,8 @@ dialog.otv::backdrop{background:rgb(4 4 8/.82);backdrop-filter:blur(6px)}
   const podeEscrever = () => { const ok = typeof EU !== 'undefined' && !!EU.logado; q('#tvTx').disabled = !ok; q('#tvTx').placeholder = ok ? 'Escreva no chat da sala…' : 'Entre na sua conta para escrever'; };
   q('#tvEnv').onsubmit = e => { e.preventDefault(); const i = q('#tvTx'), t = i.value.trim(); if (!t || !TV.sala) return; enviar(TV.sala, t); i.value = ''; };
   q('#tvX').onclick = () => dlg.close();
+  q('#tvSom').onclick = () => { mudo = !mudo; localStorage.setItem('orbe-tv-mudo', mudo ? '1' : '0'); somAplica(); };
+  somAplica();
   q('#tvLado').onclick = () => { TV.lado = TV.lado === 'p1' ? 'p2' : 'p1'; monta(); };
   dlg.addEventListener('close', sai);
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
