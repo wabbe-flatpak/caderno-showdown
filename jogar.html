@@ -132,6 +132,8 @@ main{padding-top:18px;display:grid;gap:14px}
 .nw.aberta .nw-t{display:block}.nw-t p{margin:0 0 6px}.nw-t p:last-child{margin:0}.nw-t a{color:#ffd60a}.nw-t img{max-width:100%;height:auto;border-radius:8px}
 .nw-mais{border:0;background:none;color:#ffd60a;font:700 11.5px/1 inherit;padding:6px 0 0;cursor:pointer}
 .lb-abas{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:center}
+/* sem barras de rolagem visíveis em toda a Arena: as áreas continuam rolando com a roda do mouse, o toque e o teclado */
+html,html *{scrollbar-width:none!important}html::-webkit-scrollbar,html *::-webkit-scrollbar{width:0!important;height:0!important;display:none}
 .lb-abas button{flex:none;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:800;color:var(--soft);background:var(--chip);border:1px solid var(--line);cursor:pointer}
 .lb-abas button.on{background:#ffd60a;color:#121212;border-color:#ffd60a}
 .lb-abas button i.nlida{font-style:normal;min-width:18px;padding:0 5px;border-radius:999px;background:#ff4d6d;color:#fff;font-size:11px}
