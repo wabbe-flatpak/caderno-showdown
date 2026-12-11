@@ -95,7 +95,7 @@ main{padding-top:18px;display:grid;gap:14px}
 #destaques .fmt .ti{grid-row:span 2;font-size:19px}#destaques .fmt b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#destaques .fmt small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lb-tcab{display:flex;justify-content:space-between;align-items:center}.lb-tcab b{font-family:Sora;font-size:15px}
 #timeNota{margin:-6px 0 0;font-size:12px}
-#lobbyTimes{max-height:190px;overflow:auto;gap:6px}#lobbyTimes .titem{padding:6px 10px;gap:8px}#lobbyTimes .spr{width:26px!important;height:26px!important;margin:-3px -5px!important}#lobbyTimes .titem small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#lobbyTimes{overflow:hidden;gap:6px}#lobbyTimes .titem{padding:6px 10px;gap:8px}#lobbyTimes .spr{width:26px!important;height:26px!important;margin:-3px -5px!important}#lobbyTimes .titem small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 #lobbyTimes .timeline{display:flex;flex-wrap:nowrap;flex:none}#lobbyTimes .titem>span:last-child{min-width:0}#lobbyTimes .titem b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #bBuscar{width:100%;min-height:48px}#buscaTx:empty{display:none}
 .lb-des{display:grid;gap:8px}.lb-des b{font-family:Sora;font-size:15px}.lb-des .note{margin:0;font-size:12px}
@@ -150,7 +150,7 @@ main{padding-top:18px;display:grid;gap:14px}
 .spr{width:40px;height:30px;object-fit:contain;image-rendering:pixelated}
 .timeline{display:flex;gap:2px;flex-wrap:wrap}
 /* times */
-.tlist{display:grid;gap:8px}.lb-tcab .btn+.btn{margin-left:6px}.lb-tcab #bTodosTimes{margin-left:auto}
+.tlist{display:grid;gap:8px}.lb-tcab .btn+.btn{margin-left:6px}.lb-tcab #bTodosTimes{margin-left:auto}.lb-bat .lb-tcab{flex-wrap:wrap;row-gap:6px}.lb-bat .lb-tcab>b{flex:1 0 auto;margin-right:8px}
 dialog.dlg-times{max-width:min(560px,calc(100% - 24px))}dialog.dlg-times::backdrop{background:rgb(0 0 0/.6);backdrop-filter:blur(4px)}.dlg-times .card{box-sizing:border-box;width:100%;max-height:80dvh;padding:16px;border-radius:24px;background:#18181b;border:1px solid var(--line);overflow:hidden;display:grid;grid-template-rows:auto auto 1fr auto;gap:10px}.dt-cab{display:flex;align-items:center;justify-content:space-between}.dt-cab b{font-size:18px}.dt-lista{overflow-y:auto;overflow-x:hidden;display:grid;gap:14px;align-content:start;min-height:0}.dt-g{display:grid;gap:6px}.dt-nota{margin:0;font-size:12px}
 .titem{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--chip);text-align:left;width:100%}
 .titem .spr{width:44px;height:44px;margin:-4px -3px}
@@ -1409,7 +1409,8 @@ new MutationObserver(()=>$$('#destaques .fmt').forEach(b=>lupaRO.observe(b))).ob
 $('#destaques').onclick=e=>{const b=e.target.closest('.fmt');if(b){escolherFmt(b.dataset.f);setTimeout(vivoPede,50)}};$('#fmtSel').onchange=e=>{escolherFmt(e.target.value);setTimeout(vivoPede,50)};
 function escolherFmt(f){fmtAtual=f;localStorage.setItem('orbe-fmt',f);desenharLobby()}
 function desenharTimesLobby(){const f=fmt(fmtAtual);$('#timeNota').textContent=f.semTime?'Este formato sorteia o time: não precisa escolher.':'Escolha o time pra '+f.nome+'.';
- $('#lobbyTimes').innerHTML=f.semTime?'':TIMES.map((t,i)=>cartaoTime(t,i,i===timeAtual)).join('')||'<p class="soft">Nenhum time ainda. Crie em "Times".</p>'}
+ /* só o time escolhido; os outros ficam em "Todos os times" (clicar no cartão também abre a lista) */
+ const i=TIMES[timeAtual]?timeAtual:0;$('#lobbyTimes').innerHTML=f.semTime?'':TIMES.length?cartaoTime(TIMES[i],i,i===timeAtual):'<p class="soft">Nenhum time ainda. Crie em "Times".</p>'}
 function cartaoTime(t,i,on){const ms=lerTexto(t.texto);return `<button class="titem ${on?'on':''}" data-t="${i}"${on?' data-liq="16" data-liq-forte aria-pressed="true"':''}><span class="timeline">${ms.map(m=>mini(m.especie)).join('')}</span><span><b>${esc(t.nome)}</b><small>${esc(fmt(t.formato).nome)}</small></span>${on?'<span class="ti ti-circle-check-filled tsel" aria-hidden="true"></span>':''}</button>`}
 /* todos os times, agrupados por formato (o formato escolhido primeiro); clicar escolhe o time e, se precisar, o formato */
 function dtDesenha(){const q=$('#dtBusca').value.trim().toLowerCase(),G={};
@@ -1421,7 +1422,7 @@ $('#dtFecha').onclick=()=>$('#dlgTimes').close();$('#dtBusca').oninput=dtDesenha
 $('#dlgTimes').onclick=e=>{if(e.target===$('#dlgTimes'))return $('#dlgTimes').close();const b=e.target.closest('.titem');if(!b)return;const i=+b.dataset.t,t=TIMES[i];
  if(t&&t.formato&&t.formato!==fmtAtual&&FORMATOS.some(f=>f.id===t.formato))escolherFmt(t.formato);
  timeAtual=i;localStorage.setItem('orbe-time',timeAtual);desenharTimesLobby();$('#dlgTimes').close();toast('Time: '+t.nome)};
-$('#lobbyTimes').onclick=e=>{const b=e.target.closest('.titem');if(b){timeAtual=+b.dataset.t;localStorage.setItem('orbe-time',timeAtual);desenharTimesLobby()}};
+$('#lobbyTimes').onclick=e=>{if(e.target.closest('.titem'))$('#bTodosTimes').click()};
 $('#bBuscar').onclick=()=>{if(buscando)return enviar('','/cancelsearch');if(prepararTime(fmtAtual))enviar('','/search '+fmtAtual)};
 
 /* ---------- desafios ---------- */
