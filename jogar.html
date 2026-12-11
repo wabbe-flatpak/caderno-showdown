@@ -1242,15 +1242,28 @@ $('#vivoAtt').onclick=vivoPede;setInterval(()=>{if(!$('#vLobby').classList.conta
  let pos=JSON.parse(localStorage.getItem('orbe-mp-pos')||'null');const ajusta=()=>{if(!pos)canto();prende();document.body.style.setProperty('--mpH',el.offsetHeight+'px');document.body.classList.toggle('tem-mp',!el.hidden)};
  if(pos){el.style.left=pos[0]+'px';el.style.top=pos[1]+'px'}addEventListener('resize',ajusta);new ResizeObserver(ajusta).observe(el);new MutationObserver(ajusta).observe(el,{attributes:true,attributeFilter:['hidden','class']});
  /* gelatina: estica na direção do movimento e balança ao soltar (mola) */
- const G={x:0,y:0,vx:0,vy:0,tx:0,ty:0,px:0,py:0,on:false};let ar=null;
+ const G={x:0,y:0,vx:0,vy:0,tx:0,ty:0,px:0,py:0,on:false};let ar=null,F=null,am=[];
+ /* arremesso: solta com velocidade e a caixa voa, quica nas bordas (amassa no impacto) e vai parando */
+ const voa=()=>{if(!F)return;const t=performance.now(),dt=Math.min(32,t-F.t);F.t=t;
+  F.x+=F.vx*dt;F.y+=F.vy*dt;const at=Math.pow(.9975,dt);F.vx*=at;F.vy*=at;
+  const w=el.offsetWidth,h=el.offsetHeight,mx=innerWidth-w-8,my=innerHeight-h-8;
+  if(F.x<8||F.x>mx){const i=Math.min(.35,Math.abs(F.vx)*.09);F.x=F.x<8?8:mx;F.vx*=-.78;G.x=0;G.vx=0;G.y=i;G.vy=i*.4}
+  if(F.y<8||F.y>my){const i=Math.min(.35,Math.abs(F.vy)*.09);F.y=F.y<8?8:my;F.vy*=-.78;G.y=0;G.vy=0;G.x=i;G.vx=i*.4}
+  el.style.left=F.x+'px';el.style.top=F.y+'px';
+  const v=Math.hypot(F.vx,F.vy);G.tx=Math.max(-.3,Math.min(.3,F.vx*.05));G.ty=Math.max(-.3,Math.min(.3,F.vy*.05));if(!G.on){G.on=true;requestAnimationFrame(gel)}
+  if(v<.03){F=null;pos=[parseFloat(el.style.left),parseFloat(el.style.top)];localStorage.setItem('orbe-mp-pos',JSON.stringify(pos));return}
+  requestAnimationFrame(voa)};
  const gel=()=>{G.vx=(G.vx+(G.tx-G.x)*.14)*.78;G.vy=(G.vy+(G.ty-G.y)*.14)*.78;G.x+=G.vx;G.y+=G.vy;G.tx*=.8;G.ty*=.8;
   const sx=1+Math.min(.12,Math.abs(G.x))-Math.min(.06,Math.abs(G.y)*.5),sy=1+Math.min(.12,Math.abs(G.y))-Math.min(.06,Math.abs(G.x)*.5),k=G.x*G.y*.5;
   el.style.transform=`matrix(${sx},${k},${k},${sy},0,0)`;
-  if(Math.abs(G.x)+Math.abs(G.y)+Math.abs(G.vx)+Math.abs(G.vy)>.002||ar)requestAnimationFrame(gel);else{el.style.transform='';G.on=false}};
+  if(Math.abs(G.x)+Math.abs(G.y)+Math.abs(G.vx)+Math.abs(G.vy)>.002||ar||F)requestAnimationFrame(gel);else{el.style.transform='';G.on=false}};
  const empurra=(dx,dy)=>{G.tx=Math.max(-.5,Math.min(.5,dx/110));G.ty=Math.max(-.5,Math.min(.5,dy/110));if(!G.on){G.on=true;requestAnimationFrame(gel)}};
- el.addEventListener('pointerdown',e=>{if(e.target.closest('button,.mp-bar,.mp-vol'))return;e.preventDefault();const r=el.getBoundingClientRect();ar={dx:e.clientX-r.left,dy:e.clientY-r.top};G.px=e.clientX;G.py=e.clientY;el.classList.add('arrasta');el.setPointerCapture(e.pointerId)});
- el.addEventListener('pointermove',e=>{if(!ar)return;el.style.left=(e.clientX-ar.dx)+'px';el.style.top=(e.clientY-ar.dy)+'px';prende();empurra(e.clientX-G.px,e.clientY-G.py);G.px=e.clientX;G.py=e.clientY});
+ el.addEventListener('pointerdown',e=>{if(e.target.closest('button,.mp-bar,.mp-vol'))return;e.preventDefault();F=null;am=[{x:e.clientX,y:e.clientY,t:performance.now()}];const r=el.getBoundingClientRect();ar={dx:e.clientX-r.left,dy:e.clientY-r.top};G.px=e.clientX;G.py=e.clientY;el.classList.add('arrasta');el.setPointerCapture(e.pointerId)});
+ el.addEventListener('pointermove',e=>{if(!ar)return;el.style.left=(e.clientX-ar.dx)+'px';el.style.top=(e.clientY-ar.dy)+'px';prende();empurra(e.clientX-G.px,e.clientY-G.py);const t=performance.now();am.push({x:e.clientX,y:e.clientY,t});while(am.length>2&&t-am[0].t>90)am.shift();G.px=e.clientX;G.py=e.clientY});
  const solta=()=>{if(!ar)return;ar=null;el.classList.remove('arrasta');G.vx-=G.x*.9;G.vy-=G.y*.9;const r=el.getBoundingClientRect();
+  const a=am[0],b=am[am.length-1],dt=b&&a?b.t-a.t:0;am=[];
+  if(dt>8&&performance.now()-b.t<80){let vx=(b.x-a.x)/dt,vy=(b.y-a.y)/dt;const v=Math.hypot(vx,vy),mx=6;if(v>mx){vx*=mx/v;vy*=mx/v}
+   if(v>.5){F={x:parseFloat(el.style.left)||r.left,y:parseFloat(el.style.top)||r.top,vx,vy,t:performance.now()};requestAnimationFrame(voa);return}}
   if(innerWidth-r.right<60&&innerHeight-r.bottom<60){pos=null;localStorage.removeItem('orbe-mp-pos');canto()}else{pos=[parseFloat(el.style.left),parseFloat(el.style.top)];localStorage.setItem('orbe-mp-pos',JSON.stringify(pos))}};
  el.addEventListener('pointerup',solta);el.addEventListener('pointercancel',solta);
 })();
