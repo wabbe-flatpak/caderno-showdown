@@ -13,7 +13,7 @@ const carregaDescs = async () => {
   try { await Promise.all([le('items.ts', 'items'), le('abilities.ts', 'abilities'), le('moves.ts', 'moves')]); localStorage.setItem(DK, JSON.stringify(DESCS)); if (typeof desenharCartas === 'function') desenharCartas(); } catch (e) {}
 };
 /* habilidades no idioma escolhido nas Configurações (orbe-idioma). Nomes e textos: PokéAPI; português: tradução do texto do Showdown */
-const lang = () => localStorage.getItem('orbe-idioma') || 'pt';
+const lang = () => localStorage.getItem('orbe-idioma') || ((navigator.languages||[navigator.language||'']).map(l=>String(l).slice(0,2).toLowerCase()).find(l=>['pt','en','es','fr','de','it','ja','ko','zh'].includes(l))||'en'); // sem escolha: o idioma do sistema
 let HB = {}, HBL = '';
 const carregaHabs = async () => { const l = lang(); if (l === 'en' || l === HBL) { if (l === 'en') { HB = {}; HBL = 'en'; } return; }
   try { HB = await fetch('habs/' + l + '.json').then(r => r.json()); HBL = l; } catch (e) { HB = {}; } };

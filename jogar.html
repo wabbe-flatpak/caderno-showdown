@@ -670,7 +670,7 @@ body.sel-aberto{overflow:hidden}
 }
 </style>
 <link rel="stylesheet" href="tema.css?v=9">
-<script src="tema.js?v=7" defer></script>
+<script src="tema.js?v=8" defer></script>
 </head>
 <body>
 <header class="top"><nav class="vidro" data-liq="999">
@@ -1020,7 +1020,7 @@ const TR={on:localStorage.getItem('orbe-chat-trad')==='1',cache:new Map(),fila:n
 async function traduz(t,para){const k=para+'|'+t;if(TR.cache.has(k))return TR.cache.get(k);
  const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&dt=t&tl='+para+'&q='+encodeURIComponent(t)).then(r=>r.json());
  const v={t:(r[0]||[]).map(x=>x[0]).join(''),de:r[2]||''};TR.cache.set(k,v);if(TR.cache.size>800)TR.cache.delete(TR.cache.keys().next().value);return v}
-const idiomaSite=()=>{const l=localStorage.getItem('orbe-idioma')||'pt';return l==='zh'?'zh-CN':l};
+const idiomaSite=()=>{const l=localStorage.getItem('orbe-idioma')||((navigator.languages||[navigator.language||'']).map(l=>String(l).slice(0,2).toLowerCase()).find(l=>['pt','en','es','fr','de','it','ja','ko','zh'].includes(l))||'en');return l==='zh'?'zh-CN':l};
 function chatTxt(m,eu){const o=esc(m.txt);if(!TR.on||eu||m.txt.startsWith('/')||!/\p{L}{2}/u.test(m.txt))return o;
  const v=TR.cache.get(idiomaSite()+'|'+m.txt);
  if(!v){if(!TR.fila.has(m.txt)){TR.fila.add(m.txt);traduz(m.txt,idiomaSite()).then(()=>{clearTimeout(TR.pend);TR.pend=setTimeout(()=>chatDesenha(true),120)}).catch(()=>{}).finally(()=>TR.fila.delete(m.txt))}return o}
@@ -1480,6 +1480,6 @@ porHash();addEventListener('hashchange',porHash);
 })();
 </script>
 <script src="espera.js?v=2"></script>
-<script src="seletor.js?v=10"></script>
+<script src="seletor.js?v=11"></script>
 </body>
 </html>

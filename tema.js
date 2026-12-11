@@ -254,7 +254,7 @@
     const pinta = () => {
       p.querySelectorAll('.cfg-l[data-k]').forEach(b => b.setAttribute('aria-checked', String(estado[b.dataset.k]())));
       const vo = p.querySelector('[data-bvol]'); if (vo) vo.value = aud().vol;
-      p.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.lang === (L.getItem('orbe-idioma') || 'pt'))));
+      p.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.lang === (L.getItem('orbe-idioma') || ((navigator.languages||[navigator.language||'']).map(l=>String(l).slice(0,2).toLowerCase()).find(l=>['pt','en','es','fr','de','it','ja','ko','zh'].includes(l))||'en')))));
       p.querySelectorAll('[data-tema]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.tema === temaAtual())));
       const ln = p.querySelector('[data-k=lente]'); if (ln) ln.classList.toggle('apagado', estado.desemp());
     };
@@ -275,7 +275,7 @@
       if (e.target.closest('.cfg-x')) return abre(false);
       const b = e.target.closest('.cfg-l[data-k]'), tm = e.target.closest('[data-tema]');
       if (tm) aplicaTema(tm.dataset.tema);
-      const lg = e.target.closest('[data-lang]'); if (lg && lg.dataset.lang !== (L.getItem('orbe-idioma') || 'pt')) { L.setItem('orbe-idioma', lg.dataset.lang); dispatchEvent(new Event('orbe-idioma')); setTimeout(() => location.reload(), 150); }
+      const lg = e.target.closest('[data-lang]'); if (lg && lg.dataset.lang !== (L.getItem('orbe-idioma') || ((navigator.languages||[navigator.language||'']).map(l=>String(l).slice(0,2).toLowerCase()).find(l=>['pt','en','es','fr','de','it','ja','ko','zh'].includes(l))||'en'))) { L.setItem('orbe-idioma', lg.dataset.lang); dispatchEvent(new Event('orbe-idioma')); setTimeout(() => location.reload(), 150); }
       if (b) {
         const k = b.dataset.k;
         if (k === 'desemp') window.Liquido && Liquido.define(!Liquido.ligado());
@@ -416,7 +416,7 @@
 /* ===== idioma do site: troca os textos em português pelos do idioma escolhido (i18n/<idioma>.json).
    Vale para o que já está na página e para o que aparece depois (MutationObserver). ===== */
 (() => {
-  const lang = localStorage.getItem('orbe-idioma') || 'pt'; if (lang === 'pt') return;
+  const lang = localStorage.getItem('orbe-idioma') || ((navigator.languages||[navigator.language||'']).map(l=>String(l).slice(0,2).toLowerCase()).find(l=>['pt','en','es','fr','de','it','ja','ko','zh'].includes(l))||'en'); if (lang === 'pt') return; // sem escolha: o idioma do sistema
   document.documentElement.lang = lang;
   let D = null, DN = null; const num = t => t.replace(/\d+/g, '#');
   const tr = t => { const k = t.replace(/\s+/g, ' ').trim(); if (!k || !/\p{L}/u.test(k)) return null;

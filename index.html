@@ -830,6 +830,7 @@ dialog.dx:has(.sdr){max-width:min(1320px,97vw)}
 .ebn{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.ebn img{width:30px;height:30px;margin:-6px -2px;flex:none}
 .ebt{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.ebt i{display:block;height:100%;border-radius:4px;background:var(--acc,#ffd60a)}.ebl b{font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
 @media(max-width:900px){.eg{grid-template-columns:1fr}}
+.jog-troca{margin-left:auto;background:none;border:0;color:inherit;opacity:.6;cursor:pointer;padding:2px;font-size:15px}.jog-troca:hover{opacity:1}.jog-form{display:grid;gap:6px;align-content:start}.jog-form input{min-width:0;flex:1}
 </style>
 <script>function arenaUrl(u){return /github\.io$|^localhost$|^127\./.test(location.hostname)?u:"https://wabbe-flatpak.github.io/caderno-showdown/"+u}</script>
 </head>
@@ -901,10 +902,13 @@ for(const [b,m] of [["#mais-b","#mais-m"],["#tmais-b","#tmais-m"]]){
 }
 document.addEventListener("click",()=>{$("#mais-m").classList.add("hide");$("#tmais-m").classList.add("hide")});
 
-const conta=p=>p.conta==="Claude"?"you lose to Claude":"walbbeerr";
+/* jogador da página: a conta do Showdown de quem usa o site (salva ao entrar na Arena ou digitada aqui). "walbbeerr" é só a chave interna da conta do jogador. */
+const JOG_NOME=(localStorage.getItem("orbe-nome")||"").trim(),JOG=JOG_NOME.toLowerCase().replace(/[^a-z0-9]/g,""),JN=JOG_NOME||"Você",EH_W=JOG==="walbbeerr";
+const conta=p=>p.conta==="Claude"?"you lose to Claude":JN;
+const ultTime=()=>{const p=P.find(p=>p.conta==="walbbeerr"&&p.time_eu&&p.time_eu.length);return p?p.time_eu.slice(0,6):null};
 const cont=(arr)=>{let v=0,d=0;for(const p of arr)p.res==="V"?v++:d++;return [v,d]};
 const duelo=p=>{const eu=p.time_eu||(p.data==="09/12"&&p.conta==="walbbeerr"?D.times[0].mons:null),tem=eu&&eu.length;
- return `<div class="duelo">${tem?`<div><span class="lb">${p.conta==="Claude"?"Claude":"walbbeerr"}</span>${mons(eu)}</div>`:""}${p.time_op?`<div><span class="lb">${tem?"vs ":""}${esc((p.op||"").replace(/ \(\d+\)$/,""))}</span>${mons(p.time_op)}</div>`:""}</div>`};
+ return `<div class="duelo">${tem?`<div><span class="lb">${p.conta==="Claude"?"Claude":esc(JN)}</span>${mons(eu)}</div>`:""}${p.time_op?`<div><span class="lb">${tem?"vs ":""}${esc((p.op||"").replace(/ \(\d+\)$/,""))}</span>${mons(p.time_op)}</div>`:""}</div>`};
 const cardPt=(p,i)=>`<article class="pt glass r${p.res}"><i class="faixa" aria-hidden="true"></i>
  <div class="pt-h"><span class="res ${p.res==="?"?"Q":p.res}">${p.res==="V"?"Vitória":p.res==="D"?"Derrota":"Resultado ?"}</span><strong>x ${esc(p.op)}</strong>${(d=>d==null?"":`<span class="dl ${d>=0?"up":"dn"}" title="Rating">${d>=0?"+":""}${d}</span>`)(dlt(p))}${p.vivo?'<span class="vivo" title="Lido agora do Showdown">ao vivo</span>':""}</div>
  <div class="pt-m"><span><i class="ti ti-user"></i>${esc(conta(p))}</span><span class="pt-fmt"><i class="ti ti-tournament"></i>${esc(fmtP(p))}</span><span><i class="ti ti-calendar"></i>${esc(p.data)}</span>${p.t?`<span><i class="ti ti-clock"></i>${new Date(p.t*1000).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</span>`:""}${p.rating?`<span><i class="ti ti-chart-line"></i>${esc(p.rating)}</span>`:""}</div>
@@ -936,7 +940,7 @@ const V={
 inicio(){
  const [cv,cd]=cont(P.filter(p=>p.conta==="Claude"));
  const hojeW=P.filter(p=>p.conta==="walbbeerr"&&p.data===D.hoje.slice(0,5));const [wv,wd]=cont(hojeW);
- const rc=R.youlosetoclaude,rw=R.walbbeerr,tag=liveOk?'<i class="ti ti-broadcast" title="ao vivo"></i>':"";
+ const rc=R.youlosetoclaude,rw=R[JOG],tag=liveOk?'<i class="ti ti-broadcast" title="ao vivo"></i>':"";
  const t=D.times[0];
  const anim=n=>`<img src="https://play.pokemonshowdown.com/sprites/ani/${esc(n)}.gif" data-fb="${D.sprites[n]||""}" alt="${esc(n)}" loading="lazy">`;
  return `<section class="banner"><div class="retic" aria-hidden="true"></div><div class="bn-txt"><h1>Até onde uma <b>IA<svg class="risco" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="M6 26C60 8 120 34 176 18s88-14 118 4"/></svg></b> chega no Doubles Ubers?</h1><p>Placar, times e tudo que a gente aprendeu jogando. Agora com a Arena: o Showdown com a nossa cara.</p>
@@ -945,20 +949,21 @@ inicio(){
   <div class="bn-card vidro" data-liq="26"><div class="k"><i class="ti ti-robot"></i>you lose to Claude${tag?'<span class="lv">ao vivo</span>':""}</div>
    <div class="nums"><div><b>${rc?Math.round(rc.elo):D.rating.Claude}</b><small>rating</small></div><div><b>${rc?rc.w+"-"+rc.l:cv+"-"+cd}</b><small>V-D</small></div></div>
    <div class="eq" aria-hidden="true">${t.mons.map(anim).join("")}</div></div>
-  <div class="bn-card vidro" data-liq="26"><div class="k"><i class="ti ti-user"></i>walbbeerr${tag?'<span class="lv">ao vivo</span>':""}</div>
-   <div class="nums"><div><b>${rw?Math.round(rw.elo):D.rating.walbbeerr}</b><small>rating</small></div><div><b>${rw?rw.w+"-"+rw.l:wv+"-"+wd}</b><small>${rw?"V-D":"V-D hoje"}</small></div></div>
-   <div class="eq" aria-hidden="true">${t.mons.map(anim).join("")}</div></div>
+  ${JOG?`<div class="bn-card vidro" data-liq="26"><div class="k"><i class="ti ti-user"></i>${esc(JN)}${tag?'<span class="lv">ao vivo</span>':""}<button class="jog-troca" title="Trocar de jogador" aria-label="Trocar de jogador"><i class="ti ti-switch-horizontal"></i></button></div>
+   <div class="nums"><div><b>${rw?Math.round(rw.elo):EH_W?D.rating.walbbeerr:"—"}</b><small>rating</small></div><div><b>${rw?rw.w+"-"+rw.l:wv+"-"+wd}</b><small>${rw?"V-D":"V-D hoje"}</small></div></div>
+   <div class="eq" aria-hidden="true">${(ultTime()||t.mons).map(anim).join("")}</div></div>`
+  :`<form class="bn-card vidro jog-form" data-liq="26"><div class="k"><i class="ti ti-user"></i>Seu perfil</div><label for="jogNome" class="note">Seu nome no Showdown</label><div class="row" style="flex-wrap:nowrap;gap:8px"><input id="jogNome" autocomplete="username" placeholder="ex.: walbbeerr"><button class="btn sm"><i class="ti ti-arrow-right"></i>Ver</button></div><small class="note">Ou entre na Arena: o site lembra sozinho.</small></form>`}
  </div></section>
  ${grafico()}
  <div class="sec-h"><h2>Últimas partidas</h2><a class="btn g sm" href="#partidas">Todas<i class="ti ti-arrow-right"></i></a></div>
  ${liveOk?'<p class="note" style="margin:-4px 0 10px">V-D e rating lidos agora do ladder do Showdown; a lista mostra os replays salvos.</p>':""}<h3 style="margin:6px 0 10px"><i class="ti ti-robot"></i> you lose to Claude</h3><div class="lista inicio">${P.map((p,i)=>[p,i]).filter(([p])=>p.conta==="Claude").slice(0,12).map(([p,i])=>cardPt(p,i)).join("")}</div>
- <h3 style="margin:22px 0 10px"><i class="ti ti-user"></i> walbbeerr</h3><div class="lista inicio">${P.map((p,i)=>[p,i]).filter(([p])=>p.conta==="walbbeerr").slice(0,12).map(([p,i])=>cardPt(p,i)).join("")}</div>
+ ${JOG?`<h3 style="margin:22px 0 10px"><i class="ti ti-user"></i> ${esc(JN)}</h3>`:""}<div class="lista inicio">${P.map((p,i)=>[p,i]).filter(([p])=>p.conta==="walbbeerr").slice(0,12).map(([p,i])=>cardPt(p,i)).join("")}</div>
  <div class="sec-h"><h2>Teambuilder</h2><a class="btn-liq sm mag" data-liq="999" href="jogar.html#times"><i class="ti ti-tools"></i>Abrir</a></div>
  <div class="tb-lista">${meusTimes().map((x,k)=>`<a class="tb glass" href="jogar.html#times-${k}"><b>${esc(x.nome)}</b><span class="note">${esc(x.fmt)}</span>${mons(x.mons)}</a>`).join("")}<a class="tb glass novo" href="jogar.html#times-novo"><i class="ti ti-plus" style="font-size:26px"></i>Novo time</a></div>
  <section class="fim-grande"><div class="objs" aria-hidden="true">${t.mons.map(n=>spr(n)).join("")}</div><h2>Bora<br>jogar?</h2><span class="arena-ima mag mag-ima"><a class="arena-vidro" href="jogar.html" aria-label="Abrir a Arena" title="Abrir a Arena"><i class="ti ti-player-play-filled"></i></a></span></section>`;
 },
 partidas(){
- const f=[["todas","Todas"],["walbbeerr","walbbeerr"],["Claude","Claude"],["V","Vitórias"],["D","Derrotas"]];
+ const f=[["todas","Todas"],["walbbeerr",JN],["Claude","Claude"],["V","Vitórias"],["D","Derrotas"]];
  const lista=P.map((p,i)=>[p,i]).filter(([p])=>(filtro==="todas"||p.conta===filtro||p.res===filtro)&&(!filtroMon||(p.time_op||[]).includes(filtroMon))&&(!filtroFmt||fmtP(p)===filtroFmt));
  const fmts=Object.entries(P.reduce((o,p)=>(o[fmtP(p)]=(o[fmtP(p)]||0)+1,o),{})).sort((a,b)=>b[1]-a[1]);
  const opMons=[...new Set(P.flatMap(p=>p.time_op||[]))].sort();
@@ -1003,7 +1008,7 @@ personalizar(){
   <button class="btn g sm" id="ps-reset"><i class="ti ti-restore"></i>Voltar ao padrão</button></aside></div>`;
 },
 tela(){
- const rc=R.youlosetoclaude,rw=R.walbbeerr,[cv,cd]=cont(P.filter(p=>p.conta==="Claude")),[wv,wd]=cont(P.filter(p=>p.conta==="walbbeerr"));
+ const rc=R.youlosetoclaude,rw=R[JOG],[cv,cd]=cont(P.filter(p=>p.conta==="Claude")),[wv,wd]=cont(P.filter(p=>p.conta==="walbbeerr"));
  const ult=c=>{const i=P.findIndex(p=>p.conta===c);return i<0?"":cardPt(P[i],i)};
  const anim=n=>`<img src="https://play.pokemonshowdown.com/sprites/ani/${esc(n)}.gif" data-fb="${D.sprites[n]||""}" alt="${esc(n)}" loading="lazy">`;
  const lado=(c,ic,r,v,d,rt)=>{const w=r?r.w:v,l=r?r.l:d,pc=w+l?Math.round(w/(w+l)*100):0;return `<div class="tv-lado"><div class="tv-nome"><i class="ti ti-${ic}"></i>${NOMES[c]}${liveOk?'<span class="tv-vivo">ao vivo</span>':""}</div>
@@ -1012,7 +1017,7 @@ tela(){
   <div class="tv-barra"><i style="width:${pc}%"></i></div><div class="tv-time">${D.times[0].mons.map(anim).join("")}</div></div>`};
  return `<section class="tela tv"><a class="tv-sair" href="#inicio" title="Sair do modo vídeo"><i class="ti ti-x"></i></a>
  <h1 class="tv-tit">Até onde uma <b>IA</b> chega no Doubles Ubers?</h1>
- <div class="tv-placar">${lado("Claude","robot",rc,cv,cd,D.rating.Claude)}<div class="tv-vs">VS</div>${lado("walbbeerr","user",rw,wv,wd,D.rating.walbbeerr)}</div>
+ <div class="tv-placar">${lado("Claude","robot",rc,cv,cd,D.rating.Claude)}<div class="tv-vs">VS</div>${lado("walbbeerr","user",rw,wv,wd,EH_W?D.rating.walbbeerr:"—")}</div>
  <div class="tv-ult"><div class="tv-ult-k">Última partida</div><div class="tp">${ult("Claude")}${ult("walbbeerr")}</div></div></section>`;
 },
 jogar(){
@@ -1029,9 +1034,9 @@ if(!/github\.io$|^localhost$|^127/.test(location.hostname)){const ARENA="https:/
 for(const t of D.topicos)V[t.id]=()=>`<h1 style="margin-bottom:14px">${esc(t.nome)}</h1><div class="doc glass">${t.html}</div>`;
 
 /* ===== ao vivo: ratings e replays das duas contas (APIs públicas do Showdown) ===== */
-const CONTAS=[["walbbeerr","walbbeerr"],["youlosetoclaude","you lose to Claude"]];
+const CONTAS=[...(JOG&&JOG!=="youlosetoclaude"?[[JOG,JOG_NOME]]:[]),["youlosetoclaude","you lose to Claude"]];
 const FMT="gen9doublesubers";
-let P=D.partidas.slice(),R={},liveOk=false,liveErr="";
+let P=D.partidas.filter(p=>p.conta!=="walbbeerr"||EH_W),R={},liveOk=false,liveErr="";
 const sid=n=>{const t=String(n).replace(/-\*$/,"").toLowerCase().replace(/[^a-z0-9-]/g,"");return t};
 const remoto=n=>`https://play.pokemonshowdown.com/sprites/gen5/${n}.png`;
 async function j(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
@@ -1055,7 +1060,7 @@ async function carregarAoVivo(){
    const meu=lado?[...log.matchAll(new RegExp("\\|poke\\|"+(lado==="p1"?"p2":"p1")+"\\|([^,|]+)","g"))].map(m=>m[1]):[];
    const rat=(log.match(new RegExp(eu.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"'s rating: (\\d+) &rarr; <strong>(\\d+)</strong>"))||[]);
    const dt=new Date(x.uploadtime*1000);
-   return {vivo:1,t:x.uploadtime,fmt:String(x.format||"").replace(/^\[Gen \d+[^\]]*\]\s*/,""),data:String(dt.getDate()).padStart(2,"0")+"/"+String(dt.getMonth()+1).padStart(2,"0"),conta:id==="walbbeerr"?"walbbeerr":"Claude",
+   return {vivo:1,t:x.uploadtime,fmt:String(x.format||"").replace(/^\[Gen \d+[^\]]*\]\s*/,""),data:String(dt.getDate()).padStart(2,"0")+"/"+String(dt.getMonth()+1).padStart(2,"0"),conta:id==="youlosetoclaude"?"Claude":"walbbeerr",
     op:op+(x.rating?` (${x.rating})`:""),res:win?(win===eu?"V":"D"):"?",rating:rat[1]?`${rat[1]} → ${rat[2]}`:"",
     time_op:time.map(sid),time_eu:meu.map(sid),destaque:d?`${(log.match(/\|turn\|(\d+)/g)||[]).length} turnos · replay salvo no Showdown`:"Replay salvo no Showdown",
     replay:"https://replay.pokemonshowdown.com/"+x.id};
@@ -1065,7 +1070,7 @@ async function carregarAoVivo(){
   try{localStorage.setItem("orbe-replays-v1",JSON.stringify(CR))}catch(e){}
   const ids=new Set(vivos.map(v=>v.replay));
   const tk=p=>p.t||(m=>m?new Date(2026,+m[2]-1,+m[1],23,59).getTime()/1000:0)(/(\d\d)\/(\d\d)/.exec(p.data));
-  P=vivos.concat(D.partidas.filter(p=>!ids.has(p.replay))).map((p,i)=>[p,i]).sort((x,y)=>tk(y[0])-tk(x[0])||x[1]-y[1]).map(x=>x[0]);
+  P=vivos.concat(D.partidas.filter(p=>!ids.has(p.replay)&&(p.conta!=="walbbeerr"||EH_W))).map((p,i)=>[p,i]).sort((x,y)=>tk(y[0])-tk(x[0])||x[1]-y[1]).map(x=>x[0]);
   liveOk=true;
  }catch(e){liveErr="Não deu pra ler o Showdown agora."}
  if(["inicio","partidas",""].includes((location.hash||"#inicio").slice(1)))go(true);
@@ -1195,7 +1200,7 @@ function go(keep){
 /* ===== extras: gráfico, Pokémon, replay no site, ameaças, modo vídeo, imagem ===== */
 const tk=p=>p.t||(m=>m?new Date(2026,+m[2]-1,+m[1],23,59).getTime()/1000:0)(/(\d\d)\/(\d\d)/.exec(p.data||""));
 const dlt=p=>{const m=/(\d+)\s*→\s*(\d+)/.exec(p.rating||"");return m?+m[2]-+m[1]:null};
-const NOMES={Claude:"you lose to Claude",walbbeerr:"walbbeerr"};
+const NOMES={Claude:"you lose to Claude",walbbeerr:esc(JN)};
 function serie(conta){
  const a=P.filter(p=>p.conta===conta&&/→/.test(p.rating||"")).map((p,i)=>[p,i]).sort((x,y)=>tk(x[0])-tk(y[0])||y[1]-x[1]).map(x=>x[0]);
  if(!a.length)return [];
@@ -1216,7 +1221,7 @@ function grafico(){
  /* rótulos diretos no fim, sem sobrepor */
  const fins=S.map(s=>({s,y:y(s.pts[s.pts.length-1].r),x:x(s.pts.length-1)})).sort((a,b)=>a.y-b.y);
  for(let i=1;i<fins.length;i++)if(fins[i].y-fins[i-1].y<30)fins[i].y=fins[i-1].y+30;
- const rot=fins.map(f=>`<text x="${f.x+10}" y="${f.y-2}" class="tl">${f.s.c==="Claude"?"Claude":"walbbeerr"}</text><text x="${f.x+10}" y="${f.y+13}" class="tx">${f.s.pts[f.s.pts.length-1].r}</text>`).join("");
+ const rot=fins.map(f=>`<text x="${f.x+10}" y="${f.y-2}" class="tl">${f.s.c==="Claude"?"Claude":esc(JN)}</text><text x="${f.x+10}" y="${f.y+13}" class="tx">${f.s.pts[f.s.pts.length-1].r}</text>`).join("");
  const alvos=Array.from({length:n+1},(_,i)=>`<rect x="${x(i)-(W-ml-mr)/Math.max(1,n)/2}" y="${mt}" width="${(W-ml-mr)/Math.max(1,n)}" height="${H-mt-mb}" fill="transparent" data-gi="${i}"/>`).join("");
  G={S,x,y,mt,H,mb};
  const tabela=`<table class="gt"><thead><tr><th>Partida</th>${S.map(s=>`<th>${s.c}</th>`).join("")}</tr></thead><tbody>${Array.from({length:n+1},(_,i)=>`<tr><td>${i?i+"ª":"início"}</td>${S.map(s=>`<td>${s.pts[i]?s.pts[i].r:"–"}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
@@ -1318,7 +1323,7 @@ async function verReplay(p){
  let d;try{d=await fetch(p.replay+".json").then(r=>r.json())}
  catch(e){$("#drp-c").innerHTML=`<p class="soft">Não deu pra carregar aqui. <a href="${esc(p.replay)}" target="_blank" rel="noopener">Abrir no Showdown</a></p>`;return}
  RP={...lerReplay(d.log),i:1,play:null,p};
- const eu=p.conta==="Claude"?"youlosetoclaude":"walbbeerr",pl=[...d.log.matchAll(/\|player\|(p[12])\|([^|\n]+)/g)].find(m=>sid(m[2]).replace(/-/g,"")===eu);
+ const eu=p.conta==="Claude"?"youlosetoclaude":JOG,pl=[...d.log.matchAll(/\|player\|(p[12])\|([^|\n]+)/g)].find(m=>sid(m[2]).replace(/-/g,"")===eu);
  const VEL={lenta:"Lenta",normal:"Normal",rapida:"Rápida",turbo:"Turbo"};
  $("#drp-c").innerHTML=`<div class="sdr"><div class="sdr-cima"><div class="sdr-tela"><iframe id="sdr-f" src="sd-cena.html?v=4" title="Replay da partida"></iframe></div><div class="sdr-log" id="sdr-log" aria-label="Log da partida" aria-live="off"></div></div>
  <div class="sdr-ctl"><div class="sdr-g"><button class="sdr-b" data-sdr="reset" title="Do começo" aria-label="Do começo"><i class="ti ti-player-skip-back"></i></button><button class="sdr-b" data-sdr="-1" title="Turno anterior" aria-label="Turno anterior"><i class="ti ti-player-track-prev"></i></button><button class="sdr-b sdr-play" data-sdr="play" title="Pausar/tocar" aria-label="Pausar ou tocar"><i class="ti ti-player-pause"></i></button><button class="sdr-b" data-sdr="1" title="Próximo turno" aria-label="Próximo turno"><i class="ti ti-player-track-next"></i></button><button class="sdr-b" data-sdr="fim" title="Ir para o fim" aria-label="Ir para o fim"><i class="ti ti-player-skip-forward"></i></button></div>
@@ -1385,6 +1390,9 @@ $("#sh-png").addEventListener("click",async()=>{
 });
 
 addEventListener("hashchange",()=>go());go();
+/* perfil do jogador na página inicial: digitar o nome ou trocar de jogador */
+document.addEventListener("submit",e=>{if(!e.target.matches(".jog-form"))return;e.preventDefault();const n=$("#jogNome").value.trim();if(!n)return;localStorage.setItem("orbe-nome",n);location.reload()});
+document.addEventListener("click",e=>{if(e.target.closest(".jog-troca")){localStorage.removeItem("orbe-nome");location.reload()}});
 if(local)carregarAoVivo();
 
 $("#view").addEventListener("click",e=>{
@@ -1664,7 +1672,7 @@ $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()}
     const pinta = () => {
       p.querySelectorAll('.cfg-l[data-k]').forEach(b => b.setAttribute('aria-checked', String(estado[b.dataset.k]())));
       const vo = p.querySelector('[data-bvol]'); if (vo) vo.value = aud().vol;
-      p.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.lang === (L.getItem('orbe-idioma') || 'pt'))));
+      p.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.lang === (L.getItem('orbe-idioma') || ((navigator.languages||[navigator.language||'']).map(l=>String(l).slice(0,2).toLowerCase()).find(l=>['pt','en','es','fr','de','it','ja','ko','zh'].includes(l))||'en')))));
       p.querySelectorAll('[data-tema]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.tema === temaAtual())));
       const ln = p.querySelector('[data-k=lente]'); if (ln) ln.classList.toggle('apagado', estado.desemp());
     };
@@ -1685,7 +1693,7 @@ $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()}
       if (e.target.closest('.cfg-x')) return abre(false);
       const b = e.target.closest('.cfg-l[data-k]'), tm = e.target.closest('[data-tema]');
       if (tm) aplicaTema(tm.dataset.tema);
-      const lg = e.target.closest('[data-lang]'); if (lg && lg.dataset.lang !== (L.getItem('orbe-idioma') || 'pt')) { L.setItem('orbe-idioma', lg.dataset.lang); dispatchEvent(new Event('orbe-idioma')); setTimeout(() => location.reload(), 150); }
+      const lg = e.target.closest('[data-lang]'); if (lg && lg.dataset.lang !== (L.getItem('orbe-idioma') || ((navigator.languages||[navigator.language||'']).map(l=>String(l).slice(0,2).toLowerCase()).find(l=>['pt','en','es','fr','de','it','ja','ko','zh'].includes(l))||'en'))) { L.setItem('orbe-idioma', lg.dataset.lang); dispatchEvent(new Event('orbe-idioma')); setTimeout(() => location.reload(), 150); }
       if (b) {
         const k = b.dataset.k;
         if (k === 'desemp') window.Liquido && Liquido.define(!Liquido.ligado());
@@ -1826,7 +1834,7 @@ $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()}
 /* ===== idioma do site: troca os textos em português pelos do idioma escolhido (i18n/<idioma>.json).
    Vale para o que já está na página e para o que aparece depois (MutationObserver). ===== */
 (() => {
-  const lang = localStorage.getItem('orbe-idioma') || 'pt'; if (lang === 'pt') return;
+  const lang = localStorage.getItem('orbe-idioma') || ((navigator.languages||[navigator.language||'']).map(l=>String(l).slice(0,2).toLowerCase()).find(l=>['pt','en','es','fr','de','it','ja','ko','zh'].includes(l))||'en'); if (lang === 'pt') return; // sem escolha: o idioma do sistema
   document.documentElement.lang = lang;
   let D = null, DN = null; const num = t => t.replace(/\d+/g, '#');
   const tr = t => { const k = t.replace(/\s+/g, ' ').trim(); if (!k || !/\p{L}/u.test(k)) return null;
