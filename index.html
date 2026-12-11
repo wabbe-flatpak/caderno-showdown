@@ -830,7 +830,7 @@ dialog.dx:has(.sdr){max-width:min(1320px,97vw)}
 .ebn{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.ebn img{width:30px;height:30px;margin:-6px -2px;flex:none}
 .ebt{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.ebt i{display:block;height:100%;border-radius:4px;background:var(--acc,#ffd60a)}.ebl b{font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
 @media(max-width:900px){.eg{grid-template-columns:1fr}}
-.jog-troca{margin-left:auto;background:none;border:0;color:inherit;opacity:.6;cursor:pointer;padding:2px;font-size:15px}.jog-troca:hover{opacity:1}.jog-form{display:grid;gap:6px;align-content:start}.jog-form input{min-width:0;flex:1}
+.jog-troca{background:none;border:0;color:inherit;opacity:.6;cursor:pointer;padding:2px;font-size:15px}.jog-troca:hover{opacity:1}.jog-form{display:grid;gap:6px;align-content:start}.jog-form input{min-width:0;flex:1}
 </style>
 <script>function arenaUrl(u){return /github\.io$|^localhost$|^127\./.test(location.hostname)?u:"https://wabbe-flatpak.github.io/caderno-showdown/"+u}</script>
 </head>
@@ -949,7 +949,7 @@ inicio(){
   <div class="bn-card vidro" data-liq="26"><div class="k"><i class="ti ti-robot"></i>you lose to Claude${tag?'<span class="lv">ao vivo</span>':""}</div>
    <div class="nums"><div><b>${rc?Math.round(rc.elo):D.rating.Claude}</b><small>rating</small></div><div><b>${rc?rc.w+"-"+rc.l:cv+"-"+cd}</b><small>V-D</small></div></div>
    <div class="eq" aria-hidden="true">${t.mons.map(anim).join("")}</div></div>
-  ${JOG?`<div class="bn-card vidro" data-liq="26"><div class="k"><i class="ti ti-user"></i>${esc(JN)}${tag?'<span class="lv">ao vivo</span>':""}<button class="jog-troca" title="Trocar de jogador" aria-label="Trocar de jogador"><i class="ti ti-switch-horizontal"></i></button></div>
+  ${JOG?`<div class="bn-card vidro" data-liq="26"><div class="k"><i class="ti ti-user"></i>${esc(JN)}<button class="jog-troca" title="Trocar de jogador" aria-label="Trocar de jogador"><i class="ti ti-switch-horizontal"></i></button>${tag?'<span class="lv">ao vivo</span>':""}</div>
    <div class="nums"><div><b>${rw?Math.round(rw.elo):EH_W?D.rating.walbbeerr:"—"}</b><small>rating</small></div><div><b>${rw?rw.w+"-"+rw.l:wv+"-"+wd}</b><small>${rw?"V-D":"V-D hoje"}</small></div></div>
    <div class="eq" aria-hidden="true">${(ultTime()||t.mons).map(anim).join("")}</div></div>`
   :`<form class="bn-card vidro jog-form" data-liq="26"><div class="k"><i class="ti ti-user"></i>Seu perfil</div><label for="jogNome" class="note">Seu nome no Showdown</label><div class="row" style="flex-wrap:nowrap;gap:8px"><input id="jogNome" autocomplete="username" placeholder="ex.: walbbeerr"><button class="btn sm"><i class="ti ti-arrow-right"></i>Ver</button></div><small class="note">Ou entre na Arena: o site lembra sozinho.</small></form>`}
