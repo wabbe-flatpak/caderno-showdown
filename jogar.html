@@ -99,7 +99,7 @@ main{padding-top:18px;display:grid;gap:14px}
 #lobbyTimes .timeline{display:flex;flex-wrap:nowrap;flex:none}#lobbyTimes .titem>span:last-child{min-width:0}#lobbyTimes .titem b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #bBuscar{width:100%;min-height:48px}#buscaTx:empty{display:none}
 .lb-des{display:grid;gap:8px}.lb-des b{font-family:Sora;font-size:15px}.lb-des .note{margin:0;font-size:12px}
-.lb-site{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;color:var(--soft);font-size:13px;font-weight:700;text-decoration:none;border:1px dashed var(--line)}.lb-site:hover{color:var(--ink);border-color:var(--ink)}.lb-site .ti:last-child{margin-left:auto}
+.lb-apoio .ti-heart{color:#ff4d6d}.lb-site{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;color:var(--soft);font-size:13px;font-weight:700;text-decoration:none;border:1px dashed var(--line)}.lb-site:hover{color:var(--ink);border-color:var(--ink)}.lb-site .ti:last-child{margin-left:auto}
 /* chat */
 .lb-chat{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;height:340px}
 .lb-chat .lb-msgs{padding:8px 10px}.ch-trad small{margin-left:4px;opacity:.5;font-size:11px}.ch-tr{min-width:0;padding-inline:10px;font-weight:800}.ch-alvo{width:22px;min-width:0;padding:0;margin-left:-4px;border:0;background:transparent;color:inherit;opacity:.7;cursor:pointer;font-size:12px;appearance:auto}.ch-tr[aria-pressed=true]{background:rgb(255 214 10/.22);color:var(--acc,#ffd60a)}.lb-chat .lb-msgs p{font-size:13px}
@@ -766,6 +766,7 @@ body.sel-aberto{overflow:hidden}
   <div class="card hide" id="desafios" data-p="desafios"></div>
   <div class="card lb-des" data-p="des"><b>Desafiar alguém</b><div class="row" style="flex-wrap:nowrap"><input id="dNome" placeholder="Nome do usuário"><button class="btn" id="bDesafiar"><span class="ti ti-swords"></span>Desafiar</button></div><p class="note">Usa o formato e o time escolhidos acima.</p></div>
   <a class="lb-site" href="./" data-p="site"><span class="ti ti-world"></span>Orbe Showdown: perfil, guia e estatísticas<span class="ti ti-arrow-up-right"></span></a>
+  <a class="lb-site lb-apoio" href="sobre.html#apoie" data-p="apoio" title="O Orbe usa o servidor do Showdown, que é grátis e se mantém com os anúncios do site oficial"><span class="ti ti-heart"></span>O Showdown é grátis: apoie jogando também no site oficial<span class="ti ti-arrow-up-right"></span></a>
   <a class="lb-site" href="sobre.html" data-p="sobre"><span class="ti ti-info-circle"></span>Sobre o Orbe, privacidade e código<span class="ti ti-arrow-up-right"></span></a>
  </div>
  <div class="lb-dir">
@@ -1254,7 +1255,7 @@ $('#vivoAtt').onclick=vivoPede;setInterval(()=>{if(!$('#vLobby').classList.conta
 
 
 /* ---------- lobby montável (tipo painéis do Photoshop): arraste pelo puxador no topo de cada painel ---------- */
-(()=>{const S=$('#vLobby'),K='orbe-lobby-layout',PAD=[['bat','desafios','des','site','sobre'],['chat'],['vivo','news']];
+(()=>{const S=$('#vLobby'),K='orbe-lobby-layout',PAD=[['bat','desafios','des','site','apoio','sobre'],['chat'],['vivo','news']];
  const P={};S.querySelectorAll('[data-p]').forEach(el=>{P[el.dataset.p]=el;const g=document.createElement('button');g.className='lb-grip';g.type='button';g.title='Arraste para mover este painel';g.setAttribute('aria-label','Mover painel');el.prepend(g)});
  S.innerHTML='';const C=[0,1,2].map(i=>{const c=document.createElement('div');c.className='lb-col';c.dataset.col=i;return c});
  const sp=i=>{const d=document.createElement('div');d.className='lb-split';d.dataset.s=i;d.title='Arraste para mudar a largura';return d};
