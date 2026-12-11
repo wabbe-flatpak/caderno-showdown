@@ -1,7 +1,7 @@
 {
   "name": "Orbe Showdown",
   "short_name": "Orbe",
-  "description": "Caderno de Pokémon Showdown Doubles Ubers e Arena para jogar.",
+  "description": "Novo visual para o Pokémon Showdown, com funções extras para o competitivo.",
   "lang": "pt-BR",
   "start_url": "./?app=1",
   "scope": "./",
