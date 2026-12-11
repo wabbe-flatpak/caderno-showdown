@@ -727,7 +727,7 @@ body.sel-aberto{overflow:hidden}
  <div class="card lb-chat" data-p="chat">
   <div class="lb-abas" id="chAbas" role="tablist"></div>
   <div class="lb-msgs" id="chMsgs" aria-live="polite"></div>
-  <form class="lb-env" id="chForm"><button type="button" class="btn ch-tr" id="chTrad" aria-pressed="false" title="Traduzir o chat automaticamente para o idioma do site"><span class="ti ti-language"></span></button><input id="chTx" placeholder="Escreva no chat…" autocomplete="off"><button type="button" class="btn ch-tr" id="chEn" title="Passar o que você escreveu para inglês (confira e envie)">EN</button><button class="btn" aria-label="Enviar"><span class="ti ti-send"></span></button></form>
+  <form class="lb-env" id="chForm"><button type="button" class="btn ch-tr" id="chTrad" data-tr-tg aria-pressed="false" title="Traduzir o chat automaticamente para o idioma do site"><span class="ti ti-language"></span></button><input id="chTx" placeholder="Escreva no chat…" autocomplete="off"><button type="button" class="btn ch-tr" id="chEn" data-en-de="#chTx" title="Passar o que você escreveu para inglês (confira e envie)">EN</button><button class="btn" aria-label="Enviar"><span class="ti ti-send"></span></button></form>
  </div>
  </div>
 </section>
@@ -799,7 +799,7 @@ body.sel-aberto{overflow:hidden}
    <div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">Registro</h3>
     <div class="row"><button class="btn" id="bTimerOn" title="Ligar timer"><span class="ti ti-clock"></span></button><button class="btn" id="bReplay" title="Salvar replay"><span class="ti ti-upload"></span></button><button class="btn" id="bDesistir" title="Desistir"><span class="ti ti-flag"></span></button></div></div>
    <div class="log" id="log"></div>
-   <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="chat" placeholder="Mensagem ou comando (/choose…)"><button class="btn" id="bChat"><span class="ti ti-send"></span></button></div>
+   <div class="row" style="margin-top:8px;flex-wrap:nowrap"><button type="button" class="btn ch-tr" data-tr-tg aria-pressed="false" title="Traduzir o chat automaticamente para o idioma do site"><span class="ti ti-language"></span></button><input id="chat" placeholder="Mensagem ou comando (/choose…)"><button type="button" class="btn ch-tr" data-en-de="#chat" title="Passar o que você escreveu para inglês (confira e envie)">EN</button><button class="btn" id="bChat"><span class="ti ti-send"></span></button></div>
   </div>
  </div>
 </section>
@@ -1050,10 +1050,22 @@ function chatDesenha(msgs=true){if(!$('#chAbas'))return;
 $('#chAbas').onclick=e=>{const b=e.target.closest('[data-aba]');if(!b)return;if(e.target.closest('[data-fecha-pm]')){delete CH.abas[b.dataset.aba];delete CH.nlida[b.dataset.aba];chatDesenha();return}
  CH.aba=b.dataset.aba;delete CH.nlida[CH.aba];localStorage.setItem('orbe-chat-aba',CH.aba);chatDesenha()};
 $('#chAbas').addEventListener('keydown',e=>{if(e.target.id!=='chNovo'||e.key!=='Enter')return;const n=e.target.value.trim();if(!n)return;const k='pm:'+n;CH.abas[k]=CH.abas[k]||[];CH.aba=k;chatDesenha();$('#chTx').focus()});
-$('#chTrad').setAttribute('aria-pressed',String(TR.on));
-$('#chTrad').onclick=()=>{TR.on=!TR.on;localStorage.setItem('orbe-chat-trad',TR.on?'1':'0');$('#chTrad').setAttribute('aria-pressed',String(TR.on));chatDesenha(true)};
-$('#chEn').onclick=async()=>{const i=$('#chTx'),t=i.value.trim();if(!t||t.startsWith('/'))return;const b=$('#chEn');b.disabled=true;
- try{const v=await traduz(t,'en');if(v.t)i.value=v.t}catch(e){i.placeholder='Não deu para traduzir agora'}b.disabled=false;i.focus()};
+/* tradutor: um liga/desliga só (lobby, batalha e transmissão) e botões EN em cada caixa de texto */
+const trPinta=()=>document.querySelectorAll('[data-tr-tg]').forEach(b=>b.setAttribute('aria-pressed',String(TR.on)));trPinta();
+document.addEventListener('click',async e=>{
+ if(e.target.closest('[data-tr-tg]')){TR.on=!TR.on;localStorage.setItem('orbe-chat-trad',TR.on?'1':'0');trPinta();chatDesenha(true);trVarre();return}
+ const b=e.target.closest('[data-en-de]');if(!b)return;const i=$(b.dataset.enDe),t=i&&i.value.trim();if(!t||t.startsWith('/'))return;b.disabled=true;
+ try{const v=await traduz(t,'en');if(v.t)i.value=v.t}catch(x){i.placeholder='Não deu para traduzir agora'}b.disabled=false;i.focus()});
+/* mensagens de chat dentro das partidas (log do Showdown na batalha e chat da transmissão): traduz no lugar, original no título */
+function trAplica(el){const o=el.dataset.trO||el.textContent;if(!/\p{L}{2}/u.test(o)||o.startsWith('/'))return;
+ if(!TR.on){if(el.dataset.trO){el.textContent=o;el.removeAttribute('title');delete el.dataset.trO}return}
+ const v=TR.cache.get(idiomaSite()+'|'+o);
+ if(!v){if(!TR.fila.has(o)){TR.fila.add(o);traduz(o,idiomaSite()).then(()=>trVarre()).catch(()=>{}).finally(()=>TR.fila.delete(o))}return}
+ if(!v.t||v.de.split('-')[0]===idiomaSite().split('-')[0]||v.t.trim().toLowerCase()===o.trim().toLowerCase())return;
+ if(el.textContent!==v.t){el.dataset.trO=o;el.textContent=v.t;el.title='Original ('+v.de+'): '+o}}
+const TR_SEL='#sdlog .chat em, #tvChat .m';
+function trVarre(){document.querySelectorAll(TR_SEL).forEach(trAplica)}
+let trT=0;new MutationObserver(()=>{if(!TR.on)return;clearTimeout(trT);trT=setTimeout(trVarre,60)}).observe(document.body,{childList:true,subtree:true});
 $('#chForm').onsubmit=e=>{e.preventDefault();const t=$('#chTx').value.trim();if(!t)return;
  if(!EU.logado){aviso('Entre na sua conta do Showdown para escrever no chat.');return}
  if(CH.aba.startsWith('pm:'))enviar('','/msg '+CH.aba.slice(3)+', '+t);else enviar(CH.aba.slice(2),t);$('#chTx').value=''};
@@ -1479,7 +1491,7 @@ porHash();addEventListener('hashchange',porHash);
  ctr.addEventListener('mouseleave',()=>tip.classList.remove('on'));ctr.addEventListener('click',()=>tip.classList.remove('on'));
 })();
 </script>
-<script src="arena-tv.js?v=3"></script>
+<script src="arena-tv.js?v=7"></script>
 <script src="espera.js?v=2"></script>
 <script src="seletor.js?v=11"></script>
 </body>

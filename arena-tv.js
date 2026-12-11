@@ -25,6 +25,7 @@ dialog.otv::backdrop{background:rgb(4 4 8/.82);backdrop-filter:blur(6px)}
 .otv-feed,.otv-chat{flex:1;min-height:90px;overflow:auto;padding:8px 10px;border-radius:14px;background:rgb(255 255 255/.04);font-size:12.5px;line-height:1.45}
 .otv-feed p,.otv-chat p{margin:0 0 4px}.otv-feed b{color:#ffd60a}.otv-chat b{opacity:.8}
 .otv-feed .otv-t{display:block;margin:6px 0 2px;font:800 10px Manrope,sans-serif;letter-spacing:.12em;opacity:.5}
+.otv-env{display:flex;gap:6px}.otv-env input{flex:1;min-width:0}.otv-env .btn{flex:none;padding-inline:10px;font-weight:800}
 .otv-rodape{grid-column:1/-1;display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:12.5px;opacity:.85}
 @media(max-width:980px){.otv-box{grid-template-columns:1fr}.otv-lado{max-height:38dvh}}`;
   document.head.append(st);
@@ -35,7 +36,7 @@ dialog.otv::backdrop{background:rgb(4 4 8/.82);backdrop-filter:blur(6px)}
     <a class="btn" id="tvExt" target="_blank" rel="noopener" title="Abrir no Showdown"><span class="ti ti-external-link"></span></a>
     <button class="btn" id="tvX" aria-label="Sair da transmissão"><span class="ti ti-x"></span></button></div>
    <div class="otv-tela"><iframe id="tvF" title="Partida ao vivo"></iframe></div>
-   <div class="otv-lado"><p class="otv-k">Lances</p><div class="otv-feed" id="tvFeed" aria-live="off"></div><p class="otv-k">Chat da sala</p><div class="otv-chat" id="tvChat"></div></div>
+   <div class="otv-lado"><p class="otv-k">Lances</p><div class="otv-feed" id="tvFeed" aria-live="off"></div><p class="otv-k">Chat da sala</p><div class="otv-chat" id="tvChat"></div><form class="otv-env" id="tvEnv"><button type="button" class="btn ch-tr" data-tr-tg aria-pressed="false" title="Traduzir o chat automaticamente"><span class="ti ti-language"></span></button><input id="tvTx" autocomplete="off" maxlength="300" placeholder="Escreva no chat da sala…" aria-label="Mensagem para o chat da sala"><button type="button" class="btn ch-tr" id="tvEn" data-en-de="#tvTx" title="Passar para inglês (confira e envie)">EN</button><button class="btn" aria-label="Enviar"><span class="ti ti-send"></span></button></form></div>
    <div class="otv-rodape"><span id="tvSt">Entrando na sala…</span><span id="tvFmt"></span></div></div>`;
   document.body.append(dlg);
   const q = s => dlg.querySelector(s), sd = () => TV.pronto && q('#tvF').contentWindow && q('#tvF').contentWindow.SD;
@@ -52,12 +53,12 @@ dialog.otv::backdrop{background:rgb(4 4 8/.82);backdrop-filter:blur(6px)}
     else if (c === 'tier') q('#tvFmt').textContent = p[2];
     else if (c === 'turn') { TV.turno = +p[2]; if (ao) fim('#tvFeed', `<span class="otv-t">TURNO ${p[2]}</span>`); }
     else if (c === 'win') TV.fim = p[2];
+    else if (c === 'c' || c === 'c:') { const o = c === 'c:' ? 1 : 0, m = p.slice(3 + o).join('|'); if (!m.startsWith('/')) fim('#tvChat', `<p><b>${esc(p[2 + o].trim())}:</b> <span class="m">${esc(m)}</span></p>`); }
     else if (!ao) return;
     else if (c === 'move') fim('#tvFeed', `<p>${esc(nome(p[2]))} usou <b>${esc(p[3])}</b></p>`);
     else if (c === 'switch' || c === 'drag') fim('#tvFeed', `<p>${esc(TV.jog[p[2].slice(0, 2)] || '')} mandou ${esc(p[3].split(',')[0])}</p>`);
     else if (c === 'faint') fim('#tvFeed', `<p>${esc(nome(p[2]))} desmaiou</p>`);
     else if (c === '-terastallize') fim('#tvFeed', `<p>${esc(nome(p[2]))} terastalizou: <b>${esc(p[3])}</b></p>`);
-    else if (c === 'c' || c === 'c:') { const o = c === 'c:' ? 1 : 0, m = p.slice(3 + o).join('|'); if (!m.startsWith('/')) fim('#tvChat', `<p><b>${esc(p[2 + o].trim())}:</b> ${esc(m)}</p>`); }
     else if (c === 'j' || c === 'J' || c === 'l' || c === 'L') return;
   }
   const monta = () => { const s = sd(); if (!s) return; s.lado(TV.lado); s.nova(TV.sala, TV.L.filter(l => !l.startsWith('|request|'))); };
@@ -77,9 +78,12 @@ dialog.otv::backdrop{background:rgb(4 4 8/.82);backdrop-filter:blur(6px)}
     q('#tvFeed').innerHTML = ''; q('#tvChat').innerHTML = ''; q('#tvFmt').textContent = ''; q('#tvVs').innerHTML = ''; q('#tvSt').textContent = 'Entrando na sala…';
     q('#tvExt').href = 'https://play.pokemonshowdown.com/' + sala;
     const f = q('#tvF'); f.onload = () => { TV.pronto = true; if (TV.L.length) monta(); }; f.src = 'sd-cena.html?v=11';
-    dlg.showModal(); enviar('', '/join ' + sala);
+    podeEscrever(); if (typeof trPinta === 'function') trPinta(); dlg.showModal(); enviar('', '/join ' + sala);
   };
   function sai() { if (!TV.sala) return; try { enviar(TV.sala, '/leave'); } catch (e) {} TV.sala = ''; TV.pronto = false; q('#tvF').src = 'about:blank'; }
+  /* escrever no chat da sala (precisa estar logado no Showdown) */
+  const podeEscrever = () => { const ok = typeof EU !== 'undefined' && !!EU.logado; q('#tvTx').disabled = !ok; q('#tvTx').placeholder = ok ? 'Escreva no chat da sala…' : 'Entre na sua conta para escrever'; };
+  q('#tvEnv').onsubmit = e => { e.preventDefault(); const i = q('#tvTx'), t = i.value.trim(); if (!t || !TV.sala) return; enviar(TV.sala, t); i.value = ''; };
   q('#tvX').onclick = () => dlg.close();
   q('#tvLado').onclick = () => { TV.lado = TV.lado === 'p1' ? 'p2' : 'p1'; monta(); };
   dlg.addEventListener('close', sai);
