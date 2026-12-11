@@ -1242,27 +1242,29 @@ $('#vivoAtt').onclick=vivoPede;setInterval(()=>{if(!$('#vLobby').classList.conta
  let pos=JSON.parse(localStorage.getItem('orbe-mp-pos')||'null');const ajusta=()=>{if(!pos)canto();prende();document.body.style.setProperty('--mpH',el.offsetHeight+'px');document.body.classList.toggle('tem-mp',!el.hidden)};
  if(pos){el.style.left=pos[0]+'px';el.style.top=pos[1]+'px'}addEventListener('resize',ajusta);new ResizeObserver(ajusta).observe(el);new MutationObserver(ajusta).observe(el,{attributes:true,attributeFilter:['hidden','class']});
  /* gelatina: estica na direção do movimento e balança ao soltar (mola) */
- const G={x:0,y:0,vx:0,vy:0,tx:0,ty:0,px:0,py:0,on:false};let ar=null,F=null,am=[];
- /* arremesso: solta com velocidade e a caixa voa, quica nas bordas (amassa no impacto) e vai parando */
+ const G={sx:0,sy:0,vx:0,vy:0,tx:0,ty:0,px:0,py:0,on:false,o:''};let ar=null,F=null,am=[];
+ /* arremesso: solta com velocidade e a caixa voa rápido, quica nas bordas e vai parando */
  const voa=()=>{if(!F)return;const t=performance.now(),dt=Math.min(32,t-F.t);F.t=t;
-  F.x+=F.vx*dt;F.y+=F.vy*dt;const at=Math.pow(.9975,dt);F.vx*=at;F.vy*=at;
+  F.x+=F.vx*dt;F.y+=F.vy*dt;const at=Math.pow(.9988,dt);F.vx*=at;F.vy*=at;
   const w=el.offsetWidth,h=el.offsetHeight,mx=innerWidth-w-8,my=innerHeight-h-8;
-  if(F.x<8||F.x>mx){const i=Math.min(.35,Math.abs(F.vx)*.09);F.x=F.x<8?8:mx;F.vx*=-.78;G.x=0;G.vx=0;G.y=i;G.vy=i*.4}
-  if(F.y<8||F.y>my){const i=Math.min(.35,Math.abs(F.vy)*.09);F.y=F.y<8?8:my;F.vy*=-.78;G.y=0;G.vy=0;G.x=i;G.vx=i*.4}
+  if(F.x<8||F.x>mx){const i=Math.min(.55,Math.abs(F.vx)*.07);G.o=F.x<8?'left center':'right center';F.x=F.x<8?8:mx;F.vx*=-.85;G.sx=-i;G.sy=i*.75;G.vx=-i*.15;G.vy=0}
+  if(F.y<8||F.y>my){const i=Math.min(.55,Math.abs(F.vy)*.07);G.o=F.y<8?'center top':'center bottom';F.y=F.y<8?8:my;F.vy*=-.85;G.sy=-i;G.sx=i*.75;G.vy=-i*.15;G.vx=0}
   el.style.left=F.x+'px';el.style.top=F.y+'px';
-  const v=Math.hypot(F.vx,F.vy);G.tx=Math.max(-.3,Math.min(.3,F.vx*.05));G.ty=Math.max(-.3,Math.min(.3,F.vy*.05));if(!G.on){G.on=true;requestAnimationFrame(gel)}
-  if(v<.03){F=null;pos=[parseFloat(el.style.left),parseFloat(el.style.top)];localStorage.setItem('orbe-mp-pos',JSON.stringify(pos));return}
+  const ax=Math.abs(F.vx),ay=Math.abs(F.vy);G.tx=Math.min(.45,ax*.07)-Math.min(.25,ay*.035);G.ty=Math.min(.45,ay*.07)-Math.min(.25,ax*.035);anima();
+  if(Math.hypot(F.vx,F.vy)<.04){F=null;G.tx=G.ty=0;pos=[parseFloat(el.style.left),parseFloat(el.style.top)];localStorage.setItem('orbe-mp-pos',JSON.stringify(pos));return}
   requestAnimationFrame(voa)};
- const gel=()=>{G.vx=(G.vx+(G.tx-G.x)*.14)*.78;G.vy=(G.vy+(G.ty-G.y)*.14)*.78;G.x+=G.vx;G.y+=G.vy;G.tx*=.8;G.ty*=.8;
-  const sx=1+Math.min(.12,Math.abs(G.x))-Math.min(.06,Math.abs(G.y)*.5),sy=1+Math.min(.12,Math.abs(G.y))-Math.min(.06,Math.abs(G.x)*.5),k=G.x*G.y*.5;
-  el.style.transform=`matrix(${sx},${k},${k},${sy},0,0)`;
-  if(Math.abs(G.x)+Math.abs(G.y)+Math.abs(G.vx)+Math.abs(G.vy)>.002||ar||F)requestAnimationFrame(gel);else{el.style.transform='';G.on=false}};
- const empurra=(dx,dy)=>{G.tx=Math.max(-.5,Math.min(.5,dx/110));G.ty=Math.max(-.5,Math.min(.5,dy/110));if(!G.on){G.on=true;requestAnimationFrame(gel)}};
+ /* slime: mola fraca e pouco amortecida; estica no voo, achata contra a parede no impacto e treme até voltar ao normal */
+ const gel=()=>{G.vx=(G.vx+(G.tx-G.sx)*.16)*.86;G.vy=(G.vy+(G.ty-G.sy)*.16)*.86;G.sx+=G.vx;G.sy+=G.vy;if(!F&&!ar){G.tx*=.8;G.ty*=.8}
+  const cx=Math.max(-.55,Math.min(.7,G.sx)),cy=Math.max(-.55,Math.min(.7,G.sy));
+  el.style.transformOrigin=G.o||'';el.style.transform=`scale(${1+cx},${1+cy})`;
+  if(Math.abs(G.sx)+Math.abs(G.sy)+Math.abs(G.vx)+Math.abs(G.vy)>.002||ar||F)requestAnimationFrame(gel);else{el.style.transform='';el.style.transformOrigin='';G.o='';G.on=false}};
+ const anima=()=>{if(!G.on){G.on=true;requestAnimationFrame(gel)}};
+ const empurra=(dx,dy)=>{const ax=Math.abs(dx),ay=Math.abs(dy);G.o='';G.tx=Math.min(.4,ax/70)-Math.min(.2,ay/140);G.ty=Math.min(.4,ay/70)-Math.min(.2,ax/140);anima()};
  el.addEventListener('pointerdown',e=>{if(e.target.closest('button,.mp-bar,.mp-vol'))return;e.preventDefault();F=null;am=[{x:e.clientX,y:e.clientY,t:performance.now()}];const r=el.getBoundingClientRect();ar={dx:e.clientX-r.left,dy:e.clientY-r.top};G.px=e.clientX;G.py=e.clientY;el.classList.add('arrasta');el.setPointerCapture(e.pointerId)});
  el.addEventListener('pointermove',e=>{if(!ar)return;el.style.left=(e.clientX-ar.dx)+'px';el.style.top=(e.clientY-ar.dy)+'px';prende();empurra(e.clientX-G.px,e.clientY-G.py);const t=performance.now();am.push({x:e.clientX,y:e.clientY,t});while(am.length>2&&t-am[0].t>90)am.shift();G.px=e.clientX;G.py=e.clientY});
- const solta=()=>{if(!ar)return;ar=null;el.classList.remove('arrasta');G.vx-=G.x*.9;G.vy-=G.y*.9;const r=el.getBoundingClientRect();
+ const solta=()=>{if(!ar)return;ar=null;el.classList.remove('arrasta');G.tx=G.ty=0;const r=el.getBoundingClientRect();
   const a=am[0],b=am[am.length-1],dt=b&&a?b.t-a.t:0;am=[];
-  if(dt>8&&performance.now()-b.t<80){let vx=(b.x-a.x)/dt,vy=(b.y-a.y)/dt;const v=Math.hypot(vx,vy),mx=6;if(v>mx){vx*=mx/v;vy*=mx/v}
+  if(dt>8&&performance.now()-b.t<80){let vx=(b.x-a.x)/dt,vy=(b.y-a.y)/dt;vx*=1.6;vy*=1.6;const v=Math.hypot(vx,vy),mx=14;if(v>mx){vx*=mx/v;vy*=mx/v}
    if(v>.5){F={x:parseFloat(el.style.left)||r.left,y:parseFloat(el.style.top)||r.top,vx,vy,t:performance.now()};requestAnimationFrame(voa);return}}
   if(innerWidth-r.right<60&&innerHeight-r.bottom<60){pos=null;localStorage.removeItem('orbe-mp-pos');canto()}else{pos=[parseFloat(el.style.left),parseFloat(el.style.top)];localStorage.setItem('orbe-mp-pos',JSON.stringify(pos))}};
  el.addEventListener('pointerup',solta);el.addEventListener('pointercancel',solta);
