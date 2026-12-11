@@ -302,7 +302,7 @@ dialog::backdrop{background:rgb(0 0 0/.35)}
 .sd-cena{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
 /* a cena encolhe para caber com os golpes na tela, sem precisar rolar */
 @media(min-width:761px){.sd-cena{width:min(100%,max(480px,calc((100dvh - 350px) * 16 / 9)));margin:0 auto}#campo.sd{background:#0b0b0d}}
-@media(min-width:1100px){body.vb.vb-fixa{overflow:hidden}body.vb.vb-fixa main.wrap{padding-bottom:0!important}body.vb.vb-fixa #vBatalha .colDir{max-height:calc(100dvh - 100px)}body.vb.vb-fixa.tem-mp #vBatalha .colDir{max-height:calc(100dvh - 116px - var(--mpH,96px))}}
+@media(min-width:1100px){body.vb.vb-fixa{overflow:hidden}body.vb.vb-fixa main.wrap{padding-bottom:0!important}body.vb.vb-fixa #vBatalha .colDir{max-height:calc(100dvh - 100px)}}
 .bolha.vidro{background:color-mix(in srgb,var(--surf) 92%,transparent)!important;backdrop-filter:blur(14px)}
 /* tema claro: golpes com texto escuro (branco some no fundo claro) */
 :root[data-theme=light] .mvb.tipo{background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 38%,#fff),color-mix(in srgb,var(--tc) 55%,#fff))!important;color:#121212!important;text-shadow:none!important;border:1px solid color-mix(in srgb,var(--tc) 70%,#000 10%)!important}
@@ -629,8 +629,8 @@ body.tb-aberto{overflow:hidden}
 .mp .mp-mini{display:none}.mp.min .mp-mini{display:grid}
 .mp.off .mp-tempo,.mp.off .mp-ctl,.mp.off .mp-mini{display:none!important}
 /* canto inferior direito livre em todas as abas da Arena */
-@media(min-width:761px){body.tem-mp main.wrap{padding-bottom:calc(var(--mpH,96px) + 32px)}
- body.tem-mp #vBatalha .colDir{max-height:calc(100vh - 116px - var(--mpH,96px))}}
+@media(min-width:761px){body.tem-mp:not(.vb) main.wrap{padding-bottom:calc(var(--mpH,96px) + 32px)}
+}
 /* ===== seletor do teambuilder ===== */
 .pk{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:6px 10px;border-radius:12px;background:var(--chip);border:1px solid var(--line);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:border-color .2s,background .2s}
 .pk:hover{border-color:var(--acc)}.pk>.ti{margin-left:auto;color:var(--soft);flex:none}
@@ -1124,7 +1124,9 @@ $('#vivoAtt').onclick=vivoPede;setInterval(()=>{if(!$('#vLobby').classList.conta
   try{const t=encodeURIComponent((j.artista||'')+' '+(j.titulo||'')),r=await fetch(`https://itunes.apple.com/search?term=${t}&entity=song&limit=1`).then(r=>r.json());
    const u=(r.results&&r.results[0]&&r.results[0].artworkUrl100||'').replace('100x100bb','300x300bb');CAPAS[k]=u;const ks=Object.keys(CAPAS);if(ks.length>200)delete CAPAS[ks[0]];localStorage.setItem('orbe-mp-capas',JSON.stringify(CAPAS));poe(u)}catch(e){}}
  let on=false,ult=null,t0=0,puxa=null;
- function mostra(j){ult=j;t0=performance.now();el.hidden=false;el.classList.toggle('off',!j||!j.tem);
+ function mostra(j){ult=j;t0=performance.now();
+  /* sem música tocando ou sem o programa do PC: a bolha some */
+  const tem=!!(j&&j.tem);if(el.hidden===tem){el.hidden=!tem;document.body.classList.toggle('tem-mp',tem);if(tem)dispatchEvent(new Event('resize'))}el.classList.toggle('off',!tem);
   if(!j||!j.tem){q('#mpN').textContent=j?'Nada tocando':'Música do PC desligada';q('#mpS').textContent=j?'Dê play no Spotify, YouTube Music…':(tentou?'Se o navegador perguntar, permita o acesso à rede local':'Toque aqui para conectar');capaDe='';q('#mpCapa').innerHTML='<span class="ti ti-music"></span>';return}
   q('#mpN').textContent=j.titulo||'Sem título';q('#mpS').textContent=[j.artista,appNome(j.app)].filter(Boolean).join(' · ');capa(j);
   el.querySelectorAll('[data-mp=toggle]').forEach(b=>b.innerHTML=`<span class="ti ti-player-${j.tocando?'pause':'play'}-filled"></span>`);
