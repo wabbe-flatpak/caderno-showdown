@@ -1059,7 +1059,7 @@ $('#chForm').onsubmit=e=>{e.preventDefault();const t=$('#chTx').value.trim();if(
  if(CH.aba.startsWith('pm:'))enviar('','/msg '+CH.aba.slice(3)+', '+t);else enviar(CH.aba.slice(2),t);$('#chTx').value=''};
 function vivoPede(){if(ws&&ws.readyState===1)enviar('','/cmd roomlist '+fmtAtual)}
 function vivoDesenha(j){const R=Object.entries((j&&j.rooms)||{}).sort((a,b)=>(b[1].minElo||0)-(a[1].minElo||0)).slice(0,24);
- $('#vivoL').innerHTML=R.length?R.map(([r,x])=>`<a href="https://play.pokemonshowdown.com/${esc(r)}" target="_blank" rel="noopener" title="Assistir no Showdown"><b>${esc(x.p1||'?')}<span class="vs">vs</span>${esc(x.p2||'?')}</b>${x.minElo?`<small>${x.minElo}+</small>`:''}<span class="ti ti-eye"></span></a>`).join(''):'<p class="soft">Ninguém jogando esse formato agora.</p>'}
+ $('#vivoL').innerHTML=R.length?R.map(([r,x])=>`<a href="https://play.pokemonshowdown.com/${esc(r)}" target="_blank" rel="noopener" title="Assistir aqui no Orbe (Ctrl+clique abre no Showdown)"><b>${esc(x.p1||'?')}<span class="vs">vs</span>${esc(x.p2||'?')}</b>${x.minElo?`<small>${x.minElo}+</small>`:''}<span class="ti ti-eye"></span></a>`).join(''):'<p class="soft">Ninguém jogando esse formato agora.</p>'}
 $('#vivoAtt').onclick=vivoPede;setInterval(()=>{if(!$('#vLobby').classList.contains('hide')&&!document.hidden)vivoPede()},30000);
 
 
@@ -1479,6 +1479,7 @@ porHash();addEventListener('hashchange',porHash);
  ctr.addEventListener('mouseleave',()=>tip.classList.remove('on'));ctr.addEventListener('click',()=>tip.classList.remove('on'));
 })();
 </script>
+<script src="arena-tv.js?v=3"></script>
 <script src="espera.js?v=2"></script>
 <script src="seletor.js?v=11"></script>
 </body>
