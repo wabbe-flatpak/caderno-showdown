@@ -1023,6 +1023,8 @@ function sessao(){try{const x=JSON.parse(localStorage.getItem(SESS)||'null');if(
 async function entrar(nome,senha,sid,lembra){
  const corpo=senha?{act:'login',name:nome,pass:senha,challstr}:{act:'getassertion',userid:id(nome),challstr};if(sid&&!senha)corpo.sid=sid;
  const r=await fetch(W(),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(corpo)});let t=await r.text();
+ /* servidor de login fora do ar (ex.: "error code: 521" do Cloudflare, página HTML): não é uma assertion, então avisa em vez de mandar lixo ao Showdown */
+ if(r.status>=500||/^error code|^\s*</i.test(t))throw new Error('o servidor de login do Showdown está fora do ar agora ('+(t.match(/\d{3}/)||[r.status])[0]+'). Tente de novo em alguns minutos');
  let assert=t;if(t[0]===']'){const j=JSON.parse(t.slice(1));if(!j.actionsuccess||!j.assertion)throw new Error(j.error||'senha errada?');assert=j.assertion}
  if(assert.startsWith(';'))throw new Error(assert.includes(';;')?assert.split(';;')[1]:'nome registrado: precisa de senha');
  enviar('','/trn '+nome+',0,'+assert);
