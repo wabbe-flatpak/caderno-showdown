@@ -377,7 +377,8 @@ body.vb .top:hover,body.vb .top:focus-within{opacity:1;transform:none}
 .es-orb{width:34px;height:34px;flex:none;border-radius:50%;background:linear-gradient(180deg,#ffd60a 0 46%,#121212 46% 54%,#f6f3e6 54%);box-shadow:inset 0 0 0 3px #121212;position:relative;animation:esGira 1.2s cubic-bezier(.5,0,.5,1) infinite}
 .es-orb::after{content:"";position:absolute;inset:36%;border-radius:50%;background:#f6f3e6;box-shadow:0 0 0 3px #121212}
 @keyframes esGira{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(18deg)}}
-.es-campo{position:relative;aspect-ratio:16/10;border-radius:20px;overflow:hidden;background:var(--bg-es,#2a2a30) center/cover;background-image:var(--bg)}
+#esF{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}.es-selo{position:absolute;left:10px;top:10px;z-index:2;display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;background:rgb(0 0 0/.62);color:#ffd60a;font-size:11.5px;font-weight:700;pointer-events:none}
+.es-campo{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:var(--bg-es,#2a2a30) center/cover;background-image:var(--bg)}
 .es-campo::before{content:"";position:absolute;left:8%;bottom:6%;width:44%;height:16%;border-radius:50%;background:rgb(0 0 0/.25)}
 .es-mon{position:absolute;display:grid;place-items:end center}.es-mon img{max-width:100%;max-height:100%;image-rendering:pixelated;filter:drop-shadow(0 6px 6px rgb(0 0 0/.35))}
 .es-mon.eu{left:6%;bottom:13%;width:42%;height:52%}.es-mon.op{right:10%;top:14%;width:34%;height:44%}
@@ -404,7 +405,7 @@ body.vb .top:hover,body.vb .top:focus-within{opacity:1;transform:none}
 .es-ac{display:flex;gap:8px;flex-wrap:wrap}.es-ac .btn{flex:1;justify-content:center}
 #esPill{position:fixed;z-index:65;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:999px;background:light-dark(#121212,#f4f1e4);color:light-dark(#f4f1e4,#121212);font-weight:700;box-shadow:0 12px 30px -8px rgb(0 0 0/.5)}
 #esPill .es-orb{width:28px;height:28px}
-@media(max-width:760px){.es-campo{aspect-ratio:4/5}.es-mon.op{top:17%;height:34%}.es-mon.eu{bottom:15%;height:40%}.es-hp.eu{bottom:16%}.es-h b{font-size:17px}#esPill{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76px)}.es-card{padding:12px}.es-hp{font-size:11.5px;min-width:48%}}
+@media(max-width:760px){.es-campo{aspect-ratio:16/9}.es-mon.op{top:17%;height:34%}.es-mon.eu{bottom:15%;height:40%}.es-hp.eu{bottom:16%}.es-h b{font-size:17px}#esPill{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 76px)}.es-card{padding:12px}.es-hp{font-size:11.5px;min-width:48%}}
 @media (prefers-reduced-motion:reduce){.es-orb,.es-mon.leva,.es-mon.entra{animation:none}}
 /* ===== teambuilder repaginado ===== */
 .slots{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
@@ -1702,7 +1703,7 @@ porHash();addEventListener('hashchange',porHash);
 })();
 </script>
 <script src="arena-tv.js?v=9"></script>
-<script src="espera.js?v=2"></script>
+<script src="espera.js?v=3"></script>
 <script src="seletor.js?v=11"></script>
 </body>
 </html>
