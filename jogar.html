@@ -1080,19 +1080,24 @@ function desenharLobby(){$('#destaques').innerHTML=DESTAQUES.filter(d=>!FORMATOS
  $('#fmtSel').innerHTML=FORMATOS.length?h+'</optgroup>':`<option>${esc(fmtAtual)} (conectando…)</option>`;if(FORMATOS.length)$('#fmtSel').value=fmtAtual;desenharTimesLobby()}
 
 /* ---------- tradutor do chat: traduz as mensagens dos outros para o idioma do site e passa o seu texto para inglês ---------- */
-const TR={on:localStorage.getItem('orbe-chat-trad')==='1',cache:new Map((()=>{try{return JSON.parse(localStorage.getItem('orbe-trad-cache'))||[]}catch(e){return []}})()),fila:new Set(),pend:0,googleAte:0,ativas:0,espera:[]};
+const TR={on:localStorage.getItem('orbe-chat-trad')==='1',cache:new Map((()=>{try{return (JSON.parse(localStorage.getItem('orbe-trad-cache'))||[]).filter(e=>!/^MYMEMORY WARNING/i.test(e[1]&&e[1].t))}catch(e){return []}})()),fila:new Set(),pend:0,googleAte:0,mmAte:0,falhou:new Map(),ativas:0,espera:[]};
 /* tradução com cuidado para não ser bloqueado: fila (2 por vez, com intervalo), cache salvo, e serviço reserva (MyMemory) quando o Google limita */
 const trVez=pri=>new Promise(r=>{pri?TR.espera.unshift(r):TR.espera.push(r);trSolta()});
 function trSolta(){while(TR.ativas<2&&TR.espera.length){TR.ativas++;TR.espera.shift()()}}
-const trFim=()=>setTimeout(()=>{TR.ativas--;trSolta()},180);
+const trFim=()=>{TR.ativas--;trSolta()};/* sem timer: com a aba em segundo plano o navegador atrasa timers e a fila parava */
 let trGrava=0;
 async function traduz(t,para,pri){const k=para+'|'+t;if(TR.cache.has(k))return TR.cache.get(k);
+ /* os dois serviços limitados: falha na hora (não entra na fila); mensagem que falhou só tenta de novo depois de 2 min */
+ const ag=Date.now();if(ag<TR.googleAte&&ag<TR.mmAte)throw new Error('limite');if(!pri&&ag-(TR.falhou.get(k)||0)<120000)throw new Error('falhou há pouco');
  await trVez(pri);let v=null;
  try{
-  if(Date.now()>TR.googleAte){const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&dt=t&tl='+para+'&q='+encodeURIComponent(t)).catch(()=>null);
+  if(Date.now()>TR.googleAte){const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&dt=t&tl='+para+'&q='+encodeURIComponent(t),{signal:AbortSignal.timeout(8000)}).catch(()=>null);
    if(r&&r.ok){const j=await r.json();v={t:(j[0]||[]).map(x=>x[0]).join(''),de:j[2]||''}}else TR.googleAte=Date.now()+5*60000}
-  if(!v){const j=await fetch('https://api.mymemory.translated.net/get?langpair=Autodetect|'+para+'&q='+encodeURIComponent(t.slice(0,450))).then(r=>r.json());
-   if(j&&j.responseStatus==200&&j.responseData)v={t:String(j.responseData.translatedText||''),de:String(j.responseData.detectedLanguage||'')};else throw new Error('sem tradução')}
+  if(!v&&Date.now()>TR.mmAte){const j=await fetch('https://api.mymemory.translated.net/get?langpair=Autodetect|'+para+'&q='+encodeURIComponent(t.slice(0,450)),{signal:AbortSignal.timeout(8000)}).then(r=>r.json()).catch(()=>null);
+   /* o MyMemory devolve o aviso de limite como se fosse tradução: isso conta como falha e pausa ele por 1 h */
+   const tx=j&&j.responseData?String(j.responseData.translatedText||''):'';
+   if(j&&j.responseStatus==200&&tx&&!/^MYMEMORY WARNING/i.test(tx))v={t:tx,de:String(j.responseData.detectedLanguage||'')};else if(j&&(j.responseStatus==429||/^MYMEMORY WARNING/i.test(tx)))TR.mmAte=Date.now()+3600000}
+  if(!v){TR.falhou.set(k,Date.now());throw new Error('sem tradução')}
  }finally{trFim()}
  TR.cache.set(k,v);if(TR.cache.size>800)TR.cache.delete(TR.cache.keys().next().value);
  clearTimeout(trGrava);trGrava=setTimeout(()=>{try{localStorage.setItem('orbe-trad-cache',JSON.stringify([...TR.cache].slice(-800)))}catch(e){}},1500);return v}
