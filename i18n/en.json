@@ -807,7 +807,10 @@
 "V-D e rating lidos agora do ladder do Showdown; a lista mostra os replays salvos.": "V-D and rating reads from the Showdown ladder; the list shows saved replays.",
 "anotações sobre adversários, estatísticas das suas partidas e o site inteiro em 9 idiomas;": "notes on opponents, match statistics, and the entire site in 9 languages;",
 "assistir partidas ao vivo dentro do Orbe, com lances e chat;": "watch live matches inside Orbe, with bets and chat;",
-"estatísticas do Pokémon do banco ao passar o mouse, placar contra o mesmo adversário e variação de rating na tela da batalha;": "Pokémon stats on hover, score against the same opponent, and rating variation on battle screen;",
+"estatísticas do Pokémon do banco ao passar o mouse, placar contra o mesmo adversário e variação de rating na tela da batalha;": "bench Pokémon stats on hover, your record against the same opponent and the rating change on the battle screen;",
 "o servidor de login do Showdown não aceita pedidos vindos de outros sites. Por isso, o login com senha passa por um repasse (Cloudflare Worker) que não guarda nem registra nada; o código está no repositório. Assim que o Showdown liberar o login oficial para o Orbe, a senha deixa de passar por aqui.": "The Showdown login server does not accept requests from other sites. Therefore, password login goes through a proxy (Cloudflare Worker) that neither stores nor logs anything; the code is in the repository. Once Showdown releases the official login for Orbe, passwords will no longer pass through here.",
-"tradutor automático do chat e do que você escreve;": "automatic chat and text translation;"
+"tradutor automático do chat e do que você escreve;": "automatic chat and text translation;",
+": a página inicial, que mostra o seu perfil e acompanha uma IA aprendendo a jogar (a conta": ": the home page, which shows your profile and follows an AI learning to play (the account",
+": um novo design para o site oficial do Showdown. Ela se conecta ao servidor oficial, então as batalhas, o ladder, os formatos e o chat são os mesmos de sempre. Só a cara e as ferramentas mudam.": ": a new design for the official Showdown website. It connects to the official server, so battles, the ladder, formats, and chat are exactly as always. Only the look and tools have changed.",
+"assistir partidas ao vivo dentro do Orbe, com as jogadas e o chat;": "watch live matches inside Orbe, with moves and chat;"
 }

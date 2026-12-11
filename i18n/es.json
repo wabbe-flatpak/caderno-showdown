@@ -809,5 +809,9 @@
 "assistir partidas ao vivo dentro do Orbe, com lances e chat;": "ver partidas en vivo dentro del Orbe, con lanzamientos y chat;",
 "estatísticas do Pokémon do banco ao passar o mouse, placar contra o mesmo adversário e variação de rating na tela da batalha;": "estadísticas del Pokémon del banco al pasar el mouse, puntuación contra el mismo adversario y variación de rating en la pantalla de batalla;",
 "o servidor de login do Showdown não aceita pedidos vindos de outros sites. Por isso, o login com senha passa por um repasse (Cloudflare Worker) que não guarda nem registra nada; o código está no repositório. Assim que o Showdown liberar o login oficial para o Orbe, a senha deixa de passar por aqui.": "El servidor de inicio de sesión del Showdown no acepta peticiones provenientes de otros sitios. Por eso, el inicio de sesión con contraseña pasa por un intermediario (Cloudflare Worker) que no almacena ni registra nada; el código está en el repositorio. Así que, cuanto el Showdown libere el inicio de sesión oficial para el Orbe, la contraseña dejará de pasar por aquí.",
-"tradutor automático do chat e do que você escreve;": "traductor automático del chat y de lo que escribes;"
+"tradutor automático do chat e do que você escreve;": "traductor automático del chat y de lo que escribes;",
+": a página inicial, que mostra o seu perfil e acompanha uma IA aprendendo a jogar (a conta": ": la página principal, que muestra tu perfil y sigue a una IA aprendiendo a jugar (la cuenta",
+": um novo design para o site oficial do Showdown. Ela se conecta ao servidor oficial, então as batalhas, o ladder, os formatos e o chat são os mesmos de sempre. Só a cara e as ferramentas mudam.": ": un nuevo diseño para el sitio oficial de Showdown. Se conecta al servidor oficial, así que las batallas, el ladder, los formatos y el chat son los mismos siempre. Solo cambia la apariencia y las herramientas.",
+"Orbe TV": "Orbe TV",
+"assistir partidas ao vivo dentro do Orbe, com as jogadas e o chat;": "ver partidas en vivo dentro de Orbe, con los movimientos y el chat;"
 }

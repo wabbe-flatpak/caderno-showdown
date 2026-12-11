@@ -809,5 +809,8 @@
 "assistir partidas ao vivo dentro do Orbe, com lances e chat;": "Orbe 내에서 실시간 매치를 시청하고, 라운드 및 채팅을 즐기세요;",
 "estatísticas do Pokémon do banco ao passar o mouse, placar contra o mesmo adversário e variação de rating na tela da batalha;": "포켓몬의 정보를 마우스를 올렸을 때 표시되는 통계, 동일한 적대자와의 대결 결과 및 전투 화면에서 레이팅 변화;",
 "o servidor de login do Showdown não aceita pedidos vindos de outros sites. Por isso, o login com senha passa por um repasse (Cloudflare Worker) que não guarda nem registra nada; o código está no repositório. Assim que o Showdown liberar o login oficial para o Orbe, a senha deixa de passar por aqui.": "Showdown의 로그인 서버는 다른 사이트에서의 요청을 받아들이지 않습니다. 따라서 비밀번호 로그인은 중계(클라우드플레어 워커)를 통해 이루어지며, 중계는 아무것도 저장하거나 기록하지 않습니다. 코드는 리포지토리에 있습니다. Showdown이 Orbe에 대한 공식 로그인을 제공하면, 비밀번호는 더 이상 여기를 통과하지 않습니다.",
-"tradutor automático do chat e do que você escreve;": "채팅과 당신이 입력한 내용의 자동 번역;"
+"tradutor automático do chat e do que você escreve;": "채팅과 당신이 입력한 내용의 자동 번역;",
+": a página inicial, que mostra o seu perfil e acompanha uma IA aprendendo a jogar (a conta": ": 초기 페이지로, 프로필을 보여주고 인공지능이 게임을 배우는 것을 추적합니다 (계정",
+": um novo design para o site oficial do Showdown. Ela se conecta ao servidor oficial, então as batalhas, o ladder, os formatos e o chat são os mesmos de sempre. Só a cara e as ferramentas mudam.": ": Showdown 공식 사이트에 대한 새 디자인입니다. 공식 서버에 연결되어 있어, 배틀, 레이더, 포맷 및 채팅은 항상 동일합니다. 다만 외관과 도구만이 바뀝니다.",
+"assistir partidas ao vivo dentro do Orbe, com as jogadas e o chat;": "Orbe 내에서 실시간 경기를 시청하고, 플레이 및 채팅을 확인합니다;"
 }

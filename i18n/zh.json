@@ -809,5 +809,8 @@
 "assistir partidas ao vivo dentro do Orbe, com lances e chat;": "在Orbe内观看实时对战，包含下注和聊天功能；",
 "estatísticas do Pokémon do banco ao passar o mouse, placar contra o mesmo adversário e variação de rating na tela da batalha;": "鼠标悬停时显示宝可梦的统计数据、与同一对手的对战记录以及对战屏幕中的评级变化；",
 "o servidor de login do Showdown não aceita pedidos vindos de outros sites. Por isso, o login com senha passa por um repasse (Cloudflare Worker) que não guarda nem registra nada; o código está no repositório. Assim que o Showdown liberar o login oficial para o Orbe, a senha deixa de passar por aqui.": "Showdown登录服务器不接受来自其他网站的请求。因此，密码登录需通过中转（Cloudflare Worker）处理，该中转不保存也不记录任何数据；代码已存入仓库。一旦Showdown为Orbe开放官方登录，密码将不再经过此处。",
-"tradutor automático do chat e do que você escreve;": "聊天和您输入内容的自动翻译；"
+"tradutor automático do chat e do que você escreve;": "聊天和您输入内容的自动翻译；",
+": a página inicial, que mostra o seu perfil e acompanha uma IA aprendendo a jogar (a conta": ": 首页，显示您的个人资料，并跟踪一个正在学习打游戏的AI（账户",
+": um novo design para o site oficial do Showdown. Ela se conecta ao servidor oficial, então as batalhas, o ladder, os formatos e o chat são os mesmos de sempre. Só a cara e as ferramentas mudam.": ": Showdown官方网站的新设计。它连接到官方服务器，因此对战、排行榜、格式和聊天内容都与以往相同。只有界面和工具发生了变化。",
+"assistir partidas ao vivo dentro do Orbe, com as jogadas e o chat;": "在Orbe内观看实时对战，包含每回合的操作和聊天；"
 }

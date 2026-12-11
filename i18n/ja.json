@@ -808,5 +808,9 @@
 "anotações sobre adversários, estatísticas das suas partidas e o site inteiro em 9 idiomas;": "相手に関するノート、試合の統計、およびサイト全体の9言語対応;",
 "assistir partidas ao vivo dentro do Orbe, com lances e chat;": "Orbe内でライブマッチを視聴。バトルの進行とチャットを確認できます。",
 "estatísticas do Pokémon do banco ao passar o mouse, placar contra o mesmo adversário e variação de rating na tela da batalha;": "マウスオーバーでポケモンの統計、同じ相手との対戦成績、バトル画面での評価変動を表示します。",
-"o servidor de login do Showdown não aceita pedidos vindos de outros sites. Por isso, o login com senha passa por um repasse (Cloudflare Worker) que não guarda nem registra nada; o código está no repositório. Assim que o Showdown liberar o login oficial para o Orbe, a senha deixa de passar por aqui.": "Showdownのログインサーバーは、他のサイトからのリクエストを受け入れません。そのため、パスワード認証はクラウドフロアのワーカー経由で行われ、何も保存または記録されません。コードはリポジトリにあります。ShowdownがOrbe向けに公式ログインを提供すれば、パスワードの処理はここを経由しなくなります。"
+"o servidor de login do Showdown não aceita pedidos vindos de outros sites. Por isso, o login com senha passa por um repasse (Cloudflare Worker) que não guarda nem registra nada; o código está no repositório. Assim que o Showdown liberar o login oficial para o Orbe, a senha deixa de passar por aqui.": "Showdownのログインサーバーは、他のサイトからのリクエストを受け入れません。そのため、パスワード認証はクラウドフロアのワーカー経由で行われ、何も保存または記録されません。コードはリポジトリにあります。ShowdownがOrbe向けに公式ログインを提供すれば、パスワードの処理はここを経由しなくなります。",
+": a página inicial, que mostra o seu perfil e acompanha uma IA aprendendo a jogar (a conta": "：自分のプロフィールを表示し、AIがゲームを学習する様子を追うページ",
+": um novo design para o site oficial do Showdown. Ela se conecta ao servidor oficial, então as batalhas, o ladder, os formatos e o chat são os mesmos de sempre. Só a cara e as ferramentas mudam.": "：Showdownの公式サイトに新しいデザインを採用。公式サーバーに接続されているため、バトル、ランダー、フォーマット、チャットはこれまでと全く同じです。見た目とツールだけが変更されています。",
+"assistir partidas ao vivo dentro do Orbe, com as jogadas e o chat;": "Orbe内でライブバトルを視聴し、プレイとチャットを確認できます",
+"tradutor automático do chat e do que você escreve;": "チャットや自分が入力する内容の自動翻訳"
 }
