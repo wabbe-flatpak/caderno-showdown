@@ -614,7 +614,9 @@ body.tb-aberto{overflow:hidden}
  background:conic-gradient(from 200deg,rgb(255 255 255/.0),rgb(120 200 255/.7),rgb(255 120 220/.55),rgb(255 230 120/.6),rgb(255 255 255/.0) 40%,rgb(255 255 255/.0) 60%,rgb(140 255 200/.5),rgb(255 255 255/.0));
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .mp-capa{width:112px;height:112px;border-radius:20px;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#ffe45c,#d39b00 45%,#3a2a00);box-shadow:0 10px 24px -10px rgb(0 0 0/.7),inset 0 0 0 1px rgb(255 255 255/.18)}
-.mp-capa img{width:100%;height:100%;object-fit:cover;display:block}.mp-capa .ti{font-size:44px;color:#121212}
+.mp-capa img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none;user-drag:none;pointer-events:none}
+.mp-vol{display:flex;align-items:center;gap:8px;margin-top:2px;color:var(--soft)}.mp-vol[hidden]{display:none}.mp-vol button{background:none;border:0;color:inherit;padding:0;cursor:pointer;font-size:17px;display:grid}.mp-vol input{flex:1;accent-color:#fff;height:4px;cursor:pointer}.mp-vol b{font:600 11px/1 inherit;min-width:28px;text-align:right}
+.mp.min .mp-vol,.mp.off .mp-vol{display:none!important}.mp-capa .ti{font-size:44px;color:#121212}
 .mp-info{display:grid;gap:6px;min-width:0}
 .mp-n{font:800 21px/1.15 Sora,Manrope,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mp-a{font-size:15px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-2px}
@@ -1149,7 +1151,8 @@ $('#vivoAtt').onclick=vivoPede;setInterval(()=>{if(!$('#vLobby').classList.conta
  el.innerHTML=`<div class="mp-capa" id="mpCapa"><span class="ti ti-music"></span></div>
  <div class="mp-info"><div class="mp-n" id="mpN">Música do PC</div><div class="mp-a" id="mpS">procurando…</div>
   <div class="mp-tempo"><span id="mpP">0:00</span><div class="mp-bar" id="mpBar" role="slider" aria-label="Posição da música" tabindex="0"><i></i><b></b></div><span id="mpF">0:00</span></div>
-  <div class="mp-ctl"><button class="mp-lado" data-mp="shuffle" aria-label="Aleatório"><span class="ti ti-arrows-shuffle"></span></button><button data-mp="prev" aria-label="Anterior"><span class="ti ti-player-track-prev-filled"></span></button><button class="mp-play" data-mp="toggle" aria-label="Tocar ou pausar"><span class="ti ti-player-play-filled"></span></button><button data-mp="next" aria-label="Próxima"><span class="ti ti-player-track-next-filled"></span></button><button class="mp-lado" data-mp="repeat" aria-label="Repetir"><span class="ti ti-repeat"></span></button></div></div>
+  <div class="mp-ctl"><button class="mp-lado" data-mp="shuffle" aria-label="Aleatório"><span class="ti ti-arrows-shuffle"></span></button><button data-mp="prev" aria-label="Anterior"><span class="ti ti-player-track-prev-filled"></span></button><button class="mp-play" data-mp="toggle" aria-label="Tocar ou pausar"><span class="ti ti-player-play-filled"></span></button><button data-mp="next" aria-label="Próxima"><span class="ti ti-player-track-next-filled"></span></button><button class="mp-lado" data-mp="repeat" aria-label="Repetir"><span class="ti ti-repeat"></span></button></div>
+  <div class="mp-vol" id="mpVol" hidden><button id="mpMudo" aria-label="Sem som"><span class="ti ti-volume"></span></button><input type="range" min="0" max="100" step="1" id="mpV" aria-label="Volume"><b id="mpVn"></b></div></div>
  <button class="mp-play mp-mini" data-mp="toggle" aria-label="Tocar ou pausar"><span class="ti ti-player-play-filled"></span></button>
  <button class="mp-min" data-mp="min" aria-label="Recolher ou abrir o player"><span class="ti ti-minus"></span></button>`;
  document.body.append(el);
@@ -1169,9 +1172,19 @@ $('#vivoAtt').onclick=vivoPede;setInterval(()=>{if(!$('#vLobby').classList.conta
   if(!j||!j.tem){q('#mpN').textContent=j?'Nada tocando':'Música do PC desligada';q('#mpS').textContent=j?'Dê play no Spotify, YouTube Music…':(tentou?'Se o navegador perguntar, permita o acesso à rede local':'Toque aqui para conectar');capaDe='';q('#mpCapa').innerHTML='<span class="ti ti-music"></span>';return}
   q('#mpN').textContent=j.titulo||'Sem título';q('#mpS').textContent=[j.artista,appNome(j.app)].filter(Boolean).join(' · ');capa(j);
   el.querySelectorAll('[data-mp=toggle]').forEach(b=>b.innerHTML=`<span class="ti ti-player-${j.tocando?'pause':'play'}-filled"></span>`);
-  q('[data-mp=shuffle]').classList.toggle('on',!!j.aleatorio);const rp=q('[data-mp=repeat]');rp.classList.toggle('on',j.repetir==='List'||j.repetir==='Track');rp.innerHTML=`<span class="ti ti-${j.repetir==='Track'?'repeat-once':'repeat'}"></span>`;anda()}
+  q('[data-mp=shuffle]').classList.toggle('on',!!j.aleatorio);const rp=q('[data-mp=repeat]');rp.classList.toggle('on',j.repetir==='List'||j.repetir==='Track');rp.innerHTML=`<span class="ti ti-${j.repetir==='Track'?'repeat-once':'repeat'}"></span>`;volMostra(j)
+  anda()}
  function anda(){const j=ult;if(!j||!j.tem)return;let pos=puxa!=null?puxa:j.pos+(j.tocando?(performance.now()-t0)/1000:0);if(j.fim)pos=Math.min(pos,j.fim);
   const pc=j.fim?pos/j.fim*100:0;q('#mpBar i').style.width=pc+'%';q('#mpBar b').style.left=pc+'%';q('#mpP').textContent=mmss(pos);q('#mpF').textContent=j.fim?mmss(j.fim):'–'}
+ /* volume do app que está tocando (mixer do Windows); some se o programa do PC não souber o volume */
+ const vEl=q('#mpVol'),vIn=q('#mpV');let vMexe=0,vAntes=50,vT=0;
+ const vIco=v=>q('#mpMudo').innerHTML=`<span class="ti ti-${v==0?'volume-off':v<40?'volume-2':'volume'}"></span>`;
+ function volMostra(j){const v=j&&typeof j.vol==='number'?j.vol:-1;vEl.hidden=v<0;if(v<0||Date.now()-vMexe<2500)return;vIn.value=v;q('#mpVn').textContent=v+'%';vIco(v)}
+ const volPoe=v=>{v=Math.round(v);vIn.value=v;q('#mpVn').textContent=v+'%';vIco(v);vMexe=Date.now();if(ult)ult.vol=v;clearTimeout(vT);vT=setTimeout(()=>cmd('vol&v='+v),90)};
+ vIn.addEventListener('input',()=>volPoe(+vIn.value));
+ q('#mpMudo').addEventListener('click',e=>{e.stopPropagation();const v=+vIn.value;if(v>0){vAntes=v;volPoe(0)}else volPoe(vAntes||50)});
+ vEl.addEventListener('wheel',e=>{e.preventDefault();volPoe(Math.max(0,Math.min(100,+vIn.value+(e.deltaY<0?5:-5))))},{passive:false});
+ el.addEventListener('dragstart',e=>e.preventDefault());
  setInterval(anda,250);
  async function busca(){if(document.hidden)return;try{const r=await fetch(API+'/now',{cache:'no-store',targetAddressSpace:'loopback'});mostra(await r.json());on=true}catch(e){on=false;if(fone&&!ult)return;mostra(null)}}
  (function laco(){busca().finally(()=>setTimeout(laco,on?1500:10000))})();
@@ -1200,7 +1213,7 @@ $('#vivoAtt').onclick=vivoPede;setInterval(()=>{if(!$('#vLobby').classList.conta
   el.style.transform=`matrix(${sx},${k},${k},${sy},0,0)`;
   if(Math.abs(G.x)+Math.abs(G.y)+Math.abs(G.vx)+Math.abs(G.vy)>.002||ar)requestAnimationFrame(gel);else{el.style.transform='';G.on=false}};
  const empurra=(dx,dy)=>{G.tx=Math.max(-.5,Math.min(.5,dx/110));G.ty=Math.max(-.5,Math.min(.5,dy/110));if(!G.on){G.on=true;requestAnimationFrame(gel)}};
- el.addEventListener('pointerdown',e=>{if(e.target.closest('button,.mp-bar'))return;const r=el.getBoundingClientRect();ar={dx:e.clientX-r.left,dy:e.clientY-r.top};G.px=e.clientX;G.py=e.clientY;el.classList.add('arrasta');el.setPointerCapture(e.pointerId)});
+ el.addEventListener('pointerdown',e=>{if(e.target.closest('button,.mp-bar,.mp-vol'))return;e.preventDefault();const r=el.getBoundingClientRect();ar={dx:e.clientX-r.left,dy:e.clientY-r.top};G.px=e.clientX;G.py=e.clientY;el.classList.add('arrasta');el.setPointerCapture(e.pointerId)});
  el.addEventListener('pointermove',e=>{if(!ar)return;el.style.left=(e.clientX-ar.dx)+'px';el.style.top=(e.clientY-ar.dy)+'px';prende();empurra(e.clientX-G.px,e.clientY-G.py);G.px=e.clientX;G.py=e.clientY});
  const solta=()=>{if(!ar)return;ar=null;el.classList.remove('arrasta');G.vx-=G.x*.9;G.vy-=G.y*.9;const r=el.getBoundingClientRect();
   if(innerWidth-r.right<60&&innerHeight-r.bottom<60){pos=null;localStorage.removeItem('orbe-mp-pos');canto()}else{pos=[parseFloat(el.style.left),parseFloat(el.style.top)];localStorage.setItem('orbe-mp-pos',JSON.stringify(pos))}};
