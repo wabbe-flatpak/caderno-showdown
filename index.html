@@ -1865,10 +1865,10 @@ $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()}
    Uso: data-liq="raio" num elemento com fundo de vidro; class "mag" num botão; <span data-liq-toggle><\/span> pra chave. */
 (() => {
   const H = document.documentElement;
-  const fraco = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const temUrl = /Chrome|Chromium|Edg\//.test(navigator.userAgent) && !/Firefox/.test(navigator.userAgent);
   const salvo = localStorage.getItem('orbe-liquido');
-  let ligado = salvo === null ? !fraco : salvo === '1';
+  /* padrão: alto desempenho (vidro desligado); o vidro só liga se a pessoa escolher */
+  let ligado = salvo === '1';
   const aplicaModo = () => { H.classList.toggle('lite', !ligado); H.classList.toggle('liq', ligado); H.classList.toggle('refr', ligado && temUrl) };
   aplicaModo();
 
@@ -2017,6 +2017,19 @@ $("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()}
   let agendado = 0;
   new MutationObserver(() => { if (agendado) return; agendado = requestAnimationFrame(() => { agendado = 0; chaves(); registra() }) }).observe(document.body, { childList: true, subtree: true });
   chaves(); registra();
+  /* aviso único: existe um modo mais bonito (vidro líquido), desligado por padrão para não pesar */
+  if (salvo === null && !localStorage.getItem('orbe-dica-bonito')) setTimeout(() => {
+    if (ligado || localStorage.getItem('orbe-liquido') !== null) return;
+    const d = document.createElement('div'); d.className = 'dica-bonito'; d.setAttribute('role', 'status');
+    d.innerHTML = '<span class="ti ti-sparkles"><\/span><div><b>Quer o Orbe mais bonito?<\/b><span>O vidro líquido vem desligado para o site ficar leve. Dá para ligar agora ou quando quiser na engrenagem ⚙.<\/span><\/div><button data-b="sim">Deixar bonito<\/button><button data-b="nao" aria-label="Agora não">Agora não<\/button>';
+    const st = document.createElement('style');
+    st.textContent = '.dica-bonito{position:fixed;z-index:90;left:50%;bottom:18px;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:#1b1b1f;color:#f6f3e6;border:1px solid rgb(255 214 10/.35);box-shadow:0 20px 50px -20px #000;font:500 13px/1.4 Manrope,system-ui,sans-serif;animation:dbIn .4s cubic-bezier(.3,1.4,.5,1)}' +
+      '.dica-bonito>.ti{font-size:24px;color:#ffd60a;flex:none}.dica-bonito div{flex:1;display:grid;gap:2px}.dica-bonito div span{color:rgb(246 243 230/.7);font-size:12px}' +
+      '.dica-bonito button{flex:none;border:0;border-radius:999px;padding:8px 12px;font:800 12px/1 inherit;cursor:pointer;background:rgb(255 255 255/.08);color:inherit}.dica-bonito button[data-b=sim]{background:#ffd60a;color:#121212}' +
+      '@keyframes dbIn{from{opacity:0;transform:translate(-50%,20px)}}@media(max-width:520px){.dica-bonito{flex-wrap:wrap}.dica-bonito div{flex-basis:calc(100% - 40px)}}';
+    document.head.append(st); document.body.append(d);
+    d.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; localStorage.setItem('orbe-dica-bonito', '1'); if (b.dataset.b === 'sim') define(true); d.parentNode.removeChild(d); });
+  }, 2500);
 })();
 </script>
 <script>
