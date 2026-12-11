@@ -53,5 +53,35 @@ else{
  ${(d.t||[]).length?`<div class="card"><h2>Times favoritos</h2>${d.t.map(t=>`<div class="tm"><b>${esc(t.n)}</b><div class="mons">${(t.m||[]).map(m=>`<div class="mon">${spr(m)}<small>${esc(m)}</small></div>`).join('')}</div></div>`).join('')}</div>`:''}
  <div class="row"><a class="btn" href="jogar.html"><i class="ti ti-swords"></i>Jogar na Orbe Arena</a><a class="btn g" href="https://pokemonshowdown.com/users/${sid(d.n).replace(/-/g,'')}" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>Perfil no Showdown</a></div>`}
 </script>
+<script>/* cópia do bloco de idioma do tema.js (o perfil não carrega o tema.js) */
+/* ===== idioma do site: troca os textos em português pelos do idioma escolhido (i18n/<idioma>.json).
+   Vale para o que já está na página e para o que aparece depois (MutationObserver). ===== */
+(() => {
+  const lang = localStorage.getItem('orbe-idioma') || ((navigator.languages||[navigator.language||'']).map(l=>String(l).slice(0,2).toLowerCase()).find(l=>['pt','en','es','fr','de','it','ja','ko','zh'].includes(l))||'en'); if (lang === 'pt') return; // sem escolha: o idioma do sistema
+  document.documentElement.lang = lang;
+  let D = null, DN = null; const num = t => t.replace(/\d+/g, '#');
+  const tr = t => { const k = t.replace(/\s+/g, ' ').trim(); if (!k || !/\p{L}/u.test(k)) return null;
+    const bordas = x => t.match(/^\s*/)[0] + x + t.match(/\s*$/)[0];
+    if (D[k]) return bordas(D[k]);
+    const n = DN[num(k)]; if (n) { const ns = k.match(/\d+/g); let i = 0; return bordas(n.replace(/#/g, () => ns[i++] ?? '#')); }
+    return null; };
+  const PULA = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE', 'INPUT', 'SELECT']);
+  const ATTR = ['title', 'aria-label', 'placeholder', 'alt'];
+  const el = e => { for (const a of ATTR) { const v = e.getAttribute && e.getAttribute(a); if (v) { const x = tr(v); if (x && x !== v) e.setAttribute(a, x); } } };
+  const anda = r => {
+    if (r.nodeType === 3) { const p = r.parentNode; if (!p || PULA.has(p.nodeName) || p.closest?.('[translate=no],#chMsgs')) return; const x = tr(r.nodeValue); if (x && x !== r.nodeValue) r.nodeValue = x; return; }
+    if (r.nodeType !== 1 || PULA.has(r.nodeName) && r.nodeName !== 'INPUT' && r.nodeName !== 'SELECT' || r.closest('[translate=no],#chMsgs')) return;
+    el(r); if (r.nodeName === 'INPUT' || r.nodeName === 'SELECT') { r.querySelectorAll?.('option,optgroup').forEach(o => { if (o.label) { const x = tr(o.label); if (x) o.label = x; } }); return; }
+    for (const c of r.childNodes) anda(c);
+  };
+  fetch((window.ORBE_BASE || '') + 'i18n/' + lang + '.json').then(r => r.ok ? r.json() : null).then(j => {
+    if (!j) return; D = j; DN = {}; for (const [k, v] of Object.entries(j)) if (/\d/.test(k)) DN[num(k)] = v.replace(/\d+/g, '#');
+    const vai = () => { anda(document.body); document.title = tr(document.title) || document.title; };
+    if (document.body) vai(); else addEventListener('DOMContentLoaded', vai);
+    new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') anda(m.target); else if (m.type === 'attributes') el(m.target); else m.addedNodes.forEach(anda); } })
+      .observe(document.documentElement, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTR});
+  }).catch(() => {});
+})();
+</script>
 </body>
 </html>

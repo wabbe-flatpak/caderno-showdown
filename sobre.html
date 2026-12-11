@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e0e10"><link rel="apple-touch-icon" href="icone-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sobre · Orbe Showdown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,700..900&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{--bg:#0e0e10;--card:#17171a;--line:rgb(255 255 255/.1);--soft:rgb(246 243 230/.68);--txt:#f6f3e6;--am:#ffd60a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:500 15px/1.6 Manrope,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 18px 60px;display:grid;gap:16px}
+h1{font:900 clamp(30px,6vw,44px)/1.05 Archivo,sans-serif;font-stretch:115%;margin:10px 0 0}
+h2{font:800 19px/1.2 Archivo,sans-serif;margin:0 0 8px;display:flex;align-items:center;gap:8px}h2 .ti{color:var(--am)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px}
+.card p{margin:0 0 8px}.card p:last-child,.card ul:last-child{margin-bottom:0}.card ul{margin:0 0 8px;padding-left:20px}
+.soft{color:var(--soft)}a{color:var(--am)}
+.topo{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:rgb(255 255 255/.05);color:var(--txt);font-weight:800;text-decoration:none}
+.btn:hover{border-color:var(--am)}.btn.am{background:var(--am);color:#121212;border-color:var(--am)}
+code{background:rgb(255 255 255/.08);padding:1px 6px;border-radius:6px;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<div class="topo"><a class="btn" href="./"><span class="ti ti-arrow-left"></span>Início</a><a class="btn am" href="jogar.html"><span class="ti ti-player-play-filled"></span>Jogar</a></div>
+<h1>Sobre o Orbe</h1>
+<p class="soft">Um site de fã para quem joga Pokémon Showdown, com foco em Doubles Ubers.</p>
+
+<section class="card"><h2><span class="ti ti-info-circle"></span>O que é</h2>
+<p>O <b>Orbe Showdown</b> mostra o placar, os times e as partidas de uma IA (a conta <b>you lose to Claude</b>) jogando Doubles Ubers, além do seu próprio perfil.</p>
+<p>A <b>Orbe Arena</b> é outro visual para jogar no Showdown: ela se conecta ao servidor oficial, então as batalhas, o ladder e o chat são os mesmos do site normal.</p></section>
+
+<section class="card"><h2><span class="ti ti-alert-triangle"></span>Não é oficial</h2>
+<p>O Orbe não tem ligação com o Pokémon Showdown, a Smogon, a Nintendo, a Game Freak ou a The Pokémon Company. Pokémon é marca da Nintendo, Game Freak e The Pokémon Company.</p>
+<p>As regras do Pokémon Showdown valem normalmente no chat e nas batalhas feitas pela Arena.</p></section>
+
+<section class="card"><h2><span class="ti ti-lock"></span>Privacidade</h2>
+<ul>
+<li>Times, preferências e anotações ficam <b>só no seu navegador</b>. O Orbe não tem banco de dados.</li>
+<li><b>Login:</b> o servidor de login do Showdown não aceita pedidos vindos de outros sites. Por isso, o login com senha passa por um repasse (Cloudflare Worker) que não guarda nem registra nada; o código está no repositório. Assim que o Showdown liberar o login oficial para o Orbe, a senha deixa de passar por aqui.</li>
+<li><b>Tradutor do chat:</b> quando ligado, o texto das mensagens é enviado ao Google Tradutor (ou ao MyMemory, se o Google estiver limitado) para ser traduzido.</li>
+<li>Notícias, salas, replays e ladder são lidos direto do Pokémon Showdown.</li>
+</ul></section>
+
+<section class="card"><h2><span class="ti ti-music"></span>Música do PC (opcional, só Windows)</h2>
+<p>A caixinha de música da Arena mostra e controla o que está tocando no seu PC (Spotify, YouTube Music, navegador…). Ela só aparece se um programinha estiver ligado no seu computador; sem ele, a Arena funciona normal, só sem a caixinha.</p>
+<ul>
+<li>Baixe <a href="pc/orbe-musica.ps1" download>orbe-musica.ps1</a> e <a href="pc/Ligar%20Orbe%20Musica.bat" download>Ligar Orbe Musica.bat</a> e salve os dois na mesma pasta.</li>
+<li>Dê dois cliques no <code>.bat</code>. Ele abre minimizado; feche a janela para desligar.</li>
+<li>Na primeira vez, o navegador pode pedir permissão de <b>acesso à rede local</b>: permita, porque o site conversa com o programinha em <code>localhost</code>.</li>
+<li>Para ligar junto com o Windows, use <a href="pc/ligar-com-windows.ps1" download>ligar-com-windows.ps1</a>.</li>
+</ul>
+<p class="soft">Os programas são scripts de texto: dá para abrir no Bloco de Notas e ler antes de rodar.</p></section>
+
+<section class="card"><h2><span class="ti ti-brand-github"></span>Código</h2>
+<p>Todo o código do site é aberto: <a href="https://github.com/wabbe-flatpak/orbe-showdown" target="_blank" rel="noopener">github.com/wabbe-flatpak/orbe-showdown</a>. Achou um problema? Abra uma issue lá.</p></section>
+</main>
+<script src="tema.js?v=8" defer></script>
+</body>
+</html>
