@@ -5,6 +5,10 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e0e10"><link rel="apple-touch-icon" href="icone-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>try{const t=localStorage.getItem("orbe-tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}addEventListener("storage",e=>{if(e.key==="orbe-tema"){const t=e.newValue;if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}})</script>
+<script>(()=>{const q=new URLSearchParams(location.search);if(!q.get('token')||!q.get('user'))return;
+ const d={token:q.get('token'),user:q.get('user'),assertion:q.get('assertion')||''};try{localStorage.setItem('orbe-oauth',JSON.stringify({token:d.token,user:d.user}))}catch(e){}
+ if(window.opener&&!window.opener.closed){try{window.opener.postMessage({orbeOauth:d},location.origin)}catch(e){}window.close()}
+ history.replaceState(null,'',location.pathname)})()</script>
 <title>Orbe · Arena</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,700..900&family=Unbounded:wght@600;700;800&family=Sora:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -57,6 +61,7 @@ textarea{min-height:260px;font:13px/1.45 ui-monospace,Consolas,monospace;resize:
 .pf-sec{font-size:10px;font-weight:800;color:#121212;background:#ffd60a;border-radius:999px;padding:1px 6px}
 #vLogin{max-width:400px;margin:clamp(20px,8vh,80px) auto 0;padding:26px 24px;display:grid;gap:14px;text-align:center}
 #vLogin h2{margin:0}#vLogin .lg-ic{display:block;width:72px;height:72px;margin:0 auto}#vLogin .lg-ic .orb-logo{width:100%;height:100%;display:block;transition:transform .7s cubic-bezier(.3,1.5,.5,1)}#vLogin .lg-ic .pk-tampa{transform-origin:50px 4px;transform:none;transition-duration:.45s}#vLogin .lg-ic .pk-bt{transform:none!important}#vLogin .lg-ic .pk-luz{opacity:0;transition-delay:.12s}#vLogin .lg-ic:hover .pk-tampa,#vLogin .lg-ic:focus-visible .pk-tampa{transform:translateY(-12px) scaleY(.78);transition-duration:.6s}#vLogin .lg-ic:hover .pk-luz,#vLogin .lg-ic:focus-visible .pk-luz{opacity:1;transition-delay:0s}#vLogin .lg-ic:hover .orb-logo{transform:scale(1.08)}#vLogin h2{font-size:26px;font-weight:800;text-transform:none}#vLogin .lg-sub{margin:-8px 0 0;font-size:13px;color:var(--soft)}body.so-login header.top{display:none}
+#vLogin details>summary{cursor:pointer;color:var(--soft);font-size:13px;list-style:none}#vLogin details>*:not(summary,:last-child){margin-bottom:14px}#vLogin details[open]>summary{margin-bottom:14px}#vLogin details.sem-sum>summary{display:none}#vLogin [hidden]{display:none!important}#vLogin #bOauth{width:100%;justify-content:center}#vLogin .lg-nota{margin:-6px 0 0;font-size:12px;color:var(--soft)}
 #vLogin .fld{text-align:left}#vLogin input{width:100%}
 #vLogin .lg-lembra{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--soft);justify-content:flex-start;cursor:pointer}
 #vLogin #bEntrar{width:100%;justify-content:center}#vLogin .status{justify-content:center}
@@ -716,10 +721,14 @@ body.sel-aberto{overflow:hidden}
  <a class="lg-ic" href="./" title="Voltar ao início" aria-label="Voltar ao início"><svg class="orb-logo" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="pky" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#fff3a6"/><stop offset=".45" stop-color="#ffd60a"/><stop offset="1" stop-color="#c99a00"/></radialGradient><radialGradient id="pkw" cx=".36" cy=".2" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f1ede2"/><stop offset="1" stop-color="#bdb6a3"/></radialGradient><clipPath id="pkc"><path d="M4 50A46 46 0 0 0 96 50Z"/></clipPath><radialGradient id="pkg"><stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#ffd60a" stop-opacity=".8"/><stop offset="1" stop-color="#ffd60a" stop-opacity="0"/></radialGradient></defs><g class="pk-luz"><ellipse cx="50" cy="40" rx="40" ry="30" fill="url(#pkg)"/><ellipse cx="50" cy="50" rx="44" ry="8" fill="#121212"/><ellipse cx="50" cy="49" rx="30" ry="4" fill="#ffd60a" fill-opacity=".55"/></g><g class="pk-base"><path d="M4 50A46 46 0 0 0 96 50Z" fill="url(#pkw)"/><g fill="none" stroke="#5a5240" stroke-opacity=".38" stroke-width=".9" stroke-linecap="round" clip-path="url(#pkc)"><path d="M5 60Q50 71 95 60"/><path d="M9 73Q50 84 91 73"/><path d="M20 86Q50 95 80 86"/><path d="M5 62.4Q50 73.4 95 62.4" stroke-opacity=".2"/><path d="M9 75.4Q50 86.4 91 75.4" stroke-opacity=".2"/><path d="M14 66c3-3 7-3 8 0s-2 4-4 2"/><path d="M86 66c-3-3-7-3-8 0s2 4 4 2"/><path d="M28 69c2-2.5 5-2.5 6 0M66 69c2-2.5 5-2.5 6 0"/><path d="M24 79c3-3 7-3 8 0s-2 4-4 2"/><path d="M76 79c-3-3-7-3-8 0s2 4 4 2"/><path d="M40 81l2.5-2.5 2.5 2.5-2.5 2.5zM55 81l2.5-2.5 2.5 2.5-2.5 2.5z"/><path d="M44 90c2-2 4-2 6 0 2-2 4-2 6 0"/></g><g fill="#5a5240" fill-opacity=".3"><circle cx="18" cy="70.5" r=".9"/><circle cx="82" cy="70.5" r=".9"/><circle cx="36" cy="77" r=".8"/><circle cx="64" cy="77" r=".8"/><circle cx="50" cy="69" r=".9"/></g><rect x="4.3" y="50" width="91.4" height="5" fill="#121212"/><g class="pk-bt"><path d="M35 50A15 15 0 0 0 65 50Z" fill="#121212"/><path d="M41.5 50A8.5 8.5 0 0 0 58.5 50Z" fill="#f6f3e6"/></g><path d="M4 50A46 46 0 0 0 96 50Z" fill="none" stroke="#121212" stroke-width="3" stroke-linejoin="round"/></g><g class="pk-tampa"><path d="M4 50A46 46 0 0 1 96 50Z" fill="url(#pky)"/><rect x="4.3" y="45" width="91.4" height="5" fill="#121212"/><g class="pk-bt"><path d="M35 50A15 15 0 0 1 65 50Z" fill="#121212"/><path d="M41.5 50A8.5 8.5 0 0 1 58.5 50Z" fill="#f6f3e6"/></g><ellipse cx="35" cy="24" rx="17" ry="9" fill="#fff" fill-opacity=".55" transform="rotate(-28 35 24)"/><path d="M4 50A46 46 0 0 1 96 50Z" fill="none" stroke="#121212" stroke-width="3" stroke-linejoin="round"/></g></svg></a>
  <h2>Orbe Arena</h2>
  <p class="lg-sub">Entre com sua conta do Showdown</p>
+ <button class="btn-liq mag" data-liq="999" id="bOauth" hidden><span class="ti ti-shield-check"></span>Entrar com o Showdown</button>
+ <p class="lg-nota" id="lOauthNota" hidden>Abre a página oficial do Showdown. O Orbe nunca vê sua senha.</p>
+ <details id="lSenhaBox" open><summary>Entrar com nome e senha</summary>
  <label class="fld"><span>Nome</span><input id="lNome" autocomplete="username" placeholder="you lose to Claude"></label>
  <label class="fld"><span>Senha</span><input id="lSenha" type="password" autocomplete="current-password" placeholder="vazio = nome sem registro"></label>
  <label class="lg-lembra"><input type="checkbox" id="lLembra" checked style="width:auto">Manter conectado por 2 dias</label>
  <button class="btn-liq mag" data-liq="999" id="bEntrar"><span class="ti ti-login-2"></span>Entrar</button>
+ </details>
  <span class="status"><span class="dot" id="dot"></span><span id="stx">conectando…</span></span>
  <p class="lg-rodape">Não tem conta? <a href="https://play.pokemonshowdown.com/" target="_blank" rel="noopener">Registre no Showdown</a> e volte aqui.</p>
 </section>
@@ -979,7 +988,23 @@ async function entrar(nome,senha,sid,lembra){
  if(assert.startsWith(';'))throw new Error(assert.includes(';;')?assert.split(';;')[1]:'nome registrado: precisa de senha');
  enviar('','/trn '+nome+',0,'+assert);
  const novoSid=r.headers.get('X-Sid')||sid||'';if(lembra&&(novoSid||!senha))localStorage.setItem(SESS,JSON.stringify({nome,sid:novoSid,ts:Date.now()}));else localStorage.removeItem(SESS)}
-async function autoEntrar(){const x=sessao();if(!x||EU.logado)return;$('#stx').textContent='entrando como '+x.nome+'…';
+/* login oficial do Showdown (OAuth): a pessoa autoriza na página do Showdown e o Orbe recebe só uma "chave" (token), nunca a senha.
+   Precisa de um client_id registrado pela equipe do Showdown para este endereço; enquanto estiver vazio, fica só o login por nome e senha. */
+const OAUTH_ID='';
+const PS_API='https://play.pokemonshowdown.com/api/oauth/';
+const oauthLe=()=>{try{return JSON.parse(localStorage.getItem('orbe-oauth'))}catch(e){return null}};
+function oauthAbre(){if(!challstr)return toast('Ainda conectando…');
+ const u=PS_API+'authorize?'+new URLSearchParams({client_id:OAUTH_ID,redirect_uri:location.origin+location.pathname,challenge:challstr});
+ const w=open(u,'orbe-oauth','width=480,height=640');if(!w)location.href=u}
+addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||!e.data.orbeOauth)return;const d=e.data.orbeOauth;
+ localStorage.setItem('orbe-oauth',JSON.stringify({token:d.token,user:d.user}));localStorage.setItem('orbe-nome',d.user);
+ if(d.assertion&&!d.assertion.startsWith(';'))enviar('','/trn '+d.user+',0,'+d.assertion);else oauthEntra()});
+async function oauthEntra(){const o=oauthLe();if(!OAUTH_ID||!o||!challstr)return false;
+ try{const r=await fetch(PS_API+'api/getassertion?'+new URLSearchParams({client_id:OAUTH_ID,token:o.token,challenge:challstr}));let t=(await r.text()).trim();
+  if(t[0]===']')t=t.slice(1);if(t.startsWith('{')){localStorage.removeItem('orbe-oauth');return false}if(t.startsWith('"'))t=JSON.parse(t);
+  if(!t||t.startsWith(';'))return false;enviar('','/trn '+o.user+',0,'+t);return true}catch(e){return false}}
+if(!OAUTH_ID)$('#lSenhaBox').classList.add('sem-sum');if(OAUTH_ID){$('#bOauth').hidden=false;$('#lOauthNota').hidden=false;$('#lSenhaBox').open=false;$('#bOauth').onclick=oauthAbre}
+async function autoEntrar(){if(await oauthEntra())return;const x=sessao();if(!x||EU.logado)return;$('#stx').textContent='entrando como '+x.nome+'…';
  try{await entrar(x.nome,'',x.sid,true)}catch(e){localStorage.removeItem(SESS);$('#stx').textContent='conectado';aviso('Sessão expirou: entre de novo.')}}
 $('#bEntrar').onclick=async()=>{const nome=$('#lNome').value.trim(),senha=$('#lSenha').value;
  if(!nome)return toast('Escreva o nome');if(!challstr)return toast('Ainda conectando…');
