@@ -591,13 +591,19 @@ body.tb-aberto{overflow:hidden}
  .lb-split:hover::after,.lb-split.on::after{background:#ffd60a}
  .lb-col .lb-chat{height:var(--chH,100%)}
  /* lobby cabe na janela: a página não rola, cada coluna rola sozinha */
- body:has(#vLobby:not(.hide)){overflow:hidden}body:has(#vLobby:not(.hide)) main.wrap{padding-bottom:0!important}
+ html:has(#vLobby:not(.hide)),body:has(#vLobby:not(.hide)){overflow:hidden}body:has(#vLobby:not(.hide)){padding-bottom:0!important}body:has(#vLobby:not(.hide)) main.wrap{padding-bottom:0!important}
  #vLobby.lobby{height:calc(100dvh - var(--lbTop,80px) - 14px);grid-template-rows:minmax(0,1fr) auto;align-items:stretch}
  .lb-col{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:2px 4px 2px 2px;min-height:0}
  .lb-col .lb-chat{max-height:100%}
  body.tem-mp .lb-col[data-col="2"]{padding-bottom:calc(var(--mpH,96px) + 20px)}
  .lb-split{min-height:0}
+ /* tudo cabe na coluna: os painéis ficam do tamanho deles e a lista de times encolhe (rola por dentro) */
+ .lb-col{display:flex;flex-direction:column;gap:12px}.lb-col>[data-p]{flex:none}
+ .lb-col>.lb-bat{flex:0 1 auto;min-height:540px;grid-template-rows:repeat(5,auto) minmax(60px,auto) auto auto}
+ .lb-bat #lobbyTimes{min-height:0}
+ .lb-col>.lb-chat{flex:1 1 auto}
 }
+@media(min-width:1100px){html:has(body.vb.vb-fixa){overflow:hidden}body.vb.vb-fixa{padding-bottom:0!important}}
 /* ===== player de música: cartão de vidro líquido (lente do HUD), capa à esquerda, arrastável ===== */
 .mp{position:fixed;z-index:70;width:440px;max-width:calc(100vw - 16px);padding:14px;border-radius:30px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;touch-action:none;user-select:none;cursor:grab;color:#f6f3e6;--soft:rgb(246 243 230/.7)}
 .mp.arrasta{cursor:grabbing}.mp[hidden]{display:none}
